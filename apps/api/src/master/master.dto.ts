@@ -20,10 +20,16 @@ const NOTE_MAX = 500;
 const MATERIALS_MAX = 100_000_000;
 const REASON_MIN = 3;
 const REASON_MAX = 300;
+const QUOTE_MIN = 1_000;
+const QUOTE_MAX = 50_000_000;
+const QUOTE_STEP = 1_000;
+const QUOTE_NOTE_MIN = 3;
+const QUOTE_NOTE_MAX = 300;
 
 export type ProfileInput = { categories: ServiceCategory[]; districtIds: number[]; about: string };
 export type Location = { latitude: number; longitude: number } | null;
 export type FinishInput = { note: string | null; materialsAmount: number | null };
+export type QuoteInput = { amount: number; note: string };
 
 function isCategory(value: unknown): value is ServiceCategory {
   return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
@@ -118,4 +124,21 @@ export function parseReleaseReason(body: unknown): string {
   if (trimmed.length < REASON_MIN || trimmed.length > REASON_MAX)
     throw masterError('RELEASE_REASON_REQUIRED');
   return trimmed;
+}
+
+export function parseQuote(body: unknown): QuoteInput {
+  const raw = asRecord(body);
+  const amount = raw.amount;
+  if (
+    typeof amount !== 'number' ||
+    !Number.isInteger(amount) ||
+    amount < QUOTE_MIN ||
+    amount > QUOTE_MAX ||
+    amount % QUOTE_STEP !== 0
+  ) {
+    throw masterError('QUOTE_INVALID');
+  }
+  const note = isText(raw.note) ? raw.note.trim() : '';
+  if (note.length < QUOTE_NOTE_MIN || note.length > QUOTE_NOTE_MAX) throw masterError('QUOTE_INVALID');
+  return { amount, note };
 }

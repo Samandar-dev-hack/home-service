@@ -18,6 +18,7 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
 import { parseId } from '../common/parse';
+import { WorkPhotosService } from '../master/work-photos.service';
 import { OrderPhotosService } from './order-photos.service';
 import { parseOrder } from './order.dto';
 import { OrderDetail, OrderSummary } from './order.view';
@@ -30,6 +31,7 @@ export class OrdersController {
   constructor(
     private readonly orders: OrdersService,
     private readonly photos: OrderPhotosService,
+    private readonly workPhotos: WorkPhotosService,
   ) {}
 
   @Post()
@@ -62,6 +64,36 @@ export class OrdersController {
   @HttpCode(200)
   async confirm(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<{ order: OrderDetail }> {
     return { order: await this.orders.confirm(user.id, parseId(id)) };
+  }
+
+  @Post(':id/quote/approve')
+  @HttpCode(200)
+  async approveQuote(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+  ): Promise<{ order: OrderDetail }> {
+    return { order: await this.orders.approveQuote(user.id, parseId(id)) };
+  }
+
+  @Post(':id/quote/decline')
+  @HttpCode(200)
+  async declineQuote(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+  ): Promise<{ order: OrderDetail }> {
+    return { order: await this.orders.declineQuote(user.id, parseId(id)) };
+  }
+
+  @Get(':id/work-photos/:photoId')
+  @Header('Cache-Control', 'private, max-age=3600')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async workPhoto(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Param('photoId') photoId: string,
+  ): Promise<StreamableFile> {
+    const { mime, data } = await this.workPhotos.read({ customerId: user.id }, parseId(id), parseId(photoId));
+    return new StreamableFile(data, { type: mime });
   }
 
   @Post(':id/photos')

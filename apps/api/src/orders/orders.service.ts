@@ -16,6 +16,8 @@ import {
 } from './order.view';
 import { priceOrder } from './pricing';
 
+const QUOTE_DECLINED = 'Smeta rad etildi';
+
 type ResolvedPlace = {
   districtId: number;
   addressText: string;
@@ -25,6 +27,19 @@ type ResolvedPlace = {
 };
 
 export type PlacedOrder = { created: boolean; order: OrderDetail };
+
+type SeenQuote = { urgent: boolean; quoteAmount: number; quoteSentAt: Date | null };
+
+function pendingWhere(customerId: number, id: number, seen: SeenQuote): Prisma.OrderWhereInput {
+  return {
+    id,
+    customerId,
+    status: 'ON_THE_WAY',
+    quoteStatus: 'SENT',
+    quoteAmount: seen.quoteAmount,
+    quoteSentAt: seen.quoteSentAt,
+  };
+}
 
 @Injectable()
 export class OrdersService {
@@ -124,6 +139,45 @@ export class OrdersService {
       await tx.orderEvent.create({ data: { orderId: id, status: 'CONFIRMED', actorId: customerId } });
     });
     return this.detail(customerId, id);
+  }
+
+  async approveQuote(customerId: number, id: number): Promise<OrderDetail> {
+    const seen = await this.pendingQuote(customerId, id);
+    const price = priceOrder('FIXED', seen.quoteAmount, seen.urgent);
+    const { count } = await this.prisma.order.updateMany({
+      where: pendingWhere(customerId, id, seen),
+      data: { ...price, quoteStatus: 'APPROVED' },
+    });
+    if (count === 0) throw orderError('QUOTE_NOT_PENDING');
+    return this.detail(customerId, id);
+  }
+
+  async declineQuote(customerId: number, id: number): Promise<OrderDetail> {
+    const seen = await this.pendingQuote(customerId, id);
+    const price = priceOrder('ON_SITE', null, seen.urgent);
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({
+        where: pendingWhere(customerId, id, seen),
+        data: { ...price, quoteStatus: 'DECLINED', status: 'CANCELLED', cancelReason: QUOTE_DECLINED },
+      });
+      if (count === 0) throw orderError('QUOTE_NOT_PENDING');
+      await tx.orderEvent.create({
+        data: { orderId: id, status: 'CANCELLED', actorId: customerId, note: QUOTE_DECLINED },
+      });
+    });
+    return this.detail(customerId, id);
+  }
+
+  private async pendingQuote(customerId: number, id: number): Promise<SeenQuote> {
+    const order = await this.prisma.order.findFirst({
+      where: { id, customerId },
+      select: { status: true, urgent: true, quoteStatus: true, quoteAmount: true, quoteSentAt: true },
+    });
+    if (!order) throw new NotFoundException();
+    if (order.status !== 'ON_THE_WAY' || order.quoteStatus !== 'SENT' || order.quoteAmount === null) {
+      throw orderError('QUOTE_NOT_PENDING');
+    }
+    return { urgent: order.urgent, quoteAmount: order.quoteAmount, quoteSentAt: order.quoteSentAt };
   }
 
   private async accountPhone(customerId: number): Promise<string> {

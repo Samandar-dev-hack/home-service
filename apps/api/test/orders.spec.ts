@@ -53,6 +53,8 @@ const DETAIL_KEYS = [
   'masterNote',
   'materialsAmount',
   'photos',
+  'quote',
+  'workPhotos',
 ].sort();
 
 describe('order pricing', () => {
@@ -146,6 +148,8 @@ describe('orders', () => {
       longitude: null,
       events: [{ status: 'NEW', createdAt: expect.any(String) }],
       photos: [],
+      workPhotos: [],
+      quote: null,
       master: null,
       etaMinutes: null,
       etaSetAt: null,

@@ -58,7 +58,9 @@ const ORDER_KEYS = [
   'materialsAmount',
   'photos',
   'priceKind',
+  'quote',
   'surcharge',
+  'workPhotos',
 ].sort();
 
 describe('master distance', () => {
@@ -525,6 +527,8 @@ describe('master', () => {
         longitude: 69.2,
         customer: { fullName: 'Ali Valiyev', phone: customerA.phone },
         photos: [],
+        workPhotos: [],
+        quote: null,
         events: [
           { status: 'NEW', createdAt: expect.any(String) },
           { status: 'ACCEPTED', createdAt: expect.any(String) },

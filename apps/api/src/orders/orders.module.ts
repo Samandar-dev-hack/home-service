@@ -2,13 +2,14 @@ import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/c
 import { AddressesModule } from '../addresses/addresses.module';
 import { AuthModule } from '../auth/auth.module';
 import { RolesGuard } from '../auth/roles.guard';
+import { MasterModule } from '../master/master.module';
 import { OrderPhotosService } from './order-photos.service';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
 import { photoBody } from './photo-body';
 
 @Module({
-  imports: [AuthModule, AddressesModule],
+  imports: [AuthModule, AddressesModule, MasterModule],
   controllers: [OrdersController],
   providers: [OrdersService, OrderPhotosService, RolesGuard],
 })

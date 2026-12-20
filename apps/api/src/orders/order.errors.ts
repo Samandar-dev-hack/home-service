@@ -19,6 +19,7 @@ const ERRORS = {
   PHOTO_LOCKED: { status: 409, message: "Rasm faqat yangi buyurtmaga qo'shiladi" },
   MASTER_NOT_ELIGIBLE: { status: 409, message: 'Bu usta bu buyurtmani ololmaydi' },
   PRICE_INVALID: { status: 400, message: "Narx noto'g'ri" },
+  QUOTE_NOT_PENDING: { status: 409, message: 'Smeta kutilayotgan holatda emas' },
 } as const;
 
 export type OrderErrorCode = keyof typeof ERRORS;

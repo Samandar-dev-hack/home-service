@@ -1,4 +1,5 @@
 import { MasterStatus, OrderStatus, Prisma, PriceKind, ServiceCategory, TimeSlot } from '@prisma/client';
+import { QuoteView, WORK_PHOTOS_INCLUDE, toQuote } from '../orders/order.view';
 import { ACTIVE_STATUSES } from './master-access';
 
 export const PROFILE_INCLUDE = {
@@ -18,6 +19,7 @@ export const AVAILABLE_INCLUDE = {
 export const MASTER_ORDER_INCLUDE = {
   events: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { status: true, createdAt: true } },
   photos: { orderBy: { id: 'asc' }, select: { id: true } },
+  ...WORK_PHOTOS_INCLUDE,
   customer: { select: { fullName: true, phone: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -77,6 +79,8 @@ export type MasterOrder = MasterOrderSummary & {
   longitude: number | null;
   customer: { fullName: string; phone: string | null };
   photos: Array<{ id: number }>;
+  workPhotos: Array<{ id: number }>;
+  quote: QuoteView | null;
   events: Array<{ status: OrderStatus; createdAt: string }>;
   etaMinutes: number | null;
   etaSetAt: string | null;
@@ -153,6 +157,8 @@ export function toMasterOrder(order: MasterOrderRow): MasterOrder {
       phone: hidden ? null : (order.contactPhone ?? order.customer.phone),
     },
     photos: order.photos.map((photo) => ({ id: photo.id })),
+    workPhotos: order.workPhotos.map((photo) => ({ id: photo.id })),
+    quote: toQuote(order),
     events: order.events.map((event) => ({ status: event.status, createdAt: event.createdAt.toISOString() })),
     etaMinutes: order.etaMinutes,
     etaSetAt: order.etaSetAt ? order.etaSetAt.toISOString() : null,

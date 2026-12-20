@@ -1,9 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { MasterStatus, OrderStatus, Prisma } from '@prisma/client';
+import { MasterStatus, OrderStatus, Prisma, PriceKind } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { distanceKm } from './distance';
 import { ACTIVE_STATUSES, MAX_ACTIVE, MasterAccess, availableWhere, loadMasterAccess } from './master-access';
-import { Location, parseDeclineReason, parseEta, parseFinish, parseReleaseReason } from './master.dto';
+import {
+  Location,
+  parseDeclineReason,
+  parseEta,
+  parseFinish,
+  parseQuote,
+  parseReleaseReason,
+} from './master.dto';
 import { masterError } from './master.errors';
 import {
   AVAILABLE_INCLUDE,
@@ -16,6 +23,8 @@ import {
   toMasterOrder,
   toMasterSummary,
 } from './master.view';
+
+const QUOTED: readonly PriceKind[] = ['FROM', 'ON_SITE'];
 
 type Transition = {
   from: OrderStatus;
@@ -132,8 +141,36 @@ export class MasterOrdersService {
     return this.detail(userId, orderId);
   }
 
-  async start(userId: number, orderId: number): Promise<MasterOrder> {
+  async quote(userId: number, orderId: number, body: unknown): Promise<MasterOrder> {
     await this.assertOwn(userId, orderId);
+    const { amount, note } = parseQuote(body);
+    const { count } = await this.prisma.order.updateMany({
+      where: {
+        id: orderId,
+        masterId: userId,
+        status: 'ON_THE_WAY',
+        priceKind: { in: [...QUOTED] },
+        OR: [{ quoteStatus: null }, { quoteStatus: 'SENT' }],
+      },
+      data: { quoteAmount: amount, quoteNote: note, quoteStatus: 'SENT', quoteSentAt: new Date() },
+    });
+    if (count === 0) throw masterError('QUOTE_NOT_ALLOWED');
+    return this.detail(userId, orderId);
+  }
+
+  async start(userId: number, orderId: number): Promise<MasterOrder> {
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, masterId: userId },
+      select: { status: true, priceKind: true, quoteStatus: true },
+    });
+    if (!order) throw new NotFoundException();
+    if (
+      order.status === 'ON_THE_WAY' &&
+      QUOTED.includes(order.priceKind) &&
+      order.quoteStatus !== 'APPROVED'
+    ) {
+      throw masterError('QUOTE_REQUIRED');
+    }
     await this.transition(userId, orderId, {
       from: 'ON_THE_WAY',
       data: { status: 'IN_PROGRESS' },

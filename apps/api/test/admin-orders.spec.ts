@@ -55,6 +55,7 @@ const MASTER_ORDER_KEYS = [
   'materialsAmount',
   'photos',
   'priceKind',
+  'quote',
   'serviceKey',
   'status',
   'surcharge',
@@ -62,6 +63,7 @@ const MASTER_ORDER_KEYS = [
   'total',
   'urgent',
   'visitStart',
+  'workPhotos',
 ].sort();
 
 describe('admin orders', () => {
@@ -293,6 +295,8 @@ describe('admin orders', () => {
         masterNote: null,
         cancelReason: null,
         etaMinutes: 20,
+        quote: null,
+        workPhotos: [],
         events: [
           { status: 'NEW', createdAt: expect.any(String), note: null, actorRole: 'CUSTOMER' },
           { status: 'ACCEPTED', createdAt: expect.any(String), note: null, actorRole: 'MASTER' },

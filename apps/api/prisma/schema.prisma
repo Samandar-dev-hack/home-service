@@ -98,6 +98,12 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum QuoteStatus {
+  SENT
+  APPROVED
+  DECLINED
+}
+
 model District {
   id        Int              @id @default(autoincrement())
   slug      String           @unique
@@ -136,11 +142,11 @@ model Address {
 }
 
 model Order {
-  id              Int             @id @default(autoincrement())
+  id              Int              @id @default(autoincrement())
   customerId      Int
-  customer        User            @relation("CustomerOrders", fields: [customerId], references: [id])
+  customer        User             @relation("CustomerOrders", fields: [customerId], references: [id])
   masterId        Int?
-  master          User?           @relation("MasterOrders", fields: [masterId], references: [id], onDelete: SetNull)
+  master          User?            @relation("MasterOrders", fields: [masterId], references: [id], onDelete: SetNull)
   serviceKey      String
   category        ServiceCategory
   description     String
@@ -152,12 +158,12 @@ model Order {
   surcharge       Int
   total           Int
   districtId      Int
-  district        District        @relation(fields: [districtId], references: [id])
+  district        District         @relation(fields: [districtId], references: [id])
   addressText     String
   contactPhone    String?
   latitude        Float?
   longitude       Float?
-  status          OrderStatus     @default(NEW)
+  status          OrderStatus      @default(NEW)
   etaMinutes      Int?
   etaSetAt        DateTime?
   cancelReason    String?
@@ -165,10 +171,15 @@ model Order {
   masterNote      String?
   doneAt          DateTime?
   confirmedAt     DateTime?
+  quoteAmount     Int?
+  quoteNote       String?
+  quoteStatus     QuoteStatus?
+  quoteSentAt     DateTime?
   clientKey       String
-  createdAt       DateTime        @default(now())
+  createdAt       DateTime         @default(now())
   events          OrderEvent[]
   photos          OrderPhoto[]
+  workPhotos      OrderWorkPhoto[]
 
   @@unique([customerId, clientKey])
   @@index([customerId, createdAt])
@@ -190,6 +201,18 @@ model OrderEvent {
 }
 
 model OrderPhoto {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fileName  String
+  mime      String
+  size      Int
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model OrderWorkPhoto {
   id        Int      @id @default(autoincrement())
   orderId   Int
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)

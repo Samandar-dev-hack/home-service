@@ -18,6 +18,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
 import { parseId } from '../common/parse';
 import { MasterDocumentsService } from '../master/master-documents.service';
+import { WorkPhotosService } from '../master/work-photos.service';
 import { AdminMasterView } from '../master/master.view';
 import { PrismaService } from '../prisma/prisma.service';
 import { AdminMastersService, parseMasterStatus } from './admin-masters.service';
@@ -46,6 +47,7 @@ export class AdminController {
     private readonly orders: AdminOrdersService,
     private readonly services: AdminServicesService,
     private readonly users: AdminUsersService,
+    private readonly workPhotos: WorkPhotosService,
   ) {}
 
   @Get('overview')
@@ -72,6 +74,14 @@ export class AdminController {
   @Get('orders/:id')
   async order(@Param('id') id: string): Promise<{ order: AdminOrderDetail }> {
     return { order: await this.orders.detail(parseId(id)) };
+  }
+
+  @Get('orders/:id/work-photos/:photoId')
+  @Header('Cache-Control', 'private, max-age=3600')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async workPhoto(@Param('id') id: string, @Param('photoId') photoId: string): Promise<StreamableFile> {
+    const { mime, data } = await this.workPhotos.read({}, parseId(id), parseId(photoId));
+    return new StreamableFile(data, { type: mime });
   }
 
   @Get('orders/:id/candidates')

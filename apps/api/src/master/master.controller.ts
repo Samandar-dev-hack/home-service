@@ -3,12 +3,14 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   Param,
   Post,
   Put,
   Query,
   Req,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import type { Request } from 'express';
@@ -23,6 +25,7 @@ import { MasterOrdersService } from './master-orders.service';
 import { MasterProfileService } from './master-profile.service';
 import { parseLocation, parseProfile } from './master.dto';
 import { AvailableOrder, MasterOrder, MasterOrderSummary, MasterProfileView } from './master.view';
+import { WorkPhotosService } from './work-photos.service';
 
 @Controller('master')
 @UseGuards(AuthGuard, RolesGuard)
@@ -32,6 +35,7 @@ export class MasterController {
     private readonly profiles: MasterProfileService,
     private readonly documents: MasterDocumentsService,
     private readonly orders: MasterOrdersService,
+    private readonly workPhotos: WorkPhotosService,
   ) {}
 
   @Get('profile')
@@ -110,6 +114,37 @@ export class MasterController {
     @Body() body: unknown,
   ): Promise<{ order: MasterOrder }> {
     return { order: await this.orders.onTheWay(user.id, parseId(id), body) };
+  }
+
+  @Post('orders/:id/quote')
+  @HttpCode(200)
+  async quote(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<{ order: MasterOrder }> {
+    return { order: await this.orders.quote(user.id, parseId(id), body) };
+  }
+
+  @Post('orders/:id/photos')
+  async addWorkPhoto(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Req() req: Request,
+  ): Promise<{ photo: { id: number } }> {
+    return { photo: await this.workPhotos.add(user.id, parseId(id), req.body) };
+  }
+
+  @Get('orders/:id/photos/:photoId')
+  @Header('Cache-Control', 'private, max-age=3600')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async workPhoto(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Param('photoId') photoId: string,
+  ): Promise<StreamableFile> {
+    const { mime, data } = await this.workPhotos.read({ masterId: user.id }, parseId(id), parseId(photoId));
+    return new StreamableFile(data, { type: mime });
   }
 
   @Post('orders/:id/start')

@@ -6,15 +6,27 @@ import { MasterDocumentsService } from './master-documents.service';
 import { MasterOrdersService } from './master-orders.service';
 import { MasterProfileService } from './master-profile.service';
 import { MasterController } from './master.controller';
+import { WorkPhotosService } from './work-photos.service';
 
 @Module({
   imports: [AuthModule],
   controllers: [MasterController],
-  providers: [MasterProfileService, MasterDocumentsService, MasterOrdersService, RolesGuard],
-  exports: [MasterDocumentsService],
+  providers: [
+    MasterProfileService,
+    MasterDocumentsService,
+    MasterOrdersService,
+    WorkPhotosService,
+    RolesGuard,
+  ],
+  exports: [MasterDocumentsService, WorkPhotosService],
 })
 export class MasterModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(photoBody).forRoutes({ path: 'master/documents', method: RequestMethod.POST });
+    consumer
+      .apply(photoBody)
+      .forRoutes(
+        { path: 'master/documents', method: RequestMethod.POST },
+        { path: 'master/orders/:id/photos', method: RequestMethod.POST },
+      );
   }
 }

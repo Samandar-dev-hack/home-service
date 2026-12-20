@@ -1,4 +1,5 @@
 import { OrderStatus, Prisma, PriceKind, Role, ServiceCategory, TimeSlot } from '@prisma/client';
+import { QuoteView, WORK_PHOTOS_INCLUDE, toQuote } from '../orders/order.view';
 
 export const WAIT_MINUTES = 15;
 const MINUTE = 60_000;
@@ -12,6 +13,7 @@ export const ADMIN_SUMMARY_INCLUDE = {
 
 export const ADMIN_DETAIL_INCLUDE = {
   ...ADMIN_SUMMARY_INCLUDE,
+  ...WORK_PHOTOS_INCLUDE,
   events: {
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { status: true, createdAt: true, note: true, actor: { select: { role: true } } },
@@ -52,6 +54,8 @@ export type AdminOrderDetail = AdminOrderSummary & {
   masterNote: string | null;
   cancelReason: string | null;
   etaMinutes: number | null;
+  quote: QuoteView | null;
+  workPhotos: Array<{ id: number }>;
   events: Array<{ status: OrderStatus; createdAt: string; note: string | null; actorRole: Role | null }>;
 };
 
@@ -93,6 +97,8 @@ export function toAdminDetail(order: DetailRow, now: Date): AdminOrderDetail {
     masterNote: order.masterNote,
     cancelReason: order.cancelReason,
     etaMinutes: order.etaMinutes,
+    quote: toQuote(order),
+    workPhotos: order.workPhotos.map((photo) => ({ id: photo.id })),
     events: order.events.map((event) => ({
       status: event.status,
       createdAt: event.createdAt.toISOString(),
