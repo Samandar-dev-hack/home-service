@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { isServiceKey } from '../catalog/hooks';
-import { priceText } from '../catalog/pricing';
+import { priceText, shownPriceKind } from '../catalog/pricing';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { CustomerScreen } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
+import { WarrantyBadge } from '../components/Warranty';
 import { useT } from '../i18n/LanguageProvider';
 import { formatDate, visitLabel } from '../orders/format';
 import { useOrders } from '../orders/hooks';
@@ -86,9 +87,16 @@ export default function OrdersPage() {
                           {t.orders.urgent}
                         </span>
                       )}
+                      {order.warrantyOf !== null && <WarrantyBadge />}
                     </span>
                     <span className="font-semibold text-ink tabular-nums">
-                      {priceText(order.priceKind, order.total, t)}
+                      {order.warrantyOf !== null
+                        ? t.warranty.free
+                        : priceText(
+                            shownPriceKind(order.priceKind, order.quote?.status ?? null),
+                            order.total,
+                            t,
+                          )}
                     </span>
                   </span>
                 </span>

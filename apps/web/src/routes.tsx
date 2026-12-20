@@ -28,16 +28,19 @@ const UrgentPage = customer('UrgentPage');
 const MasterLocationProvider = master('MasterLocationProvider');
 const MasterApplicationPage = master('MasterApplicationPage');
 const MasterAvailableOrderPage = master('MasterAvailableOrderPage');
+const MasterEarningsPage = master('MasterEarningsPage');
 const MasterHome = master('MasterHome');
 const RequireApproved = master('RequireApproved');
 const MasterOrderPage = master('MasterOrderPage');
 const MasterOrdersPage = master('MasterOrdersPage');
 const MasterProfilePage = master('MasterProfilePage');
 
+const AdminComplaintsPage = admin('AdminComplaintsPage');
 const AdminHome = admin('AdminHome');
 const AdminMastersPage = admin('AdminMastersPage');
 const AdminOrderPage = admin('AdminOrderPage');
 const AdminOrdersPage = admin('AdminOrdersPage');
+const AdminPaymentsPage = admin('AdminPaymentsPage');
 const AdminServicesPage = admin('AdminServicesPage');
 const AdminUsersPage = admin('AdminUsersPage');
 
@@ -163,6 +166,7 @@ export const appRoutes: RouteObject[] = [
           },
           { path: 'buyurtmalar', element: <MasterOrdersPage /> },
           { path: 'buyurtmalar/:id', element: <MasterOrderPage /> },
+          { path: 'daromad', element: <MasterEarningsPage /> },
           { path: 'profil', element: <MasterProfilePage /> },
         ],
       },
@@ -195,6 +199,22 @@ export const appRoutes: RouteObject[] = [
         element: (
           <RequireRole role="ADMIN">
             <AdminOrderPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/admin/shikoyatlar',
+        element: (
+          <RequireRole role="ADMIN">
+            <AdminComplaintsPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/admin/hisob-kitob',
+        element: (
+          <RequireRole role="ADMIN">
+            <AdminPaymentsPage />
           </RequireRole>
         ),
       },

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Link } from 'react-router';
 import { errorText } from '../api/errors';
 import { useLogout, useMe } from '../auth/hooks';
@@ -11,6 +12,7 @@ import { useT } from '../i18n/LanguageProvider';
 import { useMasterProfile } from '../master/hooks';
 import { formatPhone, initialsOf } from '../orders/format';
 import { AccentPicker } from '../components/AccentPicker';
+import { RatingLine } from '../components/Stars';
 
 const statusTones = {
   PENDING: 'bg-brand-tint text-brand-ink',
@@ -24,6 +26,7 @@ export default function MasterProfilePage() {
   const profile = useMasterProfile();
   const districts = useDistricts();
   const logout = useLogout();
+  const ratingId = useId();
   const user = me.data;
 
   return (
@@ -58,22 +61,39 @@ export default function MasterProfilePage() {
       ) : profile.isError ? (
         <LoadError error={profile.error} onRetry={() => profile.refetch()} />
       ) : (
-        <section className="glass rise box-border flex flex-col gap-3 rounded-[22px] p-4">
-          <h2 className="m-0 text-base font-semibold">{t.master.summary.title}</h2>
-          <MasterSummary
-            categories={profile.data.categories}
-            districtIds={profile.data.districtIds}
-            about={profile.data.about}
-            appliedAt={profile.data.appliedAt}
-            districts={districts.data}
-          />
-          <Link
-            to="/usta/ariza"
-            className="press box-border flex h-12 w-full items-center justify-center rounded-[14px] border-[1.5px] border-brand-ink bg-surface px-5 text-base font-semibold text-brand-ink no-underline"
+        <>
+          <section
+            aria-labelledby={ratingId}
+            className="glass rise box-border flex flex-col gap-2 rounded-[22px] p-4"
           >
-            {t.master.editApplication}
-          </Link>
-        </section>
+            <h2 id={ratingId} className="m-0 text-base font-semibold">
+              {t.review.ratingTitle}
+            </h2>
+            <RatingLine rating={profile.data.rating} />
+            <Link
+              to="/usta/daromad"
+              className="flex min-h-11 items-center self-start text-[15px] font-semibold text-brand-ink underline underline-offset-4"
+            >
+              {t.earnings.title}
+            </Link>
+          </section>
+          <section className="glass rise box-border flex flex-col gap-3 rounded-[22px] p-4">
+            <h2 className="m-0 text-base font-semibold">{t.master.summary.title}</h2>
+            <MasterSummary
+              categories={profile.data.categories}
+              districtIds={profile.data.districtIds}
+              about={profile.data.about}
+              appliedAt={profile.data.appliedAt}
+              districts={districts.data}
+            />
+            <Link
+              to="/usta/ariza"
+              className="press box-border flex h-12 w-full items-center justify-center rounded-[14px] border-[1.5px] border-brand-ink bg-surface px-5 text-base font-semibold text-brand-ink no-underline"
+            >
+              {t.master.editApplication}
+            </Link>
+          </section>
+        </>
       )}
 
       <AccentPicker />

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAdminOverview } from '../admin/hooks';
 import { errorText } from '../api/errors';
+import { formatAmount } from '../catalog/categories';
 import { Button } from '../components/Button';
 import { AdminScreen } from '../components/CustomerScreen';
 import { Chevron } from '../components/icons';
@@ -89,6 +90,22 @@ export default function AdminHome() {
           {data && data.pendingMasters > 0 && (
             <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-accent px-2.5 text-base font-bold text-on-accent tabular-nums">
               {data.pendingMasters}
+            </span>
+          )}
+        </NavCard>
+        <NavCard to="/admin/shikoyatlar" label={t.care.complaintsLink} strong>
+          {data && data.openComplaints > 0 && (
+            <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-error px-2.5 text-base font-bold text-on-error tabular-nums">
+              <span aria-hidden="true">{data.openComplaints}</span>
+              <span className="sr-only">{t.care.openBadge(String(data.openComplaints))}</span>
+            </span>
+          )}
+        </NavCard>
+        <NavCard to="/admin/hisob-kitob" label={t.care.paymentsLink} strong>
+          {data && data.unpaidFees > 0 && (
+            <span className="flex h-8 items-center justify-center rounded-full bg-accent px-3 text-[15px] font-bold whitespace-nowrap text-on-accent tabular-nums">
+              <span aria-hidden="true">{t.categories.price.fixed(formatAmount(data.unpaidFees))}</span>
+              <span className="sr-only">{t.care.unpaidLabel(formatAmount(data.unpaidFees))}</span>
             </span>
           )}
         </NavCard>

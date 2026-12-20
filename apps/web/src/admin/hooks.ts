@@ -4,7 +4,8 @@ import type { MasterStatus } from '../auth/types';
 import type { CategorySlug } from '../catalog/categories';
 import type { PriceKind } from '../catalog/pricing';
 import { ORDER_REFRESH_MS } from '../orders/hooks';
-import type { OrderQuote, OrderStatus, TimeSlot } from '../orders/types';
+import type { Rating } from '../master/types';
+import type { OrderQuote, OrderReview, OrderStatus, TimeSlot } from '../orders/types';
 
 export type Overview = {
   customers: number;
@@ -12,6 +13,8 @@ export type Overview = {
   pendingMasters: number;
   newOrders: number;
   waitingOrders: number;
+  openComplaints: number;
+  unpaidFees: number;
 };
 
 export type Person = { id: number; fullName: string; phone: string };
@@ -31,6 +34,8 @@ export type AdminOrderSummary = {
   waitingMinutes: number | null;
   customer: Person;
   master: Person | null;
+  quote: OrderQuote | null;
+  warrantyOf: number | null;
 };
 
 export type ActorRole = 'CUSTOMER' | 'MASTER' | 'ADMIN';
@@ -54,7 +59,8 @@ export type AdminOrderDetail = AdminOrderSummary & {
   masterNote: string | null;
   cancelReason: string | null;
   etaMinutes: number | null;
-  quote: OrderQuote | null;
+  review: OrderReview | null;
+  warrantyOrderId: number | null;
   workPhotos: Array<{ id: number }>;
   events: AdminOrderEvent[];
 };
@@ -86,7 +92,36 @@ export type AdminMaster = {
   about: string;
   documents: Array<{ id: number }>;
   appliedAt: string | null;
+  rating: Rating;
 };
+
+export type ComplaintKind = 'TEXT' | 'LOW_RATING';
+
+export type ComplaintFilter = 'open' | 'resolved';
+
+export type AdminComplaint = {
+  id: number;
+  kind: ComplaintKind;
+  orderId: number;
+  serviceKey: string;
+  customer: Person;
+  master: Person | null;
+  text: string | null;
+  stars: number | null;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
+export type PaymentOrder = {
+  id: number;
+  serviceKey: string;
+  confirmedAt: string | null;
+  workAmount: number;
+  platformFee: number;
+  feePaidAt: string | null;
+};
+
+export type MasterPayments = { master: Person; unpaidTotal: number; orders: PaymentOrder[] };
 
 export type MasterDecision = 'approve' | 'reject';
 
@@ -96,6 +131,8 @@ const ORDERS_KEY = ['admin-orders'];
 const ORDER_LISTS_KEY = [...ORDERS_KEY, 'list'];
 const SERVICES_KEY = ['admin-services'];
 const USERS_KEY = ['admin-users'];
+const COMPLAINTS_KEY = ['admin-complaints'];
+const PAYMENTS_KEY = ['admin-payments'];
 
 export const WAITING_MINUTES = 15;
 
@@ -230,6 +267,57 @@ export function useAdminCancelOrder(id: number) {
         })
       ).order,
   );
+}
+
+export function useAdminComplaints(filter: ComplaintFilter) {
+  return useQuery({
+    queryKey: [...COMPLAINTS_KEY, filter],
+    queryFn: async () =>
+      (
+        await api<{ complaints: AdminComplaint[] }>(
+          `/admin/complaints?${new URLSearchParams({ status: filter })}`,
+        )
+      ).complaints,
+  });
+}
+
+export function useResolveComplaint() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) =>
+      (await api<{ complaint: AdminComplaint }>(`/admin/complaints/${id}/resolve`, { method: 'POST' }))
+        .complaint,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: COMPLAINTS_KEY }),
+        queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY }),
+      ]),
+  });
+}
+
+export function useUnpaidFees() {
+  return useQuery({
+    queryKey: [...PAYMENTS_KEY, 'unpaid'],
+    queryFn: async () => (await api<{ masters: MasterPayments[] }>('/admin/payments?unpaid=1')).masters,
+  });
+}
+
+export function useMarkFeePaid() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (orderId: number) =>
+      (
+        await api<{ order: { id: number; platformFee: number; feePaidAt: string | null } }>(
+          `/admin/orders/${orderId}/fee-paid`,
+          { method: 'POST' },
+        )
+      ).order,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY }),
+        queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY }),
+      ]),
+  });
 }
 
 export function useAdminServices() {

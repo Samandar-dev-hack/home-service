@@ -37,6 +37,8 @@ describe('admin home', () => {
         pendingMasters: 4,
         newOrders: 5,
         waitingOrders: 2,
+        openComplaints: 0,
+        unpaidFees: 0,
       },
     });
     renderAt('/admin');
@@ -59,7 +61,15 @@ describe('admin home', () => {
 
   it('shows no waiting badge when no order waits', async () => {
     admin({
-      'GET /admin/overview': { customers: 3, masters: 2, pendingMasters: 0, newOrders: 1, waitingOrders: 0 },
+      'GET /admin/overview': {
+        customers: 3,
+        masters: 2,
+        pendingMasters: 0,
+        newOrders: 1,
+        waitingOrders: 0,
+        openComplaints: 0,
+        unpaidFees: 0,
+      },
     });
     renderAt('/admin');
     await screen.findByText('Yangi buyurtmalar');

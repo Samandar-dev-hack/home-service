@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
-import type { CreateOrderInput, OrderDetail, OrderSummary } from './types';
+import type { CreateOrderInput, OrderDetail, OrderSummary, ReviewInput } from './types';
 
 export const ORDER_REFRESH_MS = 20_000;
 
@@ -70,6 +70,39 @@ export function useAnswerQuote(id: number) {
       return queryClient.invalidateQueries({ queryKey: ['orders'], exact: true });
     },
     onError: () => queryClient.invalidateQueries({ queryKey: ['orders', id] }),
+  });
+}
+
+function useOrderStep<T>(id: number, path: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: T) =>
+      (await api<{ order: OrderDetail }>(`/orders/${id}/${path}`, { method: 'POST', body })).order,
+    onSuccess: (order) => {
+      queryClient.setQueryData(['orders', id], order);
+      return queryClient.invalidateQueries({ queryKey: ['orders'], exact: true });
+    },
+  });
+}
+
+export function useReviewOrder(id: number) {
+  return useOrderStep<ReviewInput>(id, 'review');
+}
+
+export function useComplain(id: number) {
+  return useOrderStep<{ text: string }>(id, 'complaint');
+}
+
+export function useCallWarranty(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (text: string) =>
+      (await api<{ order: OrderDetail }>(`/orders/${id}/warranty`, { method: 'POST', body: { text } })).order,
+    onSuccess: (order) => {
+      queryClient.setQueryData(['orders', order.id], order);
+      void queryClient.invalidateQueries({ queryKey: ['orders', id] });
+      return queryClient.invalidateQueries({ queryKey: ['orders'], exact: true });
+    },
   });
 }
 

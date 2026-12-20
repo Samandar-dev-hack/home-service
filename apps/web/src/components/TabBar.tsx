@@ -65,9 +65,14 @@ function activeTab(pathname: string): Tab['key'] {
   return 'home';
 }
 
-function masterTab(pathname: string): Tab['key'] {
+type MasterKey = Tab['key'] | 'earnings';
+
+function masterTab(pathname: string): MasterKey {
   if (pathname.startsWith('/usta/buyurtmalar')) {
     return 'orders';
+  }
+  if (pathname.startsWith('/usta/daromad')) {
+    return 'earnings';
   }
   if (pathname.startsWith('/usta/profil')) {
     return 'profile';
@@ -120,29 +125,47 @@ export function TabBar() {
   );
 }
 
-const masterPaths: Record<Tab['key'], string> = {
+const masterPaths: Record<MasterKey, string> = {
   home: '/usta',
   orders: '/usta/buyurtmalar',
+  earnings: '/usta/daromad',
   profile: '/usta/profil',
 };
+
+const iconOf = (key: Tab['key']) => tabs.find((tab) => tab.key === key)?.icon;
+
+const masterIcons: Record<MasterKey, ReactNode> = {
+  home: iconOf('home'),
+  orders: iconOf('orders'),
+  earnings: (
+    <svg {...iconProps}>
+      <rect x="3.5" y="6" width="17" height="13" rx="2.5" />
+      <path d="M16 12.5h1.5M3.5 9.5h17" />
+    </svg>
+  ),
+  profile: iconOf('profile'),
+};
+
+const masterKeys: MasterKey[] = ['home', 'orders', 'earnings', 'profile'];
 
 export function MasterTabBar() {
   const t = useT();
   const { pathname } = useLocation();
   const current = masterTab(pathname);
-  const labels: Record<Tab['key'], string> = {
+  const labels: Record<MasterKey, string> = {
     home: t.master.nav.available,
     orders: t.master.nav.orders,
+    earnings: t.earnings.nav,
     profile: t.master.nav.profile,
   };
   return (
     <TabNav
       label={t.master.nav.label}
-      items={tabs.map((tab) => ({
-        to: masterPaths[tab.key],
-        label: labels[tab.key],
-        icon: tab.icon,
-        active: tab.key === current,
+      items={masterKeys.map((key) => ({
+        to: masterPaths[key],
+        label: labels[key],
+        icon: masterIcons[key],
+        active: key === current,
       }))}
     />
   );

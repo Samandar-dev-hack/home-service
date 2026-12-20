@@ -2,13 +2,14 @@ import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { serviceTitle } from '../admin/format';
 import { useAdminOrders, type AdminOrderSummary, type OrderFilter } from '../admin/hooks';
-import { priceText } from '../catalog/pricing';
+import { priceText, shownPriceKind } from '../catalog/pricing';
 import { useDistricts, type District } from '../catalog/hooks';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
 import { UrgentBadge, WaitingBadge } from '../components/WaitingBadge';
+import { WarrantyBadge } from '../components/Warranty';
 import type { Dictionary } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 import { districtName, formatDate, visitLabel } from '../orders/format';
@@ -58,6 +59,7 @@ function OrderRow({
           <span className="flex flex-wrap items-center gap-1.5">
             <WaitingBadge order={order} />
             {order.urgent && <UrgentBadge />}
+            {order.warrantyOf !== null && <WarrantyBadge />}
             <StatusChip status={order.status} />
           </span>
         </span>
@@ -84,7 +86,9 @@ function OrderRow({
             </span>
           </span>
           <span className="font-semibold text-ink tabular-nums">
-            {priceText(order.priceKind, order.total, t)}
+            {order.warrantyOf !== null
+              ? t.warranty.free
+              : priceText(shownPriceKind(order.priceKind, order.quote?.status ?? null), order.total, t)}
           </span>
         </span>
       </span>

@@ -4,10 +4,14 @@ export const ETA_CHOICES = [15, 30, 45, 60] as const;
 
 export const MAX_MATERIALS = 100_000_000;
 
-export function formatKm(km: number, language: LanguageCode): string {
-  const rounded = Math.round(km * 10) / 10;
+export function oneDecimal(value: number, language: LanguageCode): string {
+  const rounded = Math.round(value * 10) / 10;
   const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
   return language === 'en' ? text : text.replace('.', ',');
+}
+
+export function formatKm(km: number, language: LanguageCode): string {
+  return oneDecimal(km, language);
 }
 
 export function yandexMapLink(latitude: number, longitude: number): string {

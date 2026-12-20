@@ -14,6 +14,7 @@ import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { CheckIcon, PhoneIcon } from '../components/icons';
 import { MasterSummary } from '../components/MasterSummary';
+import { RatingLine } from '../components/Stars';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
 import { formatPhone } from '../orders/format';
@@ -46,6 +47,7 @@ function MasterCard({ master, decide }: { master: AdminMaster; decide: ReturnTyp
           {formatPhone(master.phone)}
         </a>
       </div>
+      <RatingLine rating={master.rating} />
       <MasterSummary
         categories={master.categories}
         districtIds={master.districtIds}

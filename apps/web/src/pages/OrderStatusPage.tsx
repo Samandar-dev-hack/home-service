@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { useLocation, useParams } from 'react-router';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
@@ -9,16 +9,35 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, CustomerScreen } from '../components/CustomerScreen';
 import { Dialog } from '../components/Dialog';
 import { FormError } from '../components/FormError';
-import { CheckIcon, CloseIcon, MapIcon, PhoneIcon, TruckIcon, WarningIcon } from '../components/icons';
+import {
+  CheckIcon,
+  CloseIcon,
+  MapIcon,
+  PhoneIcon,
+  ShieldIcon,
+  TruckIcon,
+  WarningIcon,
+} from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
+import { ReviewCard } from '../components/ReviewCard';
+import { StarPicker } from '../components/Stars';
 import { StatusChip } from '../components/StatusChip';
+import { FreeWarrantyPrice, WarrantyBadge, WarrantyLinks } from '../components/Warranty';
 import { WorkPhotosSection } from '../components/WorkPhotos';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
 import { districtName, formatDate, formatTime, initialsOf, mapLink, visitLabel } from '../orders/format';
-import { useAnswerQuote, useCancelOrder, useConfirmOrder, useOrder } from '../orders/hooks';
+import {
+  useAnswerQuote,
+  useCallWarranty,
+  useCancelOrder,
+  useComplain,
+  useConfirmOrder,
+  useOrder,
+  useReviewOrder,
+} from '../orders/hooks';
 import type { OrderDetail, OrderQuote, OrderStatus } from '../orders/types';
 
 const flow: OrderStatus[] = [
@@ -340,11 +359,185 @@ function QuoteOffer({
   );
 }
 
-type ArrivalState = { created?: boolean } | null;
+const DAY_MS = 24 * 3_600_000;
+const REVIEW_MAX = 300;
+const COMPLAINT_MIN = 5;
+const COMPLAINT_MAX = 500;
+const WARRANTY_MIN = 5;
+const WARRANTY_MAX = 300;
+
+function ReviewForm({ orderId, onDone }: { orderId: number; onDone: () => void }) {
+  const t = useT();
+  const ids = useId();
+  const review = useReviewOrder(orderId);
+  const [stars, setStars] = useState<number | null>(null);
+  const [comment, setComment] = useState('');
+  const [missing, setMissing] = useState(false);
+  const errorId = `${ids}-error`;
+  const message = missing ? t.review.pickStars : review.error ? errorText(review.error, t) : undefined;
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (review.isPending) {
+      return;
+    }
+    if (stars === null) {
+      setMissing(true);
+      return;
+    }
+    setMissing(false);
+    const text = comment.trim();
+    review.mutate(text ? { stars, comment: text } : { stars }, { onSuccess: onDone });
+  };
+
+  return (
+    <section
+      aria-labelledby={`${ids}-title`}
+      className="rise box-border flex flex-col gap-3 rounded-[22px] border-2 border-accent bg-surface p-4 shadow-[0_18px_34px_-18px_rgb(199_154_0/0.7)]"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id={`${ids}-title`} className="m-0 font-display text-xl leading-snug font-semibold">
+          {t.review.title}
+        </h2>
+        <p className="m-0 text-sm text-muted">{t.review.hint}</p>
+      </div>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1.5">
+          <p
+            id={`${ids}-legend`}
+            className="m-0 text-[11px] font-semibold tracking-[0.08em] text-brand-ink uppercase"
+          >
+            {t.review.legend}
+          </p>
+          <StarPicker
+            value={stars}
+            onChange={(value) => {
+              setStars(value);
+              setMissing(false);
+            }}
+            labelId={`${ids}-legend`}
+            invalid={missing}
+            describedBy={missing ? errorId : undefined}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={`${ids}-comment`}
+            className="text-[11px] font-semibold tracking-[0.08em] text-brand-ink uppercase"
+          >
+            {t.review.comment}
+          </label>
+          <textarea
+            id={`${ids}-comment`}
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+            rows={3}
+            maxLength={REVIEW_MAX}
+            className="box-border w-full resize-none rounded-[14px] border border-line-strong bg-surface px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+          />
+        </div>
+        <FormError id={errorId} message={message} />
+        <Button type="submit" variant="primary" busy={review.isPending} disabled={review.isPending}>
+          {t.review.submit}
+        </Button>
+      </form>
+    </section>
+  );
+}
+
+function WarrantyCard({ until, onCall }: { until: string; onCall: () => void }) {
+  const t = useT();
+  const id = useId();
+  const daysLeft = Math.max(0, Math.ceil((new Date(until).getTime() - Date.now()) / DAY_MS));
+  return (
+    <section aria-labelledby={id} className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-ok/15 text-ok">
+          <ShieldIcon size={22} />
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 id={id} className="m-0 text-base font-semibold">
+            {t.warranty.title}
+          </h2>
+          <p className="m-0 text-sm text-muted">{t.warranty.daysLeft(String(daysLeft))}</p>
+        </div>
+      </div>
+      <Button variant="outline" onClick={onCall}>
+        {t.warranty.call}
+      </Button>
+    </section>
+  );
+}
+
+function WarrantyDialog({
+  orderId,
+  onClose,
+  onDone,
+}: {
+  orderId: number;
+  onClose: () => void;
+  onDone: (newId: number) => void;
+}) {
+  const t = useT();
+  const call = useCallWarranty(orderId);
+  return (
+    <ReasonDialog
+      title={t.warranty.call}
+      label={t.warranty.label}
+      hint={t.warranty.hint}
+      confirmLabel={t.warranty.send}
+      closeLabel={t.orders.cancelClose}
+      requiredText={t.errors.WARRANTY_INVALID}
+      minLength={WARRANTY_MIN}
+      maxLength={WARRANTY_MAX}
+      tone="primary"
+      pending={call.isPending}
+      error={call.error}
+      onSubmit={(text) => call.mutate(text, { onSuccess: (order) => onDone(order.id) })}
+      onClose={onClose}
+    />
+  );
+}
+
+function ComplaintDialog({
+  orderId,
+  onClose,
+  onDone,
+}: {
+  orderId: number;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const t = useT();
+  const complain = useComplain(orderId);
+  return (
+    <ReasonDialog
+      title={t.complaint.open}
+      label={t.complaint.label}
+      confirmLabel={t.complaint.send}
+      closeLabel={t.orders.cancelClose}
+      requiredText={t.errors.COMPLAINT_INVALID}
+      minLength={COMPLAINT_MIN}
+      maxLength={COMPLAINT_MAX}
+      tone="primary"
+      pending={complain.isPending}
+      error={complain.error}
+      onSubmit={(text) => complain.mutate({ text }, { onSuccess: onDone })}
+      onClose={onClose}
+    />
+  );
+}
+
+type ArrivalState = { created?: boolean; warranty?: boolean } | null;
 
 export default function OrderStatusPage() {
-  const t = useT();
   const { id } = useParams();
+  return <OrderStatus key={id} id={id} />;
+}
+
+function OrderStatus({ id }: { id: string | undefined }) {
+  const t = useT();
+  const navigate = useNavigate();
   const orderId = Number(id);
   const title = t.orders.number(String(id ?? ''));
   const order = useOrder(orderId);
@@ -355,7 +548,11 @@ export default function OrderStatusPage() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [quoteApproved, setQuoteApproved] = useState(false);
+  const [reviewed, setReviewed] = useState(false);
+  const [warrantyOpen, setWarrantyOpen] = useState(false);
+  const [complaintOpen, setComplaintOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
+  const complaintRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const back = <BackLink to="/mijoz/buyurtmalar">{t.orders.title}</BackLink>;
 
@@ -409,11 +606,11 @@ export default function OrderStatusPage() {
         <p className="m-0 text-sm text-muted">{formatDate(data.createdAt, t)}</p>
       </div>
 
-      {arrival?.created && (
+      {(arrival?.created || arrival?.warranty) && (
         <div role="status" className="pop flex flex-col gap-1 rounded-[18px] bg-ok/12 p-3.5 text-ok">
           <p className="m-0 flex items-center gap-2 text-base font-semibold">
             <CheckIcon size={18} />
-            {t.orders.created}
+            {arrival.warranty ? t.warranty.created : t.orders.created}
           </p>
         </div>
       )}
@@ -436,6 +633,7 @@ export default function OrderStatusPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip status={data.status} onBrand />
+          {data.warrantyOf !== null && <WarrantyBadge onBrand />}
           {data.urgent && (
             <span className="inline-flex h-7 items-center rounded-full bg-[#dc2626] px-3 text-[13px] font-semibold text-white">
               {t.orders.urgent}
@@ -444,6 +642,12 @@ export default function OrderStatusPage() {
         </div>
         {data.status === 'NEW' && <p className="m-0 text-sm text-on-brand">{t.orders.searching}</p>}
       </section>
+
+      <WarrantyLinks
+        base="/mijoz/buyurtmalar"
+        warrantyOf={data.warrantyOf}
+        warrantyOrderId={data.warrantyOrderId}
+      />
 
       {data.status === 'ON_THE_WAY' && data.quote?.status === 'SENT' && (
         <QuoteOffer
@@ -500,17 +704,47 @@ export default function OrderStatusPage() {
         )}
       </div>
 
+      {data.review ? (
+        <ReviewCard title={t.review.yours} review={data.review} />
+      ) : (
+        data.canReview && (
+          <ReviewForm
+            orderId={data.id}
+            onDone={() => {
+              setReviewed(true);
+              headingRef.current?.focus();
+            }}
+          />
+        )
+      )}
+      <div role="status" className="empty:hidden">
+        {reviewed && (
+          <p className="pop m-0 flex items-center gap-2 rounded-[18px] bg-ok/12 p-3.5 text-base font-semibold text-ok">
+            <CheckIcon size={18} />
+            {t.review.thanks}
+          </p>
+        )}
+      </div>
+
+      {data.canCallWarranty && data.warrantyUntil && (
+        <WarrantyCard until={data.warrantyUntil} onCall={() => setWarrantyOpen(true)} />
+      )}
+
       <Timeline order={data} />
       <MasterCard order={data} />
-      <PriceBreakdown
-        price={{
-          kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
-          base: data.baseAmount,
-          surcharge: data.surcharge,
-          total: data.total,
-        }}
-        title={t.orders.price}
-      />
+      {data.warrantyOf !== null ? (
+        <FreeWarrantyPrice />
+      ) : (
+        <PriceBreakdown
+          price={{
+            kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
+            base: data.baseAmount,
+            surcharge: data.surcharge,
+            total: data.total,
+          }}
+          title={t.orders.price}
+        />
+      )}
 
       <section className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">
         <dl className="m-0 flex flex-col gap-3">
@@ -573,6 +807,45 @@ export default function OrderStatusPage() {
       )}
       {cannotCancelNote && (
         <p className="m-0 text-center text-sm leading-snug text-muted">{t.orders.cancelLocked}</p>
+      )}
+      {data.canComplain && (
+        <button
+          ref={complaintRef}
+          type="button"
+          onClick={() => setComplaintOpen(true)}
+          className="min-h-11 self-center border-0 bg-transparent px-3 font-sans text-[15px] font-medium text-muted underline underline-offset-4"
+        >
+          {t.complaint.open}
+        </button>
+      )}
+      <div role="status" className="empty:hidden">
+        {data.complaintOpen && (
+          <p className="m-0 text-center text-sm leading-snug font-medium text-muted">{t.complaint.sent}</p>
+        )}
+      </div>
+
+      {warrantyOpen && (
+        <WarrantyDialog
+          orderId={data.id}
+          onClose={() => setWarrantyOpen(false)}
+          onDone={(newId) => {
+            setWarrantyOpen(false);
+            navigate(`/mijoz/buyurtmalar/${newId}`, { state: { warranty: true } satisfies ArrivalState });
+          }}
+        />
+      )}
+      {complaintOpen && (
+        <ComplaintDialog
+          orderId={data.id}
+          onClose={() => {
+            setComplaintOpen(false);
+            complaintRef.current?.focus();
+          }}
+          onDone={() => {
+            setComplaintOpen(false);
+            headingRef.current?.focus();
+          }}
+        />
       )}
 
       {cancelOpen && (

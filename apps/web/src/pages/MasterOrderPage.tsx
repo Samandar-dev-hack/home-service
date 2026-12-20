@@ -13,7 +13,9 @@ import { CameraIcon, CheckIcon, MapIcon, PhoneIcon, RouteIcon, TaxiIcon } from '
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
+import { ReviewCard } from '../components/ReviewCard';
 import { StatusChip } from '../components/StatusChip';
+import { FreeWarrantyPrice, WarrantyBadge, WarrantyLinks } from '../components/Warranty';
 import { WorkPhotosSection } from '../components/WorkPhotos';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
@@ -644,6 +646,7 @@ export default function MasterOrderPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip status={data.status} onBrand />
+          {data.warrantyOf !== null && <WarrantyBadge onBrand />}
           {data.urgent && (
             <span className="inline-flex h-7 items-center rounded-full bg-[#dc2626] px-3 text-[13px] font-semibold text-white">
               {t.orders.urgent}
@@ -651,6 +654,12 @@ export default function MasterOrderPage() {
           )}
         </div>
       </section>
+
+      <WarrantyLinks
+        base="/usta/buyurtmalar"
+        warrantyOf={data.warrantyOf}
+        warrantyOrderId={data.warrantyOrderId}
+      />
 
       <section className="glass box-border flex flex-col gap-3.5 rounded-[22px] p-4">
         <div className="flex items-center gap-3">
@@ -768,17 +777,25 @@ export default function MasterOrderPage() {
         )}
       </section>
 
-      <PriceBreakdown
-        price={{
-          kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
-          base: data.baseAmount,
-          surcharge: data.surcharge,
-          total: data.total,
-        }}
-        title={t.orders.price}
-      />
+      {data.warrantyOf !== null ? (
+        <FreeWarrantyPrice />
+      ) : (
+        <PriceBreakdown
+          price={{
+            kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
+            base: data.baseAmount,
+            surcharge: data.surcharge,
+            total: data.total,
+          }}
+          title={t.orders.price}
+        />
+      )}
 
       <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
+
+      {data.review && (
+        <ReviewCard title={t.review.customerTitle} review={data.review} author={data.customer.fullName} />
+      )}
 
       <MasterWorkPhotos order={data} />
 

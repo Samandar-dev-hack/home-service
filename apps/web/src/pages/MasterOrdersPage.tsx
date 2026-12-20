@@ -7,6 +7,7 @@ import { CheckIcon } from '../components/icons';
 import { MasterScreen } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
+import { WarrantyBadge } from '../components/Warranty';
 import { useT } from '../i18n/LanguageProvider';
 import { useMasterOrders } from '../master/hooks';
 import { districtName, formatDate, visitLabel } from '../orders/format';
@@ -91,9 +92,12 @@ export default function MasterOrdersPage() {
                           {t.orders.urgent}
                         </span>
                       )}
+                      {order.warrantyOf !== null && <WarrantyBadge />}
                     </span>
                     <span className="font-semibold text-ink tabular-nums">
-                      {t.categories.price.fixed(formatAmount(order.total))}
+                      {order.warrantyOf !== null
+                        ? t.warranty.free
+                        : t.categories.price.fixed(formatAmount(order.total))}
                     </span>
                   </span>
                 </span>

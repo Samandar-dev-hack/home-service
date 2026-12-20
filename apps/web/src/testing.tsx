@@ -99,6 +99,14 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     photos: [],
     workPhotos: [],
     quote: null,
+    warrantyOf: null,
+    review: null,
+    canReview: false,
+    canComplain: false,
+    complaintOpen: false,
+    warrantyOrderId: null,
+    warrantyUntil: null,
+    canCallWarranty: false,
     master: null,
     etaMinutes: null,
     etaSetAt: null,
@@ -122,6 +130,7 @@ export function masterProfile(overrides: Partial<MasterProfile> = {}): MasterPro
     about: '10 yillik tajriba',
     documents: [{ id: 1 }],
     appliedAt: '2026-12-16T08:00:00.000Z',
+    rating: { average: null, count: 0 },
     ...overrides,
   };
 }
@@ -157,6 +166,7 @@ export function masterOrder(overrides: Partial<MasterOrder> = {}): MasterOrder {
     total: 60000,
     districtId: 2,
     createdAt: '2026-12-16T09:05:00.000Z',
+    warrantyOf: null,
     priceKind: 'FIXED',
     baseAmount: 60000,
     surcharge: 0,
@@ -168,6 +178,8 @@ export function masterOrder(overrides: Partial<MasterOrder> = {}): MasterOrder {
     photos: [],
     workPhotos: [],
     quote: null,
+    review: null,
+    warrantyOrderId: null,
     events: [
       { status: 'NEW', createdAt: '2026-12-16T09:05:00.000Z' },
       { status: 'ACCEPTED', createdAt: '2026-12-16T09:10:00.000Z' },
@@ -191,6 +203,7 @@ export function adminMaster(overrides: Partial<AdminMaster> = {}): AdminMaster {
     about: '10 yillik tajriba',
     documents: [{ id: 5 }, { id: 6 }],
     appliedAt: '2026-12-16T08:00:00.000Z',
+    rating: { average: null, count: 0 },
     ...overrides,
   };
 }
@@ -211,6 +224,8 @@ export function adminOrder(overrides: Partial<AdminOrderSummary> = {}): AdminOrd
     waitingMinutes: null,
     customer: { id: 1, fullName: 'Ali Valiyev', phone: '+998901234567' },
     master: null,
+    quote: null,
+    warrantyOf: null,
     ...overrides,
   };
 }
@@ -229,7 +244,8 @@ export function adminOrderDetail(overrides: Partial<AdminOrderDetail> = {}): Adm
     masterNote: null,
     cancelReason: null,
     etaMinutes: null,
-    quote: null,
+    review: null,
+    warrantyOrderId: null,
     workPhotos: [],
     events: [{ status: 'NEW', createdAt: '2026-12-16T09:05:00.000Z', note: null, actorRole: 'CUSTOMER' }],
     ...overrides,

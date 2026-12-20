@@ -3,6 +3,7 @@ import { api, ApiError, apiUpload } from '../api/client';
 import { ORDER_REFRESH_MS } from '../orders/hooks';
 import type {
   AvailableOrder,
+  Earnings,
   MasterAction,
   MasterOrder,
   MasterOrderSummary,
@@ -154,6 +155,13 @@ export function useUploadWorkPhoto(id: number) {
   return useMutation({
     mutationFn: (file: File) => apiUpload<{ photo: { id: number } }>(`/master/orders/${id}/photos`, file),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [...ORDERS_KEY, id] }),
+  });
+}
+
+export function useMasterEarnings() {
+  return useQuery({
+    queryKey: ['master', 'earnings'],
+    queryFn: () => api<Earnings>('/master/earnings'),
   });
 }
 

@@ -18,6 +18,8 @@ export type QuoteStatus = 'SENT' | 'APPROVED' | 'DECLINED';
 
 export type OrderQuote = { amount: number; note: string; status: QuoteStatus; sentAt: string };
 
+export type OrderReview = { stars: number; comment: string | null; createdAt: string };
+
 export type TimeSlot = 'ASAP' | 'TODAY' | 'TOMORROW' | 'SCHEDULED';
 
 export type Visit = { date: string; startHour: number };
@@ -62,6 +64,8 @@ export type OrderSummary = {
   districtId: number;
   addressText: string;
   createdAt: string;
+  quote: OrderQuote | null;
+  warrantyOf: number | null;
 };
 
 export type OrderDetail = OrderSummary & {
@@ -69,7 +73,13 @@ export type OrderDetail = OrderSummary & {
   events: Array<{ status: OrderStatus; createdAt: string }>;
   photos: Array<{ id: number }>;
   workPhotos: Array<{ id: number }>;
-  quote: OrderQuote | null;
+  review: OrderReview | null;
+  canReview: boolean;
+  canComplain: boolean;
+  complaintOpen: boolean;
+  warrantyOrderId: number | null;
+  warrantyUntil: string | null;
+  canCallWarranty: boolean;
   master: { fullName: string; phone: string | null } | null;
   etaMinutes: number | null;
   etaSetAt: string | null;
@@ -82,6 +92,8 @@ export type OrderDetail = OrderSummary & {
   latitude: number | null;
   longitude: number | null;
 };
+
+export type ReviewInput = { stars: number; comment?: string };
 
 export type CreateOrderInput = {
   serviceKey: string;

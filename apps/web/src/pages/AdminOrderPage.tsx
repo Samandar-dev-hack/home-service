@@ -22,8 +22,10 @@ import { PriceBreakdown } from '../components/PriceBreakdown';
 import { QuoteSummary } from '../components/QuoteSummary';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
+import { ReviewCard } from '../components/ReviewCard';
 import { StatusChip } from '../components/StatusChip';
 import { WaitingBadge } from '../components/WaitingBadge';
+import { FreeWarrantyPrice, WarrantyBadge, WarrantyLinks } from '../components/Warranty';
 import { WorkPhotosSection } from '../components/WorkPhotos';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
@@ -153,7 +155,11 @@ function History({ order }: { order: AdminOrderDetail }) {
               <span className="text-sm text-muted tabular-nums">{formatDate(event.createdAt, t)}</span>
               {event.note && (
                 <span className="text-sm break-words">
-                  {event.note === 'master-rejected' ? t.admin.orders.masterRejectedNote : event.note}
+                  {event.note === 'master-rejected'
+                    ? t.admin.orders.masterRejectedNote
+                    : event.note === 'warranty'
+                      ? t.warranty.assignedNote
+                      : event.note}
                 </span>
               )}
             </span>
@@ -348,6 +354,7 @@ export default function AdminOrderPage() {
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip status={data.status} onBrand />
           <WaitingBadge order={data} />
+          {data.warrantyOf !== null && <WarrantyBadge onBrand />}
           {data.urgent && (
             <span className="inline-flex h-7 items-center rounded-full bg-[#dc2626] px-3 text-[13px] font-semibold text-white">
               {t.orders.urgent}
@@ -358,6 +365,12 @@ export default function AdminOrderPage() {
           <p className="m-0 text-base break-words">{t.orders.cancelledReason(data.cancelReason)}</p>
         )}
       </section>
+
+      <WarrantyLinks
+        base="/admin/buyurtmalar"
+        warrantyOf={data.warrantyOf}
+        warrantyOrderId={data.warrantyOrderId}
+      />
 
       <div className="grid gap-5 md:grid-cols-2 md:items-start">
         <div className="flex flex-col gap-5">
@@ -374,16 +387,23 @@ export default function AdminOrderPage() {
           <Place order={data} />
         </div>
         <div className="flex flex-col gap-5">
-          <PriceBreakdown
-            price={{
-              kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
-              base: data.baseAmount,
-              surcharge: data.surcharge,
-              total: data.total,
-            }}
-            title={t.orders.price}
-          />
+          {data.warrantyOf !== null ? (
+            <FreeWarrantyPrice />
+          ) : (
+            <PriceBreakdown
+              price={{
+                kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
+                base: data.baseAmount,
+                surcharge: data.surcharge,
+                total: data.total,
+              }}
+              title={t.orders.price}
+            />
+          )}
           {data.quote && <QuoteSummary quote={data.quote} />}
+          {data.review && (
+            <ReviewCard title={t.review.customerTitle} review={data.review} author={data.customer.fullName} />
+          )}
           <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
           <WorkPhotosSection
             photos={data.workPhotos}

@@ -11,10 +11,14 @@ const MAX_REASON = 300;
 export function ReasonDialog({
   title,
   label,
+  hint,
   confirmLabel,
   closeLabel,
   requiredText,
   optional = false,
+  minLength = MIN_REASON,
+  maxLength = MAX_REASON,
+  tone = 'danger',
   pending,
   error,
   onSubmit,
@@ -22,10 +26,14 @@ export function ReasonDialog({
 }: {
   title: string;
   label: string;
+  hint?: string;
   confirmLabel: string;
   closeLabel: string;
   requiredText?: string;
   optional?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  tone?: 'danger' | 'primary';
   pending: boolean;
   error: unknown;
   onSubmit: (reason: string) => void;
@@ -48,7 +56,7 @@ export function ReasonDialog({
       return;
     }
     const text = reason.trim();
-    if (!optional && text.length < MIN_REASON) {
+    if (!optional && text.length < minLength) {
       setTooShort(true);
       reasonRef.current?.focus();
       return;
@@ -62,6 +70,7 @@ export function ReasonDialog({
 
   return (
     <Dialog title={title} busy={pending} onClose={onClose} initialFocus={reasonRef}>
+      {hint && <p className="m-0 text-base leading-snug text-muted">{hint}</p>}
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor={`${ids}-reason`}
@@ -75,7 +84,7 @@ export function ReasonDialog({
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           rows={3}
-          maxLength={MAX_REASON}
+          maxLength={maxLength}
           aria-invalid={tooShort || undefined}
           aria-describedby={message ? errorId : undefined}
           className="box-border w-full resize-none rounded-[14px] border border-line-strong bg-surface px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
@@ -86,20 +95,26 @@ export function ReasonDialog({
         <Button variant="outline" onClick={close} disabled={pending}>
           {closeLabel}
         </Button>
-        <button
-          type="button"
-          onClick={submit}
-          disabled={pending}
-          className="press box-border flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border-0 bg-[#dc2626] px-4 text-base font-semibold text-white disabled:opacity-70"
-        >
-          {pending && (
-            <span
-              aria-hidden="true"
-              className="size-[18px] shrink-0 animate-spin rounded-full border-[2.5px] border-current border-t-transparent"
-            />
-          )}
-          {confirmLabel}
-        </button>
+        {tone === 'primary' ? (
+          <Button variant="primary" onClick={submit} disabled={pending} busy={pending}>
+            {confirmLabel}
+          </Button>
+        ) : (
+          <button
+            type="button"
+            onClick={submit}
+            disabled={pending}
+            className="press box-border flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border-0 bg-[#dc2626] px-4 text-base font-semibold text-white disabled:opacity-70"
+          >
+            {pending && (
+              <span
+                aria-hidden="true"
+                className="size-[18px] shrink-0 animate-spin rounded-full border-[2.5px] border-current border-t-transparent"
+              />
+            )}
+            {confirmLabel}
+          </button>
+        )}
       </div>
     </Dialog>
   );
