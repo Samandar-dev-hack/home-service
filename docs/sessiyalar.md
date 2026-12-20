@@ -2,6 +2,16 @@
 
 > Har sessiya oxirida bitta qisqa bo'lim qo'shiladi: nima qilindi, qaysi commitlar, nima qoldi. Eng yangisi tepada.
 
+## 2026-12-21
+
+- Samandar: Play Market'ga chiqish uchun nimalar yetishmasa, hammasini qil. Qarorlar: saytni ilovaga o'rash (TWA),
+  hozircha sslip.io manzili, Java/Android SDK o'rnatilmaydi (faqat loyiha), support email keyin (`VITE_SUPPORT_EMAIL`).
+- Agent (TDD): maxfiylik, shartlar, hisobni o'chirish (server + ilova + veb sahifa), maskable ikonka, offline sahifa.
+  Men: `apps/android` TWA loyihasi, do'kon matnlari (uz/ru/en), data safety javoblari, grafika (feature graphic,
+  6 skrinshot), yo'riqnoma; serverda nginx `/.well-known/` qoidasi (avval `index.html` qaytarardi).
+- Samandar qoidasi: savol bo'lsa to'xtab qolma, boshqa ishlarni davom ettir (svetofor). Testlar: server 309, sayt 392.
+- Video: `instagram  vedio mantaj/output/home-service-4-kun-mvp.mp4` (bugungi ishlar, 33,6 s).
+
 ## 2026-12-20
 
 - Samandar: «bu dasturni MVP qilib chiqsang». Qarorlar: platforma ulushi 15%, server — o'z VPS'i.

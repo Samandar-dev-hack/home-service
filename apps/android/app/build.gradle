@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+def twa = [
+    hostName           : 'homeservice.93-127-160-253.sslip.io',
+    launchUrl          : '/',
+    launcherName       : 'Home Service',
+    themeColor         : '#1A56FF',
+    navigationColor    : '#FFFFFF',
+    backgroundColor    : '#F2F6FF',
+]
+
+android {
+    namespace 'uz.homeservice.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'uz.homeservice.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+
+        manifestPlaceholders = [
+            hostName       : twa.hostName,
+            defaultUrl     : "https://${twa.hostName}${twa.launchUrl}",
+            launcherName   : twa.launcherName,
+            themeColor     : twa.themeColor,
+            navigationColor: twa.navigationColor,
+            backgroundColor: twa.backgroundColor,
+        ]
+        resValue 'string', 'appName', twa.launcherName
+        resValue 'string', 'launchUrl', "https://${twa.hostName}${twa.launchUrl}"
+        resValue 'string', 'hostName', twa.hostName
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        resValues true
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

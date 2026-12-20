@@ -47,6 +47,7 @@ nano .env.production
 | `YANDEX_GEOCODER_KEY` | Ixtiyoriy; bo'sh bo'lsa joylashuvdan manzil OpenStreetMap orqali topiladi |
 | `VITE_SUPPORT_PHONE` | Ixtiyoriy; `/yordam` sahifasidagi «Qo'ng'iroq qilish» tugmasi raqami: `+998901234567`. Bo'sh bo'lsa tugma ko'rinmaydi |
 | `VITE_SUPPORT_TELEGRAM` | Ixtiyoriy; «Telegramda yozish» tugmasi uchun Telegram nomi, `@` siz: `homeservice_uz`. Bo'sh bo'lsa tugma ko'rinmaydi |
+| `VITE_SUPPORT_EMAIL` | Google Play uchun tavsiya etiladi; «Xat yozish» tugmasi va maxfiylik, shartlar, hisobni o'chirish sahifalaridagi aloqa pochtasi: `yordam@homeservice.uz`. Bo'sh bo'lsa telefon/Telegram, ular ham bo'lmasa «Shikoyat qilish» ko'rsatiladi |
 
 `VITE_SUPPORT_*` saytga **yig'ish (build) paytida** yoziladi: Vite ularni faqat `pnpm --filter web build` vaqtida
 o'qiydi, shuning uchun `docker-compose.yml` ularni `build.args` orqali `Dockerfile` ga uzatadi. Qiymatni o'zgartirgandan

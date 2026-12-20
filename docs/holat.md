@@ -104,6 +104,10 @@ To'liq: `docs/ishga-tushirish.md`.
 - **Narx yorliqlari va ilova rangi** (Samandar so'rovi, 2026-12-17): narxlar canvas-design skill bilan chizilgan dizayn
   bo'yicha (`dizayn/narxlar/`) — aniq narx to'liq rangli, «…dan» och rangli va sariq «DAN» belgisi, ko'rik sariq;
   foydalanuvchi 6 ta rangdan birini tanlaydi, butun ilova shu rangga o'tadi (logo ko'kligicha qoladi).
+- **Play Market'ga tayyorgarlik** (2026-12-21): Android TWA loyihasi `apps/android` (paket `uz.homeservice.app`),
+  `/maxfiylik`, `/shartlar`, `/hisobni-ochirish`, profilda «Hisobni o'chirish» (`POST /api/auth/delete-account`,
+  anonimlashtirish, migratsiya `20261221090000_account_deletion`), maskable ikonka, `sw.js` + `offline.html`,
+  do'kon matnlari va grafikasi `docs/play-market/`. Serverda nginx `/.well-known/` faqat fayl beradi (JSON).
 - **MVP qolgani** (2026-12-20, reja `docs/rejalar/2026-12-17-smeta-baho-kafolat.md`): smeta («…dan» va «joyida»
   ishlarda usta joyida narx yuboradi, mijoz tasdiqlaydi yoki rad etadi — faqat ko'rik haqi), ish rasmlari (4 ta),
   baho (1–5, 14 kun), shikoyatlar (3 va pastroq baho ham), 30 kunlik bepul kafolat chaqiruvi (o'sha ustaga),
@@ -150,7 +154,12 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
-1. O'z domeni (masalan `homeservice.uz`): A yozuvi `93.127.160.253` ga, keyin nginx `server_name` va certbot.
+1. **Play Market** (2026-12-21 tayyorlandi, `docs/play-market/README.md`): Samandar Android Studio o'rnatadi, imzo
+   kalitini yaratadi (parolni o'zi), `.aab` yig'adi, Play Console hisobini ochadi (25 $), keyin ikkita SHA-256 barmoq
+   izi bilan `apps/web/public/.well-known/assetlinks.json` qo'shiladi. Serverda `VITE_SUPPORT_EMAIL` (va telefon,
+   Telegram) yozilib, sayt qayta build qilinishi kerak.
+2. O'z domeni (masalan `homeservice.uz`): A yozuvi `93.127.160.253` ga, keyin nginx `server_name` va certbot; Android
+   ilovada ham `hostName` va yangi reliz.
 2. Yordam sahifasi uchun haqiqiy qo'llab-quvvatlash telefoni va Telegram (`VITE_SUPPORT_PHONE`, `VITE_SUPPORT_TELEGRAM`).
 3. Uch rol bilan telefonda boshidan oxirigacha sinov (haqiqiy ustalar bilan), qozoq/qirg'iz/tojik/rus/ingliz matnlarini
    ona tili egasi tekshiradi.
