@@ -624,6 +624,214 @@ export const uz = {
     noDebt: "To'lanmagan ulush yo'q",
     unpaidLabel: (amount: string) => `To'lanmagan ulush: ${amount} so'm`,
   },
+  legal: {
+    updated: 'Oxirgi yangilanish:',
+    linksLabel: 'Hujjatlar',
+    contactTitle: "Biz bilan bog'lanish",
+    contactMail: 'Xat yozish',
+    consent: {
+      before: "Ro'yxatdan o'tib, ",
+      terms: 'foydalanish shartlari',
+      middle: ' va ',
+      privacy: 'maxfiylik siyosatiga',
+      after: ' rozilik bildirasiz',
+    },
+    privacy: {
+      title: 'Maxfiylik siyosati',
+      lead: "Home Service — Toshkentda mijozlarni mustaqil elektrik va santexnik ustalar bilan bog'laydigan xizmat (sayt va Android ilova). Bu yerda qaysi ma'lumotlarni yig'ishimiz, nima uchun, kim ko'rishi, qayerda va qancha saqlashimiz yozilgan.",
+      sections: [
+        {
+          title: "Qanday ma'lumotlarni yig'amiz",
+          paragraphs: [
+            "Hisob: ism va familiya, telefon raqam, rol (mijoz yoki usta). Parol ochiq holda saqlanmaydi — faqat undan qaytarib bo'lmaydigan bcrypt xeshi saqlanadi.",
+            "Manzillar: saqlagan manzillaringiz (tuman, ko'cha, uy) va «Joylashuvimni aniqlash»ni bossangiz — xaritadagi nuqta (koordinatalar).",
+            'Buyurtmalar: xizmat, manzil, kelish vaqti, aloqa telefoni, narx, smeta, material summasi, bekor qilish sababi va holatlar tarixi.',
+            'Rasmlar: usta yuklagan ish rasmlari; usta arizasida — hujjat rasmlari (pasport yoki guvohnoma).',
+            "Usta arizasi: bo'lim, ishlaydigan tumanlar va o'zi haqida matn. Baho, izoh va shikoyatlar.",
+            "Kirish uchun bitta cookie (hs_session) — sessiyani 7 kungacha saqlaydi. Tanlangan til, rang va tun/kun ko'rinishi faqat qurilmangizda saqlanadi.",
+            "Server texnik jurnallari: IP manzil va so'rov vaqti — xavfsizlik va nosozliklarni topish uchun.",
+          ],
+        },
+        {
+          title: 'Nima uchun ishlatamiz',
+          paragraphs: [
+            "Buyurtmani ustaga yetkazish, usta manzilni topishi va sizga qo'ng'iroq qilishi, masofani ko'rsatish, narx va hisob-kitob, kafolat va shikoyatlarni ko'rib chiqish, hisobni parol taxminidan himoya qilish uchun.",
+            "Reklama yo'q, analitika va kuzatuv vositalari yo'q. Ma'lumotlaringizni sotmaymiz va reklama uchun hech kimga bermaymiz.",
+          ],
+        },
+        {
+          title: 'Joylashuv',
+          paragraphs: [
+            "Joylashuv faqat tugmani o'zingiz bosganingizda so'raladi. Mijozda manzilni to'ldirish uchun: koordinatalar serverimizga yuboriladi, server OpenStreetMap Nominatim xizmatidan tuman va ko'cha nomini so'raydi (Nominatim sizning IP manzilingizni emas, serverimiz so'rovini ko'radi). Nuqta manzil va buyurtmada saqlanadi, usta undan masofani va yo'lni ko'radi.",
+            'Ustada joylashuv yangi buyurtmalargacha masofani hisoblash uchun yuboriladi va saqlanmaydi.',
+            "Xarita, yo'l va taksi tugmalari Yandex Xarita yoki Yandex Go'ni siz bosganda ochadi — u yerda Yandex shartlari amal qiladi.",
+          ],
+        },
+        {
+          title: "Kim nimani ko'radi",
+          paragraphs: [
+            "Usta buyurtmani qabul qilguncha faqat xizmat, tuman, vaqt, narx va masofani ko'radi. Aniq manzil, xaritadagi nuqta va telefon unga faqat buyurtmani qabul qilgandan keyin ko'rinadi.",
+            "Mijoz ustaning ismini ko'radi, telefonini esa usta buyurtmani qabul qilgach. Usta hujjatlarini faqat admin ko'radi.",
+            "Adminlar xizmatni boshqarish, nizolar va hisob-kitob uchun hamma ma'lumotni ko'radi. Boshqa hech kimga bermaymiz — qonun talab qilgan holatlar bundan mustasno.",
+          ],
+        },
+        {
+          title: 'Qayerda saqlanadi',
+          paragraphs: [
+            "Baza, rasmlar va zaxira nusxalar o'z serverimizda — Germaniyadagi (Yevropa Ittifoqi) VPS'da. Ilova va server orasidagi aloqa https bilan shifrlangan.",
+          ],
+        },
+        {
+          title: 'Qancha saqlaymiz',
+          paragraphs: [
+            "Hisob ma'lumotlari — hisob ochiq turguncha. Buyurtmalar tarixi hisob-kitob, kafolat va nizolar uchun saqlanadi. Zaxira nusxalar 14 kun saqlanadi, keyin o'chiriladi.",
+          ],
+        },
+        {
+          title: "Hisobni o'chirish",
+          paragraphs: [
+            "Ilovada: Profil → Hisobni o'chirish, parolingiz bilan. O'chiriladi: saqlangan manzillar, ustaning arizasi, tumanlari va hujjat rasmlari. Ismingiz «O'chirilgan foydalanuvchi»ga, telefoningiz tasodifiy belgilarga almashtiriladi, eski parol va sessiyalar ishlamay qoladi. Shu raqam bilan qayta ro'yxatdan o'tish mumkin.",
+            "Qoladi: o'tgan buyurtmalar (ismingiz va telefoningizsiz), ish rasmlari, baho va shikoyatlar — ikkinchi tomon va hisob-kitob uchun. Zaxira nusxalardan ma'lumot 14 kun ichida o'chadi.",
+          ],
+        },
+        {
+          title: 'Huquqlaringiz',
+          paragraphs: [
+            "Ma'lumotlaringizni ilovada ko'rasiz, manzillarni o'zingiz o'chirasiz, hisobni o'zingiz o'chirasiz. Ism yoki telefonni tuzatish yoki savol uchun quyidagi aloqa orqali yozing.",
+          ],
+        },
+        {
+          title: 'Bolalar',
+          paragraphs: [
+            "Xizmat 18 yoshdan katta foydalanuvchilar uchun. 18 yoshga to'lmagan bo'lsangiz, ro'yxatdan o'tmang. Bola hisob ochganini bilsak, uni o'chiramiz.",
+          ],
+        },
+        {
+          title: "O'zgarishlar",
+          paragraphs: [
+            "Siyosat o'zgarsa, shu sahifada yangi sana bilan e'lon qilamiz. Muhim o'zgarishni ilovada ham aytamiz.",
+          ],
+        },
+      ],
+    },
+    terms: {
+      title: 'Foydalanish shartlari',
+      lead: "Home Service'dan foydalanib, siz shu shartlarga rozilik bildirasiz. Ular oddiy so'zlarda yozilgan.",
+      sections: [
+        {
+          title: 'Xizmat nima',
+          paragraphs: [
+            "Home Service — Toshkent shahrida mijozlarni mustaqil elektrik va santexnik ustalar bilan bog'laydigan platforma. Ishni usta bajaradi. Platforma buyurtmani qabul qiladi, uni ustaga ko'rsatadi, narx, kafolat va shikoyat qoidalarini ta'minlaydi.",
+            'Ustalar platforma xodimi emas, mustaqil ishlaydi. Admin ularning hujjatlarini tekshirib tasdiqlaydi.',
+          ],
+        },
+        {
+          title: 'Hisob',
+          paragraphs: [
+            "Ro'yxatdan faqat 18 yoshdan kattalar o'tadi. Haqiqiy ism va o'z telefon raqamingizni yozing, parolni hech kimga bermang. Bitta raqam — bitta hisob.",
+            "Firibgarlik, haqorat yoki qoidabuzarlikda admin buyurtmani bekor qilishi va hisobdan foydalanishni to'xtatishi mumkin.",
+          ],
+        },
+        {
+          title: 'Narx',
+          paragraphs: [
+            "Har xizmat narxi buyurtmadan oldin ko'rinadi. Aniq narxli xizmatda shu summani to'laysiz.",
+            "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish haqini smeta qilib yuboradi. Tasdiqlamaguningizcha ish boshlanmaydi. Rad etsangiz, faqat ko'rik haqi — 50 000 so'm to'lanadi; ish bajarilsa, ko'rik haqi ish narxidan ayiriladi.",
+            "Shoshilinch chaqiruvda ish haqiga +30% qo'shiladi. Material alohida to'lanadi va usta hisobotida yoziladi.",
+          ],
+        },
+        {
+          title: "To'lov",
+          paragraphs: [
+            "Onlayn to'lov yo'q. Ish tugagach, uni ilovada tasdiqlaysiz va pulni ustaga naqd berasiz. Platforma mijozdan pul olmaydi.",
+          ],
+        },
+        {
+          title: 'Platforma ulushi',
+          paragraphs: [
+            "Usta ish haqining 15% ini (materialsiz) platformaga to'laydi. Bu platforma va usta orasidagi hisob, mijoz narxiga qo'shilmaydi.",
+          ],
+        },
+        {
+          title: 'Bekor qilish',
+          paragraphs: [
+            "Mijoz buyurtmani usta yo'lga chiqquncha sabab yozib bepul bekor qila oladi. Usta yo'lga chiqqandan keyin bekor qilish uchun admin bilan bog'laning.",
+            "Usta yo'lga chiqquncha buyurtmadan sabab bilan voz kechishi mumkin — buyurtma boshqa ustalarga qaytadi. Admin buyurtmani sabab bilan bekor qilishi mumkin.",
+          ],
+        },
+        {
+          title: 'Kafolat',
+          paragraphs: [
+            "Tasdiqlangan ishga 30 kun kafolat beriladi. Shu ish bo'yicha muammo qaytsa, buyurtma sahifasida «Kafolat bo'yicha chaqirish»ni bosing — o'sha usta bepul keladi. Boshqa nosozlik — yangi buyurtma.",
+          ],
+        },
+        {
+          title: 'Baho va shikoyat',
+          paragraphs: [
+            "Ish tasdiqlangach 14 kun ichida ustani baholaysiz. Usta buyurtmani olgach, 30 kun ichida shikoyat yozishingiz mumkin — admin ko'rib chiqadi. Baho va izoh haqqoniy bo'lsin, haqorat yozmang.",
+          ],
+        },
+        {
+          title: 'Javobgarlik',
+          paragraphs: [
+            "Ishni usta bajaradi va uning sifati uchun usta javob beradi. Platforma ustalarni tekshiradi, shikoyatlarni ko'rib chiqadi va kafolat chaqiruvini tashkil qiladi.",
+            "Qonun ruxsat bergan darajada platforma bilvosita zararlar (masalan, yo'qotilgan vaqt yoki daromad) uchun javob bermaydi.",
+            "Platforma favqulodda xizmat emas. Gaz hidi, yong'in yoki tok urish xavfi bo'lsa, avval qo'ng'iroq qiling: 101 — yong'in, 103 — tez yordam, 104 — gaz.",
+          ],
+        },
+        {
+          title: "O'zgarishlar va qonun",
+          paragraphs: [
+            "Shartlar o'zgarsa, shu sahifada yangi sana bilan e'lon qilamiz. O'zbekiston Respublikasi qonunlari amal qiladi.",
+          ],
+        },
+      ],
+    },
+    deletion: {
+      title: "Hisobni o'chirish",
+      lead: "Home Service hisobingizni va unga bog'liq ma'lumotlarni istalgan vaqtda o'chirishingiz mumkin.",
+      sections: [
+        {
+          title: 'Ilovada',
+          paragraphs: [
+            "Profil → Hisobni o'chirish. Parolingizni kiriting va tasdiqlang — hisob darhol o'chadi va siz tizimdan chiqasiz.",
+            "Faol buyurtma bo'lsa, avval uni yakunlang yoki bekor qiling.",
+          ],
+        },
+        {
+          title: "Nimalar o'chiriladi",
+          paragraphs: [
+            "Saqlangan manzillar, ustaning arizasi, tumanlari va hujjat rasmlari. Ismingiz «O'chirilgan foydalanuvchi»ga, telefoningiz tasodifiy belgilarga almashtiriladi, parol va sessiyalar ishlamay qoladi.",
+          ],
+        },
+        {
+          title: 'Nimalar qoladi',
+          paragraphs: [
+            "O'tgan buyurtmalar (ismingiz va telefoningizsiz), ish rasmlari, baho va shikoyatlar — ikkinchi tomon va hisob-kitob uchun. Zaxira nusxalardan ma'lumot 14 kun ichida o'chadi.",
+          ],
+        },
+        {
+          title: 'Ilovaga kira olmasangiz',
+          paragraphs: [
+            "Quyidagi aloqa orqali hisob ochilgan telefon raqamini yozib murojaat qiling — raqam sizniki ekanini tekshirib, hisobni o'chiramiz.",
+          ],
+        },
+      ],
+    },
+  },
+  account: {
+    deleteTitle: "Hisobni o'chirish",
+    deleteHint: "Hisob va unga bog'liq ma'lumotlar o'chiriladi. Buni qaytarib bo'lmaydi.",
+    deleteButton: "Hisobni o'chirish",
+    dialogTitle: "Hisobni o'chirasizmi?",
+    deletedList:
+      "Saqlangan manzillar, usta arizasi va hujjat rasmlari o'chiriladi, ismingiz va telefoningiz hisobdan olib tashlanadi.",
+    keptList: "O'tgan buyurtmalar (ism va telefonsiz), ish rasmlari, baho va shikoyatlar qoladi.",
+    passwordRequired: 'Parolni kiriting',
+    confirm: "O'chirish",
+    keep: 'Qoldirish',
+    done: "Hisobingiz o'chirildi",
+  },
   errors: {
     unknown: "Nimadir noto'g'ri ketdi. Qayta urinib ko'ring",
     NETWORK: "Internet yo'q. Ulanib, qayta urinib ko'ring",
@@ -681,5 +889,6 @@ export const uz = {
     WARRANTY_NOT_ALLOWED: 'Kafolat faqat tasdiqlangan ishga 30 kun ichida beriladi',
     WARRANTY_EXISTS: "Bu buyurtma bo'yicha kafolat chaqiruvi ochiq",
     FEE_NOT_APPLICABLE: "Bu buyurtmada platforma ulushi yo'q",
+    ACCOUNT_HAS_ACTIVE_ORDERS: 'Avval faol buyurtmalarni yakunlang yoki bekor qiling',
   },
 };

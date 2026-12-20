@@ -9,6 +9,7 @@ import { isFullWidthPath, PhoneFrameGate, shouldReframe } from './components/Pho
 import { Splash } from './components/Splash';
 import { loadDictionary } from './i18n';
 import { savedLanguage } from './i18n/LanguageProvider';
+import { registerServiceWorker } from './pwa/register';
 import { appRoutes } from './routes';
 
 const queryClient = new QueryClient();
@@ -43,4 +44,5 @@ function start() {
   );
 }
 
+registerServiceWorker(import.meta.env.PROD);
 loadDictionary(savedLanguage()).then(start, start);

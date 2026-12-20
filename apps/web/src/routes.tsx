@@ -15,6 +15,10 @@ function lazyFrom<M extends Record<string, ComponentType<any>>>(load: () => Prom
 }
 
 const HelpPage = lazy(() => import('./pages/HelpPage'));
+const legal = lazyFrom(() => import('./pages/LegalPages'));
+const PrivacyPage = legal('PrivacyPage');
+const TermsPage = legal('TermsPage');
+const DeletionPage = legal('DeletionPage');
 
 const customer = lazyFrom(() => import('./areas/customer'));
 const master = lazyFrom(() => import('./areas/master'));
@@ -68,6 +72,9 @@ export const appRoutes: RouteObject[] = [
     children: [
       { path: '/', element: <HomeRedirect guest={<GuestHome />} /> },
       { path: '/yordam', element: <HelpPage /> },
+      { path: '/maxfiylik', element: <PrivacyPage /> },
+      { path: '/shartlar', element: <TermsPage /> },
+      { path: '/hisobni-ochirish', element: <DeletionPage /> },
       {
         path: '/kirish',
         element: (

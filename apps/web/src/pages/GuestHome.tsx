@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
+import { accountDeletedPending, clearAccountDeleted } from '../auth/farewell';
 import { withNext } from '../auth/next';
 import { categories } from '../catalog/categories';
 import { isServiceKey, useCatalog } from '../catalog/hooks';
@@ -7,6 +8,7 @@ import { AppHeader } from '../components/AppHeader';
 import { Backdrop } from '../components/Backdrop';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { HelpLink } from '../components/HelpLink';
+import { LegalLinks } from '../components/LegalLinks';
 import { CheckIcon, ShieldIcon, WarningIcon } from '../components/icons';
 import { PageTitle } from '../components/PageTitle';
 import { PriceLegend, PriceTag } from '../components/PriceTag';
@@ -77,12 +79,28 @@ export default function GuestHome() {
   const t = useT();
   const trust = [t.home.trust.price, t.home.trust.material, t.home.trust.checked];
   const steps = [t.guest.how.order, t.guest.how.take, t.guest.how.come, t.guest.how.pay];
+  const [farewell, setFarewell] = useState(false);
+  useEffect(() => {
+    if (accountDeletedPending()) {
+      clearAccountDeleted();
+      setFarewell(true);
+    }
+  }, []);
   return (
     <>
       <PageTitle>{t.guest.title}</PageTitle>
       <Backdrop withSpheres />
       <main className="page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-6 px-5 pt-[max(20px,env(safe-area-inset-top))] pb-10 font-sans text-ink">
         <AppHeader withLogout={false} />
+
+        <div role="status" className="empty:-mb-6">
+          {farewell && (
+            <p className="pop m-0 flex items-center gap-2 rounded-[16px] bg-ok/12 px-4 py-3 text-base font-semibold text-ok">
+              <CheckIcon size={18} />
+              {t.account.done}
+            </p>
+          )}
+        </div>
 
         <section className="rise relative box-border flex flex-col gap-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_78%,black)] px-5 pt-6 pb-5 text-on-brand shadow-[0_22px_40px_-20px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]">
           <span
@@ -180,6 +198,9 @@ export default function GuestHome() {
 
         <HelpLink />
       </main>
+      <footer className="relative z-[1] mx-auto w-full max-w-[420px] px-5 pb-[max(24px,env(safe-area-inset-bottom))] font-sans">
+        <LegalLinks />
+      </footer>
     </>
   );
 }

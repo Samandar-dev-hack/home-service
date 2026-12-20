@@ -6,7 +6,9 @@ import { useDistricts } from '../catalog/hooks';
 import { Button } from '../components/Button';
 import { MasterScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
+import { DeleteAccountSection } from '../components/DeleteAccount';
 import { HelpLink } from '../components/HelpLink';
+import { LegalLinks } from '../components/LegalLinks';
 import { MasterSummary } from '../components/MasterSummary';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
@@ -98,11 +100,13 @@ export default function MasterProfilePage() {
       )}
 
       <HelpLink />
+      <LegalLinks />
       <AccentPicker />
       <FormError message={logout.error ? errorText(logout.error, t) : undefined} />
       <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
         {t.header.logout}
       </Button>
+      <DeleteAccountSection />
     </MasterScreen>
   );
 }

@@ -130,6 +130,17 @@ export default function Register() {
         >
           {t.register.submit}
         </Button>
+        <p className="m-0 text-center text-sm leading-snug text-muted">
+          {t.legal.consent.before}
+          <Link to="/shartlar" className="font-semibold text-brand-ink underline underline-offset-2">
+            {t.legal.consent.terms}
+          </Link>
+          {t.legal.consent.middle}
+          <Link to="/maxfiylik" className="font-semibold text-brand-ink underline underline-offset-2">
+            {t.legal.consent.privacy}
+          </Link>
+          {t.legal.consent.after}
+        </p>
       </form>
       <Link
         to={withNext('/kirish', next)}

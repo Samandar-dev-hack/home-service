@@ -4,6 +4,7 @@ import { errorText } from '../api/errors';
 import { Button } from '../components/Button';
 import { FormError } from '../components/FormError';
 import { useT } from '../i18n/LanguageProvider';
+import { accountDeletedPending } from './farewell';
 import { useMe } from './hooks';
 import { homePathFor } from './home-path';
 import { nextFor } from './next';
@@ -42,7 +43,7 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
     return <SessionError me={me} />;
   }
   if (!me.data) {
-    return <Navigate to="/kirish" replace />;
+    return <Navigate to={accountDeletedPending() ? '/' : '/kirish'} replace />;
   }
   if (me.data.role !== role) {
     return <Navigate to={homePathFor(me.data.role)} replace />;

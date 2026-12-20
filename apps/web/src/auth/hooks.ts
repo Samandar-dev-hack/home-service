@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../api/client';
 import { pause } from '../motion';
+import { markAccountDeleted } from './farewell';
 import type { Role, SessionUser } from './types';
 
 const ME_KEY = ['me'];
@@ -69,6 +70,19 @@ export function useLogout() {
   return useMutation({
     mutationFn: () => api<void>('/auth/logout', { method: 'POST' }),
     onSuccess: () => {
+      queryClient.setQueryData(ME_KEY, null);
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_KEY[0] });
+    },
+  });
+}
+
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (password: string) =>
+      api<void>('/auth/delete-account', { method: 'POST', body: { password } }),
+    onSuccess: () => {
+      markAccountDeleted();
       queryClient.setQueryData(ME_KEY, null);
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_KEY[0] });
     },

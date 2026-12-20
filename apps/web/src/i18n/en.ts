@@ -628,6 +628,214 @@ export const en: Dictionary = {
     noDebt: 'No unpaid shares',
     unpaidLabel: (amount: string) => `Unpaid share: ${amount} UZS`,
   },
+  legal: {
+    updated: 'Last updated:',
+    linksLabel: 'Documents',
+    contactTitle: 'Contact us',
+    contactMail: 'Write to us',
+    consent: {
+      before: 'By signing up, you accept the ',
+      terms: 'terms of use',
+      middle: ' and the ',
+      privacy: 'privacy policy',
+      after: '.',
+    },
+    privacy: {
+      title: 'Privacy policy',
+      lead: 'Home Service connects customers in Tashkent with independent electricians and plumbers (website and Android app). This page explains what data we collect, why, who sees it, where we keep it and for how long.',
+      sections: [
+        {
+          title: 'What data we collect',
+          paragraphs: [
+            'Account: first and last name, phone number, role (customer or master). The password is never stored as is — only a one-way bcrypt hash is kept.',
+            'Addresses: your saved addresses (district, street, house) and, if you tap “Find my location”, the point on the map (coordinates).',
+            'Orders: service, address, visit time, contact phone, price, quote, materials amount, cancellation reason and status history.',
+            'Photos: work photos a master uploads; in a master application, photos of documents (passport or certificate).',
+            'Master application: trade, districts and an “about me” text. Ratings, comments and complaints.',
+            'One sign-in cookie (hs_session) that keeps the session for up to 7 days. Your chosen language, colour and dark/light look are kept only on your device.',
+            'Server technical logs: IP address and request time — for security and finding faults.',
+          ],
+        },
+        {
+          title: 'Why we use it',
+          paragraphs: [
+            'To pass the order to a master, so the master can find the address and call you, to show the distance, for prices and settlements, for the warranty and complaints, and to protect your account against password guessing.',
+            'No ads, no analytics and no tracking tools. We do not sell your data and do not give it to anyone for advertising.',
+          ],
+        },
+        {
+          title: 'Location',
+          paragraphs: [
+            'Location is asked only when you tap the button yourself. For a customer it fills in the address: the coordinates go to our server, and the server asks OpenStreetMap Nominatim for the district and street name (Nominatim sees our server’s request, not your IP address). The point is saved in the address and the order, and the master uses it to see the distance and the route.',
+            'For a master, the location is sent to work out the distance to new orders and is not saved.',
+            'The map, route and taxi buttons open Yandex Maps or Yandex Go when you tap them — Yandex terms apply there.',
+          ],
+        },
+        {
+          title: 'Who sees what',
+          paragraphs: [
+            'Until a master accepts an order, they see only the service, district, time, price and distance. The exact address, the map point and the phone become visible only after they accept it.',
+            'The customer sees the master’s name, and the master’s phone once the master accepts the order. Only an admin sees a master’s documents.',
+            'Admins see all data to run the service, settle disputes and keep accounts. We give it to no one else, except where the law requires it.',
+          ],
+        },
+        {
+          title: 'Where it is stored',
+          paragraphs: [
+            'The database, photos and backups are on our own server, a VPS in Germany (European Union). The connection between the app and the server is encrypted with https.',
+          ],
+        },
+        {
+          title: 'How long we keep it',
+          paragraphs: [
+            'Account data — while the account is open. Order history is kept for settlements, the warranty and disputes. Backups are kept for 14 days and then deleted.',
+          ],
+        },
+        {
+          title: 'Deleting your account',
+          paragraphs: [
+            'In the app: Profile → Delete account, with your password. Deleted: saved addresses, the master application, districts and document photos. Your name is replaced with “Deleted user”, your phone with random characters, and the old password and sessions stop working. You can sign up again with the same number.',
+            'Kept: past orders (without your name and phone), work photos, ratings and complaints — for the other party and for accounts. The data disappears from backups within 14 days.',
+          ],
+        },
+        {
+          title: 'Your rights',
+          paragraphs: [
+            'You see your data in the app, delete addresses yourself and delete the account yourself. To correct your name or phone, or to ask a question, write to us using the contacts below.',
+          ],
+        },
+        {
+          title: 'Children',
+          paragraphs: [
+            'The service is for users over 18. If you are under 18, do not sign up. If we learn that a child opened an account, we will delete it.',
+          ],
+        },
+        {
+          title: 'Changes',
+          paragraphs: [
+            'If the policy changes, we will publish it on this page with a new date. We will also mention important changes in the app.',
+          ],
+        },
+      ],
+    },
+    terms: {
+      title: 'Terms of use',
+      lead: 'By using Home Service, you accept these terms. They are written in plain words.',
+      sections: [
+        {
+          title: 'What the service is',
+          paragraphs: [
+            'Home Service is a platform that connects customers in Tashkent with independent electricians and plumbers. The master does the work. The platform takes the order, shows it to masters and keeps the rules on prices, warranty and complaints.',
+            'Masters are not platform employees; they work independently. An admin checks their documents and approves them.',
+          ],
+        },
+        {
+          title: 'Account',
+          paragraphs: [
+            'Only people over 18 may sign up. Use your real name and your own phone number, and never share your password. One number — one account.',
+            'In case of fraud, insults or breaking the rules, an admin may cancel an order and stop access to the account.',
+          ],
+        },
+        {
+          title: 'Price',
+          paragraphs: [
+            'The price of every service is shown before you order. For a fixed-price service you pay that amount.',
+            'For a “from…” price and for “Something else”, the master looks on site and sends a quote for the work. The work does not start until you approve it. If you decline, you pay only the inspection fee — 50 000 UZS; if the work is done, the inspection fee is taken off the work price.',
+            'An urgent call adds +30% to the work price. Materials are paid separately and listed in the master’s report.',
+          ],
+        },
+        {
+          title: 'Payment',
+          paragraphs: [
+            'There is no online payment. When the work is finished, you confirm it in the app and pay the master in cash. The platform takes no money from the customer.',
+          ],
+        },
+        {
+          title: 'Platform share',
+          paragraphs: [
+            'The master pays the platform 15% of the work price (without materials). This is settled between the platform and the master and is not added to the customer’s price.',
+          ],
+        },
+        {
+          title: 'Cancelling',
+          paragraphs: [
+            'A customer can cancel an order for free, with a reason, until the master is on the way. After that, contact an admin to cancel.',
+            'A master can give up an order with a reason before setting off — it goes back to other masters. An admin can cancel an order with a reason.',
+          ],
+        },
+        {
+          title: 'Warranty',
+          paragraphs: [
+            'Confirmed work has a 30-day warranty. If the problem from that work comes back, tap “Call under warranty” on the order page — the same master comes for free. A different fault is a new order.',
+          ],
+        },
+        {
+          title: 'Ratings and complaints',
+          paragraphs: [
+            'You can rate the master within 14 days after confirming the work. Once a master has taken the order, you can file a complaint within 30 days — an admin reviews it. Ratings and comments must be honest and free of insults.',
+          ],
+        },
+        {
+          title: 'Liability',
+          paragraphs: [
+            'The master does the work and is responsible for its quality. The platform checks masters, reviews complaints and arranges warranty calls.',
+            'To the extent the law allows, the platform is not liable for indirect losses (for example, lost time or income).',
+            'The platform is not an emergency service. If you smell gas, see fire or risk an electric shock, call first: 101 — fire, 103 — ambulance, 104 — gas.',
+          ],
+        },
+        {
+          title: 'Changes and law',
+          paragraphs: [
+            'If the terms change, we will publish them on this page with a new date. The laws of the Republic of Uzbekistan apply.',
+          ],
+        },
+      ],
+    },
+    deletion: {
+      title: 'Delete account',
+      lead: 'You can delete your Home Service account and the data linked to it at any time.',
+      sections: [
+        {
+          title: 'In the app',
+          paragraphs: [
+            'Profile → Delete account. Enter your password and confirm — the account is deleted at once and you are signed out.',
+            'If you have an active order, finish or cancel it first.',
+          ],
+        },
+        {
+          title: 'What is deleted',
+          paragraphs: [
+            'Saved addresses, the master application, districts and document photos. Your name is replaced with “Deleted user”, your phone with random characters, and the password and sessions stop working.',
+          ],
+        },
+        {
+          title: 'What is kept',
+          paragraphs: [
+            'Past orders (without your name and phone), work photos, ratings and complaints — for the other party and for accounts. The data disappears from backups within 14 days.',
+          ],
+        },
+        {
+          title: 'If you cannot open the app',
+          paragraphs: [
+            'Write to us using the contacts below and give the account’s phone number — we will check that the number is yours and delete the account.',
+          ],
+        },
+      ],
+    },
+  },
+  account: {
+    deleteTitle: 'Delete account',
+    deleteHint: 'The account and the data linked to it will be deleted. This cannot be undone.',
+    deleteButton: 'Delete account',
+    dialogTitle: 'Delete your account?',
+    deletedList:
+      'Saved addresses, the master application and document photos are deleted; your name and phone are removed from the account.',
+    keptList: 'Past orders (without name and phone), work photos, ratings and complaints are kept.',
+    passwordRequired: 'Enter your password',
+    confirm: 'Delete',
+    keep: 'Keep',
+    done: 'Your account has been deleted',
+  },
   errors: {
     unknown: 'Something went wrong. Please try again',
     NETWORK: 'No internet connection. Connect and try again',
@@ -686,5 +894,6 @@ export const en: Dictionary = {
     WARRANTY_NOT_ALLOWED: 'The warranty covers confirmed work for 30 days',
     WARRANTY_EXISTS: 'This order already has an open warranty call',
     FEE_NOT_APPLICABLE: 'This order has no platform share',
+    ACCOUNT_HAS_ACTIVE_ORDERS: 'Finish or cancel your active orders first',
   },
 };

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1A56FF" />
+    <title>Internet yo'q · Home Service</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f6ff;
+        --ink: #0b1b3f;
+        --muted: #3d4b6b;
+        --card: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1b3f;
+          --ink: #f2f6ff;
+          --muted: #c3cde6;
+          --card: #13265a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 380px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 32px 24px;
+        border-radius: 26px;
+        background: var(--card);
+        text-align: center;
+      }
+      svg {
+        width: 88px;
+        height: 88px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 48px;
+        border-radius: 14px;
+        background: #ffd60a;
+        color: #0b1b3f;
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a:focus-visible {
+        outline: 3px solid #1a56ff;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 88 88" aria-hidden="true">
+        <rect width="88" height="88" rx="24" fill="#1a56ff" />
+        <path
+          d="M22 42 44 23l22 19M29 37v22a5 5 0 0 0 5 5h20a5 5 0 0 0 5-5V37"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path d="M47 33 37 48h7l-3 11 10-16h-7z" fill="#ffd60a" />
+      </svg>
+      <h1>Internet yo'q</h1>
+      <p>Telefoningiz internetga ulanmagan. Ulanishni tekshirib, qayta urinib ko'ring.</p>
+      <a href="">Qayta urinish</a>
+    </main>
+  </body>
+</html>
