@@ -1,18 +1,20 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { formatAmount } from '../catalog/categories';
+import { priceText, shownPriceKind } from '../catalog/pricing';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
 import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, MasterScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
-import { CheckIcon, MapIcon, PhoneIcon, RouteIcon, TaxiIcon } from '../components/icons';
+import { CameraIcon, CheckIcon, MapIcon, PhoneIcon, RouteIcon, TaxiIcon } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
+import { WorkPhotosSection } from '../components/WorkPhotos';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
 import {
@@ -23,13 +25,34 @@ import {
   yandexRouteLink,
   yandexTaxiLink,
 } from '../master/format';
-import { useForgetMasterOrder, useMasterOrder, useMasterOrderAction } from '../master/hooks';
+import {
+  MAX_WORK_PHOTOS,
+  useForgetMasterOrder,
+  useMasterOrder,
+  useMasterOrderAction,
+  useUploadWorkPhoto,
+} from '../master/hooks';
 import type { FinishInput, MasterAction, MasterOrder } from '../master/types';
+import type { OrderQuote } from '../orders/types';
 import { districtName, formatDate, formatPhone, initialsOf, visitLabel } from '../orders/format';
 import type { MasterNotice } from './MasterAvailablePage';
 import type { OrdersNotice } from './MasterOrdersPage';
 
 const MAX_NOTE = 500;
+const QUOTE_MIN = 1_000;
+const QUOTE_MAX = 50_000_000;
+const QUOTE_STEP = 1_000;
+const QUOTE_DIGITS = 8;
+const QUOTE_NOTE_MIN = 3;
+const QUOTE_NOTE_MAX = 300;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+const fieldLabel = 'text-[11px] font-semibold tracking-[0.08em] text-brand-ink uppercase';
+
+function needsQuote(order: MasterOrder): boolean {
+  return order.priceKind === 'FROM' || order.priceKind === 'ON_SITE';
+}
 
 const linkButton =
   'press box-border flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-brand-ink bg-surface px-3 text-[15px] font-semibold text-brand-ink no-underline';
@@ -163,6 +186,250 @@ function FinishStep({ run, busy }: { run: (step: MasterAction) => void; busy: bo
   );
 }
 
+function QuoteForm({
+  quote,
+  urgent,
+  run,
+  busy,
+  onKeep,
+}: {
+  quote: OrderQuote | null;
+  urgent: boolean;
+  run: (step: MasterAction) => void;
+  busy: boolean;
+  onKeep?: () => void;
+}) {
+  const t = useT();
+  const ids = useId();
+  const [amount, setAmount] = useState(quote ? String(quote.amount) : '');
+  const [note, setNote] = useState(quote?.note ?? '');
+  const [invalid, setInvalid] = useState<{ amount: boolean; note: boolean } | null>(null);
+  const amountRef = useRef<HTMLInputElement>(null);
+  const errorId = `${ids}-error`;
+
+  useEffect(() => {
+    if (quote) {
+      amountRef.current?.focus();
+    }
+  }, []);
+
+  const submit = () => {
+    const value = Number(amount);
+    const text = note.trim();
+    const badAmount = !amount || value < QUOTE_MIN || value > QUOTE_MAX || value % QUOTE_STEP !== 0;
+    const badNote = text.length < QUOTE_NOTE_MIN || text.length > QUOTE_NOTE_MAX;
+    if (badAmount || badNote) {
+      setInvalid({ amount: badAmount, note: badNote });
+      amountRef.current?.focus();
+      return;
+    }
+    setInvalid(null);
+    run({ action: 'quote', body: { amount: value, note: text } });
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-amount`} className={fieldLabel}>
+          {t.quote.amount}
+        </label>
+        <input
+          ref={amountRef}
+          id={`${ids}-amount`}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={amount ? formatAmount(Number(amount)) : ''}
+          onChange={(event) => setAmount(digitsOnly(event.target.value, QUOTE_DIGITS))}
+          aria-describedby={`${ids}-amount-hint${invalid ? ` ${errorId}` : ''}`}
+          aria-invalid={invalid?.amount || undefined}
+          className="box-border h-14 w-full rounded-[14px] border border-line-strong bg-surface/75 px-4 text-lg font-semibold text-ink tabular-nums outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+        />
+        <p id={`${ids}-amount-hint`} className="m-0 text-sm text-muted">
+          {t.quote.amountHint}
+          {urgent && <span className="mt-1 block font-semibold text-error">{t.quote.urgentHint}</span>}
+        </p>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-note`} className={fieldLabel}>
+          {t.quote.note}
+        </label>
+        <textarea
+          id={`${ids}-note`}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          rows={3}
+          maxLength={QUOTE_NOTE_MAX}
+          aria-describedby={`${ids}-note-hint${invalid ? ` ${errorId}` : ''}`}
+          aria-invalid={invalid?.note || undefined}
+          className="box-border w-full resize-none rounded-[14px] border border-line-strong bg-surface/75 px-4 py-3 font-sans text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+        />
+        <p id={`${ids}-note-hint`} className="m-0 flex justify-between gap-3 text-sm text-muted">
+          <span>{t.quote.noteHint}</span>
+          <span className="shrink-0 tabular-nums">
+            {note.length}/{QUOTE_NOTE_MAX}
+          </span>
+        </p>
+      </div>
+      <FormError id={errorId} message={invalid ? t.errors.QUOTE_INVALID : undefined} />
+      <div className={onKeep ? 'grid grid-cols-2 gap-3' : 'flex flex-col'}>
+        {onKeep && (
+          <Button variant="outline" onClick={onKeep} disabled={busy}>
+            {t.quote.keep}
+          </Button>
+        )}
+        <Button variant="primary" busy={busy} disabled={busy} onClick={submit}>
+          {t.quote.send}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function QuoteCard({
+  order,
+  run,
+  busy,
+}: {
+  order: MasterOrder;
+  run: (step: MasterAction) => void;
+  busy: boolean;
+}) {
+  const t = useT();
+  const id = useId();
+  const [editing, setEditing] = useState(false);
+  const changeRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+  const quote = order.quote;
+
+  useEffect(() => {
+    if (!editing && returnFocus.current) {
+      returnFocus.current = false;
+      changeRef.current?.focus();
+    }
+  }, [editing]);
+
+  return (
+    <section aria-labelledby={id} className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">
+      <h2 id={id} className="m-0 text-base font-semibold">
+        {t.quote.title}
+      </h2>
+      {!quote ? (
+        <>
+          <p className="m-0 text-sm text-muted">{t.quote.needed}</p>
+          <QuoteForm quote={null} urgent={order.urgent} run={run} busy={busy} />
+        </>
+      ) : editing && quote.status === 'SENT' ? (
+        <QuoteForm
+          quote={quote}
+          urgent={order.urgent}
+          run={run}
+          busy={busy}
+          onKeep={() => {
+            returnFocus.current = true;
+            setEditing(false);
+          }}
+        />
+      ) : (
+        <>
+          <p className="m-0 font-display text-xl font-bold text-brand-ink tabular-nums">
+            {priceText('FIXED', quote.amount, t)}
+          </p>
+          <p className="m-0 text-base break-words whitespace-pre-line">{quote.note}</p>
+          {quote.status === 'APPROVED' ? (
+            <Info text={t.quote.approved} tone="ok" />
+          ) : (
+            <>
+              <Info text={t.quote.waiting} />
+              <Button ref={changeRef} variant="outline" disabled={busy} onClick={() => setEditing(true)}>
+                {t.quote.change}
+              </Button>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function MasterWorkPhotos({ order }: { order: MasterOrder }) {
+  const t = useT();
+  const ids = useId();
+  const upload = useUploadWorkPhoto(order.id);
+  const [problem, setProblem] = useState<'PHOTO_INVALID' | 'PAYLOAD_TOO_LARGE' | null>(null);
+  const canAdd = order.status === 'IN_PROGRESS';
+  const count = order.workPhotos.length;
+  const full = count >= MAX_WORK_PHOTOS;
+  if (!canAdd && count === 0) {
+    return null;
+  }
+
+  const add = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+    if (!PHOTO_TYPES.includes(file.type)) {
+      setProblem('PHOTO_INVALID');
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setProblem('PAYLOAD_TOO_LARGE');
+      return;
+    }
+    setProblem(null);
+    upload.mutate(file);
+  };
+
+  const message = problem ? t.errors[problem] : upload.error ? errorText(upload.error, t) : undefined;
+
+  return (
+    <WorkPhotosSection
+      photos={order.workPhotos}
+      srcOf={(photoId) => `/api/master/orders/${order.id}/photos/${photoId}`}
+      aside={<span className="text-sm text-muted tabular-nums">{t.workPhotos.count(String(count))}</span>}
+    >
+      {canAdd && (
+        <label
+          className={`box-border flex min-h-16 items-center gap-3 rounded-[18px] border border-dashed border-line-strong bg-surface/60 p-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
+            full || upload.isPending ? 'cursor-not-allowed opacity-60' : 'press cursor-pointer'
+          }`}
+        >
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={add}
+            disabled={full || upload.isPending}
+            aria-describedby={`${ids}-hint`}
+            className="sr-only"
+          />
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-brand-tint text-brand-ink">
+            {upload.isPending ? (
+              <span
+                aria-hidden="true"
+                className="size-5 animate-spin rounded-full border-[2.5px] border-current border-t-transparent"
+              />
+            ) : (
+              <CameraIcon />
+            )}
+          </span>
+          <span className="flex flex-col">
+            <span className="text-base font-semibold">
+              {upload.isPending ? t.workPhotos.uploading : t.workPhotos.add}
+            </span>
+            <span id={`${ids}-hint`} className="text-sm text-muted">
+              {full ? t.workPhotos.full : t.workPhotos.hint}
+            </span>
+          </span>
+        </label>
+      )}
+      <FormError message={message} />
+    </WorkPhotosSection>
+  );
+}
+
 function Info({ text, tone = 'brand' }: { text: string; tone?: 'brand' | 'ok' | 'error' }) {
   const tones = {
     brand: 'bg-brand-tint text-brand-ink',
@@ -228,15 +495,23 @@ function ActionPanel({
       return <AssignedStep run={run} busy={busy} onDecline={onDecline} />;
     case 'ACCEPTED':
       return <EtaStep run={run} busy={busy} />;
-    case 'ON_THE_WAY':
+    case 'ON_THE_WAY': {
+      const quoted = needsQuote(order);
+      const canStart = !quoted || order.quote?.status === 'APPROVED';
       return (
         <div className="flex flex-col gap-3">
           {order.etaMinutes !== null && <Info text={t.master.order.eta(String(order.etaMinutes))} />}
-          <Button variant="primary" busy={busy} disabled={busy} onClick={() => run({ action: 'start' })}>
-            {t.master.order.start}
-          </Button>
+          {quoted && <QuoteCard key={order.quote?.sentAt ?? 'none'} order={order} run={run} busy={busy} />}
+          {canStart ? (
+            <Button variant="primary" busy={busy} disabled={busy} onClick={() => run({ action: 'start' })}>
+              {t.master.order.start}
+            </Button>
+          ) : (
+            <p className="m-0 text-center text-sm leading-snug text-muted">{t.quote.startLocked}</p>
+          )}
         </div>
       );
+    }
     case 'IN_PROGRESS':
       return <FinishStep run={run} busy={busy} />;
     case 'DONE_BY_MASTER':
@@ -322,7 +597,9 @@ export default function MasterOrderPage() {
           forget(orderId);
           return;
         }
-        if (result) {
+        if (step.action === 'quote') {
+          setAnnounce(t.quote.sent);
+        } else if (result) {
           setAnnounce(t.master.order.updated(t.orders.status[result.order.status]));
         }
         headingRef.current?.focus();
@@ -492,11 +769,18 @@ export default function MasterOrderPage() {
       </section>
 
       <PriceBreakdown
-        price={{ kind: data.priceKind, base: data.baseAmount, surcharge: data.surcharge, total: data.total }}
+        price={{
+          kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
+          base: data.baseAmount,
+          surcharge: data.surcharge,
+          total: data.total,
+        }}
         title={t.orders.price}
       />
 
       <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
+
+      <MasterWorkPhotos order={data} />
 
       <section className="flex flex-col gap-3">
         <FormError

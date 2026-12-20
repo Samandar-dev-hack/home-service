@@ -4,7 +4,7 @@ import type { MasterStatus } from '../auth/types';
 import type { CategorySlug } from '../catalog/categories';
 import type { PriceKind } from '../catalog/pricing';
 import { ORDER_REFRESH_MS } from '../orders/hooks';
-import type { OrderStatus, TimeSlot } from '../orders/types';
+import type { OrderQuote, OrderStatus, TimeSlot } from '../orders/types';
 
 export type Overview = {
   customers: number;
@@ -54,6 +54,8 @@ export type AdminOrderDetail = AdminOrderSummary & {
   masterNote: string | null;
   cancelReason: string | null;
   etaMinutes: number | null;
+  quote: OrderQuote | null;
+  workPhotos: Array<{ id: number }>;
   events: AdminOrderEvent[];
 };
 

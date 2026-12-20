@@ -13,15 +13,18 @@ import {
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { useDistricts } from '../catalog/hooks';
+import { shownPriceKind } from '../catalog/pricing';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { CheckIcon, MapIcon, PhoneIcon } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
+import { QuoteSummary } from '../components/QuoteSummary';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
 import { WaitingBadge } from '../components/WaitingBadge';
+import { WorkPhotosSection } from '../components/WorkPhotos';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
 import { districtName, formatDate, formatPhone, mapLink, visitLabel } from '../orders/format';
@@ -373,14 +376,19 @@ export default function AdminOrderPage() {
         <div className="flex flex-col gap-5">
           <PriceBreakdown
             price={{
-              kind: data.priceKind,
+              kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
               base: data.baseAmount,
               surcharge: data.surcharge,
               total: data.total,
             }}
             title={t.orders.price}
           />
+          {data.quote && <QuoteSummary quote={data.quote} />}
           <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
+          <WorkPhotosSection
+            photos={data.workPhotos}
+            srcOf={(photoId) => `/api/admin/orders/${data.id}/work-photos/${photoId}`}
+          />
           <History order={data} />
         </div>
       </div>

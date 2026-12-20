@@ -345,3 +345,142 @@ describe('when the master comes', () => {
     expect(await screen.findByText('Ertaga')).toBeInTheDocument();
   });
 });
+
+describe('the quote for the customer', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  const sent: OrderDetail['quote'] = {
+    amount: 320000,
+    note: 'Yangi liniya, 12 metr',
+    status: 'SENT',
+    sentAt: '2026-12-16T10:00:00.000Z',
+  };
+
+  const waiting = (overrides: Partial<OrderDetail> = {}) =>
+    orderDetail({
+      status: 'ON_THE_WAY',
+      serviceKey: 'elektrLine',
+      priceKind: 'FROM',
+      baseAmount: 150000,
+      surcharge: 45000,
+      total: 195000,
+      urgent: true,
+      timeSlot: 'ASAP',
+      canCancel: false,
+      events: events('NEW', 'ACCEPTED', 'ON_THE_WAY'),
+      quote: sent,
+      ...overrides,
+    });
+
+  it('shows the quote with the urgent 30% and approves it', async () => {
+    const approved = waiting({
+      baseAmount: 320000,
+      surcharge: 96000,
+      total: 416000,
+      quote: { ...sent, status: 'APPROVED' },
+    });
+    mockApi(fetchMock, {
+      'GET /orders/9': { order: waiting() },
+      'POST /orders/9/quote/approve': () => json(200, { order: approved }),
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    const card = await screen.findByRole('region', { name: 'Usta smeta yubordi' });
+    const text = card.textContent?.replace(/ /g, ' ');
+    expect(text).toContain('Yangi liniya, 12 metr');
+    expect(text).toContain("320 000 so'm");
+    expect(text).toContain("+96 000 so'm");
+    expect(text).toContain("416 000 so'm");
+    await user.click(within(card).getByRole('button', { name: 'Tasdiqlash' }));
+    expect(await screen.findByText('Smeta tasdiqlandi. Usta ishni boshlaydi')).toBeInTheDocument();
+    expect(calls(fetchMock, 'POST', '/orders/9/quote/approve')).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: 'Usta smeta yubordi' })).not.toBeInTheDocument();
+    const price = screen.getByRole('region', { name: 'Narx' }).textContent?.replace(/ /g, ' ');
+    expect(price).toContain("Jami416 000 so'm");
+    expect(price).not.toContain('dan');
+  });
+
+  it('declines the quote after a warning that only the inspection is paid', async () => {
+    const declined = waiting({
+      status: 'CANCELLED',
+      baseAmount: 50000,
+      surcharge: 15000,
+      total: 65000,
+      cancelReason: 'Smeta rad etildi',
+      events: events('NEW', 'ACCEPTED', 'ON_THE_WAY', 'CANCELLED'),
+      quote: { ...sent, status: 'DECLINED' },
+    });
+    mockApi(fetchMock, {
+      'GET /orders/9': { order: waiting() },
+      'POST /orders/9/quote/decline': () => json(200, { order: declined }),
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    const card = await screen.findByRole('region', { name: 'Usta smeta yubordi' });
+    const open = within(card).getByRole('button', { name: 'Rad etish' });
+    await user.click(open);
+    const dialog = screen.getByRole('dialog', { name: 'Smetani rad etasizmi?' });
+    expect(dialog.textContent?.replace(/ /g, ' ')).toContain("ko'rik haqi 65 000 so'm");
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(open).toHaveFocus();
+    expect(calls(fetchMock, 'POST', '/orders/9/quote/decline')).toHaveLength(0);
+    await user.click(open);
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Smetani rad etasizmi?' })).getByRole('button', {
+        name: 'Ha, rad etaman',
+      }),
+    );
+    expect(await screen.findByText('Sabab: Smeta rad etildi')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls(fetchMock, 'POST', '/orders/9/quote/decline')).toHaveLength(1);
+    const price = screen.getByRole('region', { name: 'Narx' }).textContent?.replace(/ /g, ' ');
+    expect(price).toContain("Jami65 000 so'm");
+  });
+
+  it('shows the error when the quote is no longer waiting', async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': { order: waiting() },
+      'POST /orders/9/quote/approve': () =>
+        json(409, { code: 'QUOTE_NOT_PENDING', message: 'Smeta kutilayotgan holatda emas' }),
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    const card = await screen.findByRole('region', { name: 'Usta smeta yubordi' });
+    await user.click(within(card).getByRole('button', { name: 'Tasdiqlash' }));
+    expect(await within(card).findByRole('alert')).toHaveTextContent('Smeta kutilayotgan holatda emas');
+  });
+
+  it('shows a quote that arrives while the page is open', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let order = waiting({ quote: null });
+    mockApi(fetchMock, { 'GET /orders/9': () => json(200, { order }) });
+    renderAt('/mijoz/buyurtmalar/9');
+    await screen.findByRole('heading', { name: 'Buyurtma №9', level: 1 });
+    expect(screen.queryByRole('region', { name: 'Usta smeta yubordi' })).not.toBeInTheDocument();
+    order = waiting();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ORDER_REFRESH_MS);
+    });
+    expect(await screen.findByRole('region', { name: 'Usta smeta yubordi' })).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('shows the work photos of the master', async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': {
+        order: orderDetail({ status: 'DONE_BY_MASTER', workPhotos: [{ id: 3 }, { id: 4 }] }),
+      },
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    const section = await screen.findByRole('region', { name: 'Ish rasmlari' });
+    expect(within(section).getByRole('img', { name: '2-ish rasmi' })).toHaveAttribute(
+      'src',
+      '/api/orders/9/work-photos/4',
+    );
+    expect(within(section).getByRole('link', { name: '1-ish rasmini kattaroq ochish' })).toHaveAttribute(
+      'href',
+      '/api/orders/9/work-photos/3',
+    );
+    expect(screen.queryByLabelText(/Rasm qo'shish/)).not.toBeInTheDocument();
+  });
+});

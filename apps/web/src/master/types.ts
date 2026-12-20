@@ -1,7 +1,7 @@
 import type { MasterStatus } from '../auth/types';
 import type { CategorySlug } from '../catalog/categories';
 import type { PriceKind } from '../catalog/pricing';
-import type { OrderStatus, TimeSlot } from '../orders/types';
+import type { OrderQuote, OrderStatus, TimeSlot } from '../orders/types';
 
 export type MasterProfile = {
   status: MasterStatus;
@@ -57,6 +57,8 @@ export type MasterOrder = MasterOrderSummary & {
   longitude: number | null;
   customer: { fullName: string; phone: string | null };
   photos: Array<{ id: number }>;
+  workPhotos: Array<{ id: number }>;
+  quote: OrderQuote | null;
   events: Array<{ status: OrderStatus; createdAt: string }>;
   etaMinutes: number | null;
   etaSetAt: string | null;
@@ -68,10 +70,13 @@ export type Position = { latitude: number; longitude: number };
 
 export type FinishInput = { note?: string; materialsAmount?: number };
 
+export type QuoteInput = { amount: number; note: string };
+
 export type MasterAction =
   | { action: 'accept' }
   | { action: 'decline'; body: { reason?: string } }
   | { action: 'on-the-way'; body: { etaMinutes: number } }
+  | { action: 'quote'; body: QuoteInput }
   | { action: 'start' }
   | { action: 'finish'; body: FinishInput }
   | { action: 'release'; body: { reason: string } };

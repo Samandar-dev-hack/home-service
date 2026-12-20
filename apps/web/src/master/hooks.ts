@@ -16,6 +16,7 @@ const AVAILABLE_KEY = ['master', 'available'];
 const ORDERS_KEY = ['master', 'orders'];
 
 export const MAX_DOCUMENTS = 3;
+export const MAX_WORK_PHOTOS = 4;
 
 export function isApiCode(error: unknown, code: string): boolean {
   return error instanceof ApiError && error.code === code;
@@ -121,6 +122,8 @@ export function useMasterOrder(id: number) {
   });
 }
 
+const STALE_CODES = ['ORDER_WRONG_STATUS', 'QUOTE_REQUIRED', 'QUOTE_NOT_ALLOWED'];
+
 export function useMasterOrderAction(id: number) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -139,10 +142,18 @@ export function useMasterOrderAction(id: number) {
       return queryClient.invalidateQueries({ queryKey: ORDERS_KEY, exact: true });
     },
     onError: (error) => {
-      if (isApiCode(error, 'ORDER_WRONG_STATUS')) {
+      if (STALE_CODES.some((code) => isApiCode(error, code))) {
         return queryClient.invalidateQueries({ queryKey: [...ORDERS_KEY, id] });
       }
     },
+  });
+}
+
+export function useUploadWorkPhoto(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => apiUpload<{ photo: { id: number } }>(`/master/orders/${id}/photos`, file),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [...ORDERS_KEY, id] }),
   });
 }
 

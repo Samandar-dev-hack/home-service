@@ -14,6 +14,10 @@ export const orderStatuses = [
 
 export type OrderStatus = (typeof orderStatuses)[number];
 
+export type QuoteStatus = 'SENT' | 'APPROVED' | 'DECLINED';
+
+export type OrderQuote = { amount: number; note: string; status: QuoteStatus; sentAt: string };
+
 export type TimeSlot = 'ASAP' | 'TODAY' | 'TOMORROW' | 'SCHEDULED';
 
 export type Visit = { date: string; startHour: number };
@@ -64,6 +68,8 @@ export type OrderDetail = OrderSummary & {
   description: string;
   events: Array<{ status: OrderStatus; createdAt: string }>;
   photos: Array<{ id: number }>;
+  workPhotos: Array<{ id: number }>;
+  quote: OrderQuote | null;
   master: { fullName: string; phone: string | null } | null;
   etaMinutes: number | null;
   etaSetAt: string | null;

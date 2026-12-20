@@ -3,20 +3,23 @@ import { useLocation, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
+import { INSPECTION_FEE, priceText, shownPriceKind, urgentSurcharge } from '../catalog/pricing';
 import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, CustomerScreen } from '../components/CustomerScreen';
+import { Dialog } from '../components/Dialog';
 import { FormError } from '../components/FormError';
 import { CheckIcon, CloseIcon, MapIcon, PhoneIcon, TruckIcon, WarningIcon } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { StatusChip } from '../components/StatusChip';
+import { WorkPhotosSection } from '../components/WorkPhotos';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
 import { districtName, formatDate, formatTime, initialsOf, mapLink, visitLabel } from '../orders/format';
-import { useCancelOrder, useConfirmOrder, useOrder } from '../orders/hooks';
-import type { OrderDetail, OrderStatus } from '../orders/types';
+import { useAnswerQuote, useCancelOrder, useConfirmOrder, useOrder } from '../orders/hooks';
+import type { OrderDetail, OrderQuote, OrderStatus } from '../orders/types';
 
 const flow: OrderStatus[] = [
   'NEW',
@@ -227,6 +230,116 @@ function ConfirmWork({ orderId, onDone }: { orderId: number; onDone: () => void 
   );
 }
 
+function QuoteOffer({
+  order,
+  quote,
+  answer,
+  onApproved,
+  onDeclined,
+}: {
+  order: OrderDetail;
+  quote: OrderQuote;
+  answer: ReturnType<typeof useAnswerQuote>;
+  onApproved: () => void;
+  onDeclined: () => void;
+}) {
+  const t = useT();
+  const id = useId();
+  const [declineOpen, setDeclineOpen] = useState(false);
+  const surcharge = order.urgent ? urgentSurcharge(quote.amount) : 0;
+  const fee = INSPECTION_FEE + (order.urgent ? urgentSurcharge(INSPECTION_FEE) : 0);
+  const closeDecline = () => {
+    setDeclineOpen(false);
+    answer.reset();
+  };
+  return (
+    <section
+      aria-labelledby={id}
+      className="rise box-border flex flex-col gap-3 rounded-[22px] border-2 border-accent bg-surface p-4 shadow-[0_18px_34px_-18px_rgb(199_154_0/0.7)]"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id={id} className="m-0 font-display text-xl leading-snug font-semibold">
+          {t.quote.customerTitle}
+        </h2>
+        <p className="m-0 text-sm text-muted">{t.quote.customerHint}</p>
+      </div>
+      <p className="m-0 text-base break-words whitespace-pre-line">{quote.note}</p>
+      <dl className="m-0 flex flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-3 text-base">
+          <dt className="text-muted">{t.order.base}</dt>
+          <dd className="m-0 font-medium tabular-nums">{priceText('FIXED', quote.amount, t)}</dd>
+        </div>
+        {surcharge > 0 && (
+          <div className="flex items-baseline justify-between gap-3 text-base">
+            <dt className="text-muted">{t.order.surcharge}</dt>
+            <dd className="m-0 font-medium text-error tabular-nums">+{priceText('FIXED', surcharge, t)}</dd>
+          </div>
+        )}
+        <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-line pt-2.5">
+          <dt className="text-base font-semibold">{t.order.total}</dt>
+          <dd className="m-0 font-display text-2xl font-bold text-brand-ink tabular-nums">
+            {priceText('FIXED', quote.amount + surcharge, t)}
+          </dd>
+        </div>
+      </dl>
+      <FormError message={answer.error && !declineOpen ? errorText(answer.error, t) : undefined} />
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            answer.reset();
+            setDeclineOpen(true);
+          }}
+          disabled={answer.isPending}
+          className="press box-border flex h-12 w-full items-center justify-center rounded-[14px] border-[1.5px] border-error bg-surface px-4 text-base font-semibold text-error disabled:opacity-60"
+        >
+          {t.quote.decline}
+        </button>
+        <Button
+          variant="primary"
+          busy={answer.isPending && answer.variables === 'approve'}
+          disabled={answer.isPending}
+          onClick={() => answer.mutate('approve', { onSuccess: onApproved })}
+        >
+          {t.quote.approve}
+        </Button>
+      </div>
+      {declineOpen && (
+        <Dialog title={t.quote.declineTitle} busy={answer.isPending} onClose={closeDecline}>
+          <p className="m-0 text-base leading-snug">{t.quote.declineText(priceText('FIXED', fee, t))}</p>
+          <FormError message={answer.error ? errorText(answer.error, t) : undefined} />
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="outline" onClick={closeDecline} disabled={answer.isPending}>
+              {t.orders.cancelClose}
+            </Button>
+            <button
+              type="button"
+              disabled={answer.isPending}
+              onClick={() =>
+                answer.mutate('decline', {
+                  onSuccess: () => {
+                    setDeclineOpen(false);
+                    onDeclined();
+                  },
+                })
+              }
+              className="press box-border flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border-0 bg-[#dc2626] px-4 text-base font-semibold text-white disabled:opacity-70"
+            >
+              {answer.isPending && (
+                <span
+                  aria-hidden="true"
+                  className="size-[18px] shrink-0 animate-spin rounded-full border-[2.5px] border-current border-t-transparent"
+                />
+              )}
+              {t.quote.declineConfirm}
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </section>
+  );
+}
+
 type ArrivalState = { created?: boolean } | null;
 
 export default function OrderStatusPage() {
@@ -235,11 +348,13 @@ export default function OrderStatusPage() {
   const orderId = Number(id);
   const title = t.orders.number(String(id ?? ''));
   const order = useOrder(orderId);
+  const answer = useAnswerQuote(orderId);
   const districts = useDistricts();
   const location = useLocation();
   const arrival = location.state as ArrivalState;
   const [cancelOpen, setCancelOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [quoteApproved, setQuoteApproved] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const back = <BackLink to="/mijoz/buyurtmalar">{t.orders.title}</BackLink>;
@@ -330,6 +445,27 @@ export default function OrderStatusPage() {
         {data.status === 'NEW' && <p className="m-0 text-sm text-on-brand">{t.orders.searching}</p>}
       </section>
 
+      {data.status === 'ON_THE_WAY' && data.quote?.status === 'SENT' && (
+        <QuoteOffer
+          order={data}
+          quote={data.quote}
+          answer={answer}
+          onApproved={() => {
+            setQuoteApproved(true);
+            headingRef.current?.focus();
+          }}
+          onDeclined={() => headingRef.current?.focus()}
+        />
+      )}
+      <div role="status" className="empty:hidden">
+        {quoteApproved && (
+          <p className="pop m-0 flex items-center gap-2 rounded-[18px] bg-ok/12 p-3.5 text-base font-semibold text-ok">
+            <CheckIcon size={18} />
+            {t.quote.approvedThanks}
+          </p>
+        )}
+      </div>
+
       {data.status === 'ON_THE_WAY' && data.etaMinutes !== null && (
         <EtaCard minutes={data.etaMinutes} setAt={data.etaSetAt} />
       )}
@@ -342,6 +478,10 @@ export default function OrderStatusPage() {
       )}
 
       <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
+      <WorkPhotosSection
+        photos={data.workPhotos}
+        srcOf={(photoId) => `/api/orders/${data.id}/work-photos/${photoId}`}
+      />
       {data.canConfirm && (
         <ConfirmWork
           orderId={data.id}
@@ -363,7 +503,12 @@ export default function OrderStatusPage() {
       <Timeline order={data} />
       <MasterCard order={data} />
       <PriceBreakdown
-        price={{ kind: data.priceKind, base: data.baseAmount, surcharge: data.surcharge, total: data.total }}
+        price={{
+          kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
+          base: data.baseAmount,
+          surcharge: data.surcharge,
+          total: data.total,
+        }}
         title={t.orders.price}
       />
 

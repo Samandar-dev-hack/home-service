@@ -97,6 +97,8 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     description: 'Rozetka uchqun chiqaryapti',
     events: [{ status: 'NEW', createdAt: '2026-12-16T09:05:00.000Z' }],
     photos: [],
+    workPhotos: [],
+    quote: null,
     master: null,
     etaMinutes: null,
     etaSetAt: null,
@@ -164,6 +166,8 @@ export function masterOrder(overrides: Partial<MasterOrder> = {}): MasterOrder {
     longitude: 69.2853,
     customer: { fullName: 'Ali Valiyev', phone: '+998901234567' },
     photos: [],
+    workPhotos: [],
+    quote: null,
     events: [
       { status: 'NEW', createdAt: '2026-12-16T09:05:00.000Z' },
       { status: 'ACCEPTED', createdAt: '2026-12-16T09:10:00.000Z' },
@@ -225,6 +229,8 @@ export function adminOrderDetail(overrides: Partial<AdminOrderDetail> = {}): Adm
     masterNote: null,
     cancelReason: null,
     etaMinutes: null,
+    quote: null,
+    workPhotos: [],
     events: [{ status: 'NEW', createdAt: '2026-12-16T09:05:00.000Z', note: null, actorRole: 'CUSTOMER' }],
     ...overrides,
   };

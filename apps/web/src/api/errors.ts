@@ -42,6 +42,11 @@ export const errorCodes = [
   'MATERIALS_INVALID',
   'MASTER_NOT_ELIGIBLE',
   'PRICE_INVALID',
+  'QUOTE_INVALID',
+  'QUOTE_NOT_ALLOWED',
+  'QUOTE_REQUIRED',
+  'WORK_PHOTO_LIMIT',
+  'QUOTE_NOT_PENDING',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

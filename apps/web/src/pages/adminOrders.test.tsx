@@ -317,3 +317,50 @@ describe('admin order detail', () => {
     expect(await screen.findByText('Buyurtma topilmadi')).toBeInTheDocument();
   });
 });
+
+describe('admin order quote and work photos', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  it('shows the quote with its status and the work photos', async () => {
+    admin({
+      'GET /admin/orders/9': {
+        order: adminOrderDetail({
+          status: 'IN_PROGRESS',
+          master: jasur,
+          serviceKey: 'elektrLine',
+          priceKind: 'FROM',
+          baseAmount: 320000,
+          total: 320000,
+          quote: {
+            amount: 320000,
+            note: 'Yangi liniya, 12 metr',
+            status: 'APPROVED',
+            sentAt: '2026-12-16T10:00:00.000Z',
+          },
+          workPhotos: [{ id: 5 }],
+        }),
+      },
+    });
+    renderAt('/admin/buyurtmalar/9');
+    const quote = await screen.findByRole('region', { name: 'Smeta' });
+    const text = quote.textContent?.replace(/ /g, ' ');
+    expect(text).toContain("320 000 so'm");
+    expect(text).toContain('Yangi liniya, 12 metr');
+    expect(text).toContain('Tasdiqlangan');
+    const photos = screen.getByRole('region', { name: 'Ish rasmlari' });
+    expect(within(photos).getByRole('img', { name: '1-ish rasmi' })).toHaveAttribute(
+      'src',
+      '/api/admin/orders/9/work-photos/5',
+    );
+  });
+
+  it('shows neither block when there is no quote and no work photo', async () => {
+    admin({ 'GET /admin/orders/9': { order: adminOrderDetail() } });
+    renderAt('/admin/buyurtmalar/9');
+    await screen.findByRole('heading', { name: 'Buyurtma №9', level: 1 });
+    expect(screen.queryByRole('region', { name: 'Smeta' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Ish rasmlari' })).not.toBeInTheDocument();
+  });
+});

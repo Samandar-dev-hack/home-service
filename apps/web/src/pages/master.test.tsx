@@ -1,7 +1,7 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import type { MasterProfile } from '../master/types';
+import type { MasterOrder, MasterProfile } from '../master/types';
 import { ORDER_REFRESH_MS } from '../orders/hooks';
 import {
   availableOrder,
@@ -604,5 +604,177 @@ describe('when the master should come', () => {
     cleanup();
     renderAt('/usta/buyurtmalar/9');
     expect(await screen.findByText('Bugun, 22:00–24:00')).toBeInTheDocument();
+  });
+});
+
+describe('the quote of the master', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  const onTheWay = (overrides: Partial<MasterOrder> = {}) =>
+    masterOrder({
+      status: 'ON_THE_WAY',
+      etaMinutes: 20,
+      serviceKey: 'elektrLine',
+      priceKind: 'FROM',
+      baseAmount: 150000,
+      total: 150000,
+      ...overrides,
+    });
+
+  const sent: MasterOrder['quote'] = {
+    amount: 320000,
+    note: 'Yangi liniya, 12 metr',
+    status: 'SENT',
+    sentAt: '2026-12-16T10:00:00.000Z',
+  };
+
+  it('sends a quote for a FROM order and keeps the start hidden until the customer approves', async () => {
+    master({
+      'GET /master/orders/9': { order: onTheWay() },
+      'POST /master/orders/9/quote': () => json(200, { order: onTheWay({ quote: sent }) }),
+    });
+    renderAt('/usta/buyurtmalar/9');
+    const card = await screen.findByRole('region', { name: 'Smeta' });
+    expect(screen.queryByRole('button', { name: 'Ishni boshladim' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Mijoz smetani tasdiqlagach/)).toBeInTheDocument();
+    const amount = within(card).getByLabelText("Ish haqi, so'm");
+    await user.type(amount, '320a000');
+    expect(amount).toHaveValue('320 000');
+    await user.type(within(card).getByLabelText('Tavsif'), '  Yangi liniya, 12 metr  ');
+    await user.click(within(card).getByRole('button', { name: 'Smetani yuborish' }));
+    expect(await screen.findByText('Mijoz javobini kutmoqda')).toBeInTheDocument();
+    expect(bodyOf(calls(fetchMock, 'POST', '/master/orders/9/quote')[0])).toEqual({
+      amount: 320000,
+      note: 'Yangi liniya, 12 metr',
+    });
+    expect(screen.getByRole('region', { name: 'Smeta' })).toHaveTextContent('Yangi liniya, 12 metr');
+    expect(screen.getByRole('button', { name: "O'zgartirish" })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ishni boshladim' })).not.toBeInTheDocument();
+  });
+
+  it('checks the amount and the description before sending', async () => {
+    master({
+      'GET /master/orders/9': { order: onTheWay({ priceKind: 'ON_SITE', serviceKey: 'elektrOther' }) },
+    });
+    renderAt('/usta/buyurtmalar/9');
+    const card = await screen.findByRole('region', { name: 'Smeta' });
+    const message = "Smeta noto'g'ri: narx 1 000 dan 50 000 000 gacha, 1 000 ga karrali, tavsif 3–300 belgi";
+    await user.click(within(card).getByRole('button', { name: 'Smetani yuborish' }));
+    expect(within(card).getByRole('alert')).toHaveTextContent(message);
+    await user.type(within(card).getByLabelText("Ish haqi, so'm"), '1500');
+    await user.type(within(card).getByLabelText('Tavsif'), 'Kabel almashtirish');
+    await user.click(within(card).getByRole('button', { name: 'Smetani yuborish' }));
+    expect(within(card).getByRole('alert')).toHaveTextContent(message);
+    expect(within(card).getByLabelText("Ish haqi, so'm")).toHaveAttribute('aria-invalid', 'true');
+    expect(calls(fetchMock, 'POST', '/master/orders/9/quote')).toHaveLength(0);
+  });
+
+  it('changes a sent quote while the customer has not answered', async () => {
+    master({
+      'GET /master/orders/9': { order: onTheWay({ quote: sent }) },
+      'POST /master/orders/9/quote': () =>
+        json(200, {
+          order: onTheWay({ quote: { ...sent, amount: 280000, sentAt: '2026-12-16T10:05:00.000Z' } }),
+        }),
+    });
+    renderAt('/usta/buyurtmalar/9');
+    await user.click(await screen.findByRole('button', { name: "O'zgartirish" }));
+    const card = screen.getByRole('region', { name: 'Smeta' });
+    const amount = within(card).getByLabelText("Ish haqi, so'm");
+    expect(amount).toHaveValue('320 000');
+    expect(amount).toHaveFocus();
+    expect(within(card).getByLabelText('Tavsif')).toHaveValue('Yangi liniya, 12 metr');
+    await user.clear(amount);
+    await user.type(amount, '280000');
+    await user.click(within(card).getByRole('button', { name: 'Smetani yuborish' }));
+    await waitFor(() => expect(calls(fetchMock, 'POST', '/master/orders/9/quote')).toHaveLength(1));
+    expect(bodyOf(calls(fetchMock, 'POST', '/master/orders/9/quote')[0])).toEqual({
+      amount: 280000,
+      note: 'Yangi liniya, 12 metr',
+    });
+    expect(await screen.findByRole('button', { name: "O'zgartirish" })).toBeInTheDocument();
+  });
+
+  it('starts the work once the quote is approved', async () => {
+    master({
+      'GET /master/orders/9': {
+        order: onTheWay({ quote: { ...sent, status: 'APPROVED' }, baseAmount: 320000, total: 320000 }),
+      },
+    });
+    renderAt('/usta/buyurtmalar/9');
+    expect(await screen.findByRole('button', { name: 'Ishni boshladim' })).toBeInTheDocument();
+    expect(screen.getByText('Mijoz smetani tasdiqladi')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "O'zgartirish" })).not.toBeInTheDocument();
+  });
+
+  it('asks no quote for a fixed price', async () => {
+    master({ 'GET /master/orders/9': { order: masterOrder({ status: 'ON_THE_WAY' }) } });
+    renderAt('/usta/buyurtmalar/9');
+    expect(await screen.findByRole('button', { name: 'Ishni boshladim' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Smeta' })).not.toBeInTheDocument();
+  });
+});
+
+describe('work photos of the master', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  it('adds a work photo from the camera while working and shows the thumbnails', async () => {
+    let order = masterOrder({ status: 'IN_PROGRESS', workPhotos: [{ id: 3 }] });
+    master({
+      'GET /master/orders/9': () => json(200, { order }),
+      'POST /master/orders/9/photos': () => {
+        order = masterOrder({ status: 'IN_PROGRESS', workPhotos: [{ id: 3 }, { id: 4 }] });
+        return json(201, { photo: { id: 4 } });
+      },
+    });
+    renderAt('/usta/buyurtmalar/9');
+    const section = await screen.findByRole('region', { name: 'Ish rasmlari' });
+    expect(within(section).getByRole('img', { name: '1-ish rasmi' })).toHaveAttribute(
+      'src',
+      '/api/master/orders/9/photos/3',
+    );
+    const input = within(section).getByLabelText(/Rasm qo'shish/);
+    expect(input).toHaveAttribute('accept', 'image/*');
+    expect(input).toHaveAttribute('capture', 'environment');
+    expect(section).toHaveTextContent('1 / 4');
+    await user.upload(input, photoFile('ish.jpg'));
+    expect(await within(section).findByRole('img', { name: '2-ish rasmi' })).toHaveAttribute(
+      'src',
+      '/api/master/orders/9/photos/4',
+    );
+    const upload = calls(fetchMock, 'POST', '/master/orders/9/photos')[0];
+    expect(new Headers(upload.headers).get('Content-Type')).toBe('image/jpeg');
+    const link = within(section).getByRole('link', { name: '1-ish rasmini kattaroq ochish' });
+    expect(link).toHaveAttribute('href', '/api/master/orders/9/photos/3');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('refuses a file that is not a picture and stops at 4 photos', async () => {
+    let order = masterOrder({ status: 'IN_PROGRESS', workPhotos: [{ id: 1 }, { id: 2 }, { id: 3 }] });
+    master({ 'GET /master/orders/9': () => json(200, { order }) });
+    renderAt('/usta/buyurtmalar/9');
+    const section = await screen.findByRole('region', { name: 'Ish rasmlari' });
+    await userEvent
+      .setup({ applyAccept: false })
+      .upload(within(section).getByLabelText(/Rasm qo'shish/), photoFile('a.pdf', 'application/pdf'));
+    expect(within(section).getByRole('alert')).toHaveTextContent('Faqat JPG, PNG yoki WEBP rasm yuklang');
+    expect(calls(fetchMock, 'POST', '/master/orders/9/photos')).toHaveLength(0);
+    order = masterOrder({ status: 'IN_PROGRESS', workPhotos: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }] });
+    cleanup();
+    renderAt('/usta/buyurtmalar/9');
+    const full = await screen.findByRole('region', { name: 'Ish rasmlari' });
+    expect(within(full).getByLabelText(/Rasm qo'shish/)).toBeDisabled();
+    expect(full).toHaveTextContent('4 / 4');
+  });
+
+  it('shows no work photo section before the work starts', async () => {
+    master({ 'GET /master/orders/9': { order: masterOrder({ status: 'ON_THE_WAY' }) } });
+    renderAt('/usta/buyurtmalar/9');
+    await screen.findByRole('button', { name: 'Ishni boshladim' });
+    expect(screen.queryByRole('region', { name: 'Ish rasmlari' })).not.toBeInTheDocument();
   });
 });
