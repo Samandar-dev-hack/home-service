@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { errorText } from '../api/errors';
 import { Button } from '../components/Button';
 import { FormError } from '../components/FormError';
 import { useT } from '../i18n/LanguageProvider';
 import { useMe } from './hooks';
 import { homePathFor } from './home-path';
+import { nextFor } from './next';
 import type { Role } from './types';
 import { welcomePending } from './welcome';
 
@@ -65,6 +66,7 @@ export function RequireSession({ children }: { children: ReactNode }) {
 
 export function RedirectIfLoggedIn({ children }: { children: ReactNode }) {
   const me = useMe();
+  const [params] = useSearchParams();
   if (me.isPending) {
     return <Loading />;
   }
@@ -72,12 +74,13 @@ export function RedirectIfLoggedIn({ children }: { children: ReactNode }) {
     return <SessionError me={me} />;
   }
   if (me.data) {
-    return <Navigate to={welcomePending() ? '/salom' : homePathFor(me.data.role)} replace />;
+    const next = nextFor(me.data.role, params.get('next'));
+    return <Navigate to={next ?? (welcomePending() ? '/salom' : homePathFor(me.data.role))} replace />;
   }
   return <>{children}</>;
 }
 
-export function HomeRedirect() {
+export function HomeRedirect({ guest }: { guest: ReactNode }) {
   const me = useMe();
   if (me.isPending) {
     return <Loading />;
@@ -85,5 +88,5 @@ export function HomeRedirect() {
   if (me.isError && !me.data) {
     return <SessionError me={me} />;
   }
-  return <Navigate to={me.data ? homePathFor(me.data.role) : '/kirish'} replace />;
+  return me.data ? <Navigate to={homePathFor(me.data.role)} replace /> : <>{guest}</>;
 }

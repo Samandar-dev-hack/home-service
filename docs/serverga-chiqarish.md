@@ -39,6 +39,13 @@ nano .env.production
 | `JWT_SECRET` | `openssl rand -hex 48` chiqargan qator (kamida 32 belgi, aks holda server ishga tushmaydi) |
 | `ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Birinchi admin: telefon (`+998…`), parol (kamida 8 belgi), ism |
 | `YANDEX_GEOCODER_KEY` | Ixtiyoriy; bo'sh bo'lsa joylashuvdan manzil OpenStreetMap orqali topiladi |
+| `VITE_SUPPORT_PHONE` | Ixtiyoriy; `/yordam` sahifasidagi «Qo'ng'iroq qilish» tugmasi raqami: `+998901234567`. Bo'sh bo'lsa tugma ko'rinmaydi |
+| `VITE_SUPPORT_TELEGRAM` | Ixtiyoriy; «Telegramda yozish» tugmasi uchun Telegram nomi, `@` siz: `homeservice_uz`. Bo'sh bo'lsa tugma ko'rinmaydi |
+
+`VITE_SUPPORT_*` saytga **yig'ish (build) paytida** yoziladi: Vite ularni faqat `pnpm --filter web build` vaqtida
+o'qiydi, shuning uchun `docker-compose.yml` ularni `build.args` orqali `Dockerfile` ga uzatadi. Qiymatni o'zgartirgandan
+keyin saytni qayta yig'ing: `docker compose --env-file .env.production up -d --build`. Ikkalasi ham bo'sh bo'lsa,
+yordam sahifasi buyurtma sahifasidagi «Shikoyat qilish» tugmasini ko'rsatadi.
 
 Bu fayl git'ga tushmaydi (`.gitignore`). Uni hech kimga yubormang.
 

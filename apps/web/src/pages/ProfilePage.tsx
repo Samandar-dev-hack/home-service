@@ -14,6 +14,7 @@ import {
 import { Button } from '../components/Button';
 import { CustomerScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
+import { HelpLink } from '../components/HelpLink';
 import { CheckIcon } from '../components/icons';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
@@ -150,6 +151,7 @@ export default function ProfilePage() {
         )}
       </section>
 
+      <HelpLink />
       <AccentPicker />
       <FormError message={logout.error ? errorText(logout.error, t) : undefined} />
       <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>

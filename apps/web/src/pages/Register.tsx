@@ -1,7 +1,8 @@
 import { useId, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { errorText } from '../api/errors';
 import { useRegister, type RegisterInput } from '../auth/hooks';
+import { nextFor, withNext } from '../auth/next';
 import { clearWelcome, markWelcome } from '../auth/welcome';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
@@ -25,12 +26,17 @@ export default function Register() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get('next');
   const [created, setCreated] = useState(false);
   const register = useRegister({
     minMs: 900,
-    beforeSession: async () => {
+    beforeSession: async (user) => {
       setCreated(true);
       await pause(900);
+      if (!nextFor(user.role, next)) {
+        markWelcome();
+      }
     },
   });
 
@@ -39,10 +45,12 @@ export default function Register() {
     if (register.isPending) {
       return;
     }
-    markWelcome();
     register.mutate(
       { phone, password, fullName, role },
-      { onSuccess: () => navigate('/salom', { replace: true }), onError: clearWelcome },
+      {
+        onSuccess: ({ user }) => navigate(nextFor(user.role, next) ?? '/salom', { replace: true }),
+        onError: clearWelcome,
+      },
     );
   }
 
@@ -124,7 +132,7 @@ export default function Register() {
         </Button>
       </form>
       <Link
-        to="/kirish"
+        to={withNext('/kirish', next)}
         className="flex min-h-11 items-center justify-center text-base font-semibold text-brand-ink"
       >
         {t.register.loginLink}

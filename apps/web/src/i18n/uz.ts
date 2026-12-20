@@ -315,6 +315,76 @@ export const uz = {
       confirm: 'Ish tugagach tasdiqlaysiz',
     },
   },
+  guest: {
+    title: 'Usta chaqirish',
+    headline: 'Elektrik va santexnik uyingizga keladi',
+    lead: "Toshkent bo'ylab. Narxni oldindan ko'rasiz, usta o'zingiz tanlagan vaqtda keladi.",
+    servicesTitle: 'Xizmatlar va narxlar',
+    servicesHint: "Xizmatni bosing: ro'yxatdan o'tgach, buyurtma shu xizmat bilan ochiladi",
+    how: {
+      order: 'Xizmat, manzil va 2 soatlik vaqtni tanlab buyurtma berasiz',
+      take: 'Tekshirilgan usta buyurtmani qabul qiladi',
+      come: 'Usta tanlangan 2 soatlik oraliqda keladi',
+      pay: "Ish tugagach tasdiqlaysiz va ustaga to'laysiz",
+    },
+    warranty: '30 kun kafolat',
+    urgent: 'Shoshilinch chaqiruv: +30%',
+    cta: 'Usta chaqirish',
+    ctaHint: "Ro'yxatdan o'tish bir daqiqa oladi: ism, telefon va parol",
+  },
+  help: {
+    title: 'Yordam',
+    link: 'Yordam va savollar',
+    contactTitle: "Biz bilan bog'lanish",
+    call: "Qo'ng'iroq qilish",
+    telegram: 'Telegramda yozish',
+    newTab: 'yangi oynada ochiladi',
+    noContacts:
+      "Buyurtma bo'yicha muammo bo'lsa, buyurtma sahifasidagi «Shikoyat qilish» tugmasini bosing — admin ko'rib chiqadi.",
+    faqTitle: "Ko'p so'raladigan savollar",
+    faq: {
+      prices: {
+        question: 'Narx qanday belgilanadi?',
+        answer:
+          "Har xizmat narxi buyurtmadan oldin ko'rinadi. Aniq narxda shu summani to'laysiz. «…dan» — eng kam narx: usta joyida ko'rib, aniq ish haqini aytadi. «Boshqa muammo»da usta kelib ko'radi — ko'rik 50 000 so'm; ish bajarilsa, bu summa ish narxidan ayiriladi. Narx — ustaning ish haqi, material alohida to'lanadi.",
+      },
+      urgent: {
+        question: 'Shoshilinch chaqiruv nima?',
+        answer:
+          "Uchqun, hid yoki suv toshqini kabi holatlar uchun. Buyurtma navbatda birinchi turadi va usta imkon qadar tez keladi. Ish haqiga (ko'rikka ham) +30% ustama qo'shiladi, material ustamaga kirmaydi. Jami summani buyurtma berishdan oldin ko'rasiz.",
+      },
+      time: {
+        question: 'Usta qachon keladi?',
+        answer:
+          "Buyurtmada «Tezroq»ni yoki bir hafta ichidagi kunni va 2 soatlik oraliqni tanlaysiz — usta shu oraliqda keladi. Usta yo'lga chiqqanda, necha daqiqada yetib kelishini buyurtma sahifasida ko'rasiz.",
+      },
+      quote: {
+        question: 'Katta ishda narx qanday kelishiladi?',
+        answer:
+          "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish haqini smeta qilib yuboradi. Tasdiqlasangiz, usta ishni boshlaydi. Rad etsangiz, buyurtma bekor qilinadi va faqat ko'rik haqi to'lanadi.",
+      },
+      payment: {
+        question: "Pulni qanday to'layman?",
+        answer:
+          "Onlayn to'lov yo'q. Ish tugagach, uni ilovada tasdiqlaysiz va pulni ustaga naqd berasiz. Material uchun alohida to'laysiz — usta uning summasini hisobotida yozadi.",
+      },
+      warranty: {
+        question: 'Kafolat bormi?',
+        answer:
+          "Ha, tasdiqlangan ishga 30 kun kafolat beriladi. Muammo qaytsa, buyurtma sahifasida «Kafolat bo'yicha chaqirish»ni bosing — usta bepul keladi.",
+      },
+      complaint: {
+        question: "Usta ishidan norozi bo'lsam-chi?",
+        answer:
+          "Usta buyurtmani olgach, 30 kun ichida buyurtma sahifasida shikoyat yozishingiz mumkin — admin ko'rib chiqadi. Ish tasdiqlangach, 14 kun ichida ustani baholashingiz ham mumkin.",
+      },
+      masters: {
+        question: "Qanday qilib usta bo'lish mumkin?",
+        answer:
+          "Ro'yxatdan o'tishda «Men ustaman»ni tanlang va ariza yuboring: bo'lim (elektrik yoki santexnik), ishlaydigan tumanlar va 1–3 ta hujjat rasmi (pasport yoki guvohnoma). Admin tekshirib tasdiqlagach, yangi buyurtmalarni ko'ra boshlaysiz. Platforma ulushi — ish haqining 15%, material ulushga kirmaydi; bu usta va platforma orasidagi hisob.",
+      },
+    },
+  },
   urgent: {
     title: 'Shoshilinch chaqiruv',
     question: 'Qaysi usta kerak?',

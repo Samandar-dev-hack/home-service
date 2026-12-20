@@ -4,6 +4,7 @@ import { AppProviders } from './AppProviders';
 import { HomeRedirect, RedirectIfLoggedIn, RequireRole, RequireSession } from './auth/RequireRole';
 import { Loading } from './components/QueryState';
 import { RouteFocus } from './components/RouteFocus';
+import GuestHome from './pages/GuestHome';
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
 import Register from './pages/Register';
@@ -12,6 +13,8 @@ import Welcome from './pages/Welcome';
 function lazyFrom<M extends Record<string, ComponentType<any>>>(load: () => Promise<M>) {
   return <K extends keyof M>(name: K) => lazy(async () => ({ default: (await load())[name] }));
 }
+
+const HelpPage = lazy(() => import('./pages/HelpPage'));
 
 const customer = lazyFrom(() => import('./areas/customer'));
 const master = lazyFrom(() => import('./areas/master'));
@@ -63,7 +66,8 @@ export const appRoutes: RouteObject[] = [
       </AppProviders>
     ),
     children: [
-      { path: '/', element: <HomeRedirect /> },
+      { path: '/', element: <HomeRedirect guest={<GuestHome />} /> },
+      { path: '/yordam', element: <HelpPage /> },
       {
         path: '/kirish',
         element: (

@@ -318,6 +318,76 @@ export const en: Dictionary = {
       confirm: 'You confirm the finished job',
     },
   },
+  guest: {
+    title: 'Call a technician',
+    headline: 'An electrician or plumber comes to your home',
+    lead: 'All over Tashkent. You see the price up front, and the technician comes at the time you choose.',
+    servicesTitle: 'Services and prices',
+    servicesHint: 'Tap a service: after you sign up, the order opens with it',
+    how: {
+      order: 'You place an order: service, address and a 2-hour window',
+      take: 'A vetted technician accepts it',
+      come: 'The technician comes in the 2-hour window you chose',
+      pay: 'When the job is done, you confirm it and pay the technician',
+    },
+    warranty: '30-day warranty',
+    urgent: 'Emergency call: +30%',
+    cta: 'Call a technician',
+    ctaHint: 'Signing up takes a minute: name, phone and password',
+  },
+  help: {
+    title: 'Help',
+    link: 'Help and questions',
+    contactTitle: 'Contact us',
+    call: 'Call',
+    telegram: 'Write on Telegram',
+    newTab: 'opens in a new window',
+    noContacts:
+      'If something is wrong with an order, tap “Complain” on the order page — an admin will review it.',
+    faqTitle: 'Frequently asked questions',
+    faq: {
+      prices: {
+        question: 'How do prices work?',
+        answer:
+          'Every service shows its price before you order. With an exact price you pay that amount. “from” is the starting price: the technician looks on site and tells you the exact labour cost. For “Something else” the technician comes to inspect — 50 000 UZS; if the job is done, this amount is taken off its price. The price is the technician’s labour; materials are paid separately.',
+      },
+      urgent: {
+        question: 'What is an emergency call?',
+        answer:
+          'For sparks, a burning smell or flooding. The order goes first in the queue and the technician comes as soon as possible. A +30% surcharge is added to the labour (and to the inspection); materials are not surcharged. You see the total before you order.',
+      },
+      time: {
+        question: 'When does the technician come?',
+        answer:
+          'In the order you pick “Soonest” or a day within a week and a 2-hour window — the technician comes in that window. Once the technician is on the way, the order page shows how many minutes until arrival.',
+      },
+      quote: {
+        question: 'How is the price agreed for a bigger job?',
+        answer:
+          'For services priced “from” and for “Something else”, the technician inspects on site and sends a quote for the labour. If you approve it, the technician starts. If you decline, the order is cancelled and only the inspection is paid.',
+      },
+      payment: {
+        question: 'How do I pay?',
+        answer:
+          'There is no online payment. When the job is done, you confirm it in the app and pay the technician in cash. Materials are paid separately — the technician writes their amount in the report.',
+      },
+      warranty: {
+        question: 'Is there a warranty?',
+        answer:
+          'Yes, a confirmed job has a 30-day warranty. If the problem comes back, tap “Call under warranty” on the order page — the technician comes for free.',
+      },
+      complaint: {
+        question: 'What if I am not happy with the work?',
+        answer:
+          'Once a technician has taken the order, you can write a complaint on the order page within 30 days — an admin reviews it. After you confirm the job, you can also rate the technician within 14 days.',
+      },
+      masters: {
+        question: 'How do I become a technician?',
+        answer:
+          'When signing up, choose “I’m a specialist” and send an application: trade (electrician or plumber), the districts you work in and 1–3 photos of a document (passport or ID card). After an admin checks and approves it, you start seeing new orders. The platform share is 15% of the labour, materials excluded; it is settled between the technician and the platform.',
+      },
+    },
+  },
   urgent: {
     title: 'Emergency call',
     question: 'Who do you need?',

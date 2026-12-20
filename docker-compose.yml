@@ -20,6 +20,9 @@ services:
     build:
       context: .
       target: api
+      args:
+        VITE_SUPPORT_PHONE: ${VITE_SUPPORT_PHONE:-}
+        VITE_SUPPORT_TELEGRAM: ${VITE_SUPPORT_TELEGRAM:-}
     restart: unless-stopped
     env_file: .env.production
     environment:
@@ -38,6 +41,9 @@ services:
     build:
       context: .
       target: web
+      args:
+        VITE_SUPPORT_PHONE: ${VITE_SUPPORT_PHONE:-}
+        VITE_SUPPORT_TELEGRAM: ${VITE_SUPPORT_TELEGRAM:-}
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:?DOMAIN .env.production faylida yo'q}

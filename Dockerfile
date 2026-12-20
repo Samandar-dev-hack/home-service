@@ -12,6 +12,10 @@ COPY apps/web/package.json apps/web/
 COPY apps/api/prisma apps/api/prisma
 RUN pnpm install --frozen-lockfile
 COPY apps apps
+ARG VITE_SUPPORT_PHONE=
+ARG VITE_SUPPORT_TELEGRAM=
+ENV VITE_SUPPORT_PHONE=$VITE_SUPPORT_PHONE
+ENV VITE_SUPPORT_TELEGRAM=$VITE_SUPPORT_TELEGRAM
 RUN pnpm --filter api build \
   && pnpm --filter api exec tsc -p tsconfig.seed.json \
   && pnpm --filter web build
