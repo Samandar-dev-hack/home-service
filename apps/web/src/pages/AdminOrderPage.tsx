@@ -13,7 +13,7 @@ import {
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { useDistricts } from '../catalog/hooks';
-import { shownPriceKind } from '../catalog/pricing';
+import { priceText, shownPriceKind } from '../catalog/pricing';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
@@ -268,6 +268,28 @@ function CancelDialog({
   );
 }
 
+function PlatformShare({ fee, paid }: { fee: number; paid: boolean }) {
+  const t = useT();
+  const id = useId();
+  return (
+    <div
+      role="group"
+      aria-labelledby={id}
+      className="glass box-border flex items-center justify-between gap-3 rounded-[22px] p-4"
+    >
+      <span id={id} className="text-base font-semibold">
+        {t.earnings.fees}
+      </span>
+      <span className="flex flex-col items-end gap-0.5">
+        <span className="font-display text-lg font-bold tabular-nums">{priceText('FIXED', fee, t)}</span>
+        <span className={`text-sm font-semibold ${paid ? 'text-ok' : 'text-error'}`}>
+          {paid ? t.earnings.paid : t.earnings.notPaid}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 export default function AdminOrderPage() {
   const t = useT();
   const { id } = useParams();
@@ -400,6 +422,7 @@ export default function AdminOrderPage() {
               title={t.orders.price}
             />
           )}
+          {data.platformFee !== null && <PlatformShare fee={data.platformFee} paid={data.feePaidAt !== null} />}
           {data.quote && <QuoteSummary quote={data.quote} />}
           {data.review && (
             <ReviewCard title={t.review.customerTitle} review={data.review} author={data.customer.fullName} />

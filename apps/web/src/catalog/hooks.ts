@@ -26,7 +26,7 @@ export function isDistrictSlug(slug: string): slug is DistrictSlug {
 export function useCatalog() {
   return useQuery({
     queryKey: ['catalog'],
-    staleTime: 5 * 60_000,
+    staleTime: 30_000,
     queryFn: async () => (await api<{ services: CatalogService[] }>('/catalog')).services,
   });
 }

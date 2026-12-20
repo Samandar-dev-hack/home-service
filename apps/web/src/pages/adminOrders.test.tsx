@@ -314,6 +314,18 @@ describe('admin order detail', () => {
     expect(screen.queryByText('master-rejected')).not.toBeInTheDocument();
   });
 
+  it("shows the platform share of a confirmed order and whether it is paid", async () => {
+    admin({
+      'GET /admin/orders/9': {
+        order: adminOrderDetail({ status: 'CONFIRMED', master: jasur, platformFee: 12000, feePaidAt: null }),
+      },
+    });
+    renderAt('/admin/buyurtmalar/9');
+    const share = await screen.findByRole('group', { name: 'Platforma ulushi' });
+    expect(share).toHaveTextContent("12 000 so'm");
+    expect(share).toHaveTextContent("To'lanmagan");
+  });
+
   it('offers no cancel button for a confirmed order', async () => {
     admin({ 'GET /admin/orders/9': { order: adminOrderDetail({ status: 'CONFIRMED', master: jasur }) } });
     renderAt('/admin/buyurtmalar/9');

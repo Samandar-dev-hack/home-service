@@ -157,6 +157,10 @@ describe('fees and earnings', () => {
     const paid = await admin.post(`/api/admin/orders/${b1}/fee-paid`);
     expect(paid.status).toBe(200);
     expect(paid.body.order).toEqual({ id: b1, platformFee: 48_000, feePaidAt: expect.any(String) });
+    const shown = await admin.get(`/api/admin/orders/${b1}`);
+    expect(shown.body.order).toMatchObject({ platformFee: 48_000, feePaidAt: paid.body.order.feePaidAt });
+    const unpaidShown = await admin.get(`/api/admin/orders/${a1}`);
+    expect(unpaidShown.body.order).toMatchObject({ platformFee: 9_000, feePaidAt: null });
     const twice = await admin.post(`/api/admin/orders/${b1}/fee-paid`);
     expect(twice.status).toBe(200);
     expect(twice.body.order.feePaidAt).toBe(paid.body.order.feePaidAt);

@@ -241,6 +241,8 @@ export function adminOrderDetail(overrides: Partial<AdminOrderDetail> = {}): Adm
     baseAmount: 60000,
     surcharge: 0,
     materialsAmount: null,
+    platformFee: null,
+    feePaidAt: null,
     masterNote: null,
     cancelReason: null,
     etaMinutes: null,

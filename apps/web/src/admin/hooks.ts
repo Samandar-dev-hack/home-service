@@ -56,6 +56,8 @@ export type AdminOrderDetail = AdminOrderSummary & {
   baseAmount: number;
   surcharge: number;
   materialsAmount: number | null;
+  platformFee: number | null;
+  feePaidAt: string | null;
   masterNote: string | null;
   cancelReason: string | null;
   etaMinutes: number | null;
