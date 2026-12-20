@@ -1,12 +1,14 @@
 import { PrismaClient } from '@prisma/client';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ensureAdmin } from '../src/admin/ensure-admin';
 
 async function main(): Promise<void> {
-  process.loadEnvFile(join(process.cwd(), '.env'));
+  const envFile = join(process.cwd(), '.env');
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
   const { ADMIN_PHONE, ADMIN_PASSWORD, ADMIN_NAME } = process.env;
   if (!ADMIN_PHONE || !ADMIN_PASSWORD || !ADMIN_NAME) {
-    throw new Error("ADMIN_PHONE, ADMIN_PASSWORD va ADMIN_NAME apps/api/.env faylida to'ldirilishi shart");
+    throw new Error("ADMIN_PHONE, ADMIN_PASSWORD va ADMIN_NAME apps/api/.env (serverda .env.production) faylida to'ldirilishi shart");
   }
   const prisma = new PrismaClient();
   try {

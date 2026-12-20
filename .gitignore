@@ -4,3 +4,5 @@ dist
 .env.test
 *.tsbuildinfo
 uploads
+.env.production
+backups

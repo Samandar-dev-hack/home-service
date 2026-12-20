@@ -1,0 +1,58 @@
+name: home-service
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: home_service
+      POSTGRES_USER: home_service
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD .env.production faylida yo'q}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U home_service -d home_service"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      PORT: "4020"
+      TRUST_PROXY: "1"
+      UPLOAD_DIR: /data/uploads
+      DATABASE_URL: postgresql://home_service:${DB_PASSWORD}@db:5432/home_service?schema=public
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN .env.production faylida yo'q}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  uploads:
+  caddy-data:
+  caddy-config:
