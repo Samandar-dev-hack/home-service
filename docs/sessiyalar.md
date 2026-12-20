@@ -2,6 +2,17 @@
 
 > Har sessiya oxirida bitta qisqa bo'lim qo'shiladi: nima qilindi, qaysi commitlar, nima qoldi. Eng yangisi tepada.
 
+## 2026-12-20
+
+- Samandar: «bu dasturni MVP qilib chiqsang». Qarorlar: platforma ulushi 15%, server — o'z VPS'i.
+- Serverga chiqarish: Docker Compose (Postgres, API, Caddy https), `TRUST_PROXY`, zaxira skripti, yo'riqnoma — `d6168d7`.
+- Smeta va ish rasmlari — `4133aae`, `614a460`. Baho, shikoyat, kafolat, 15% ulush, usta daromadi, admin
+  hisob-kitobi — `21eea40`, `63b3aca`. Mehmon bosh sahifasi, `/yordam`, ro'yxatdan keyin tanlangan xizmatga qaytish.
+  Uchta agent ketma-ket (TDD), har biridan keyin testlar va typecheck.
+- Brauzerda: mijoz №5 ga 5 yulduz qo'ydi (klaviatura bilan ham), usta «Daromad»da 78 000 → ulush 12 000, sof 66 000;
+  admin «Hisob-kitob»da «To'landi» belgiladi; mehmon sahifasi va yordam 375 px da.
+- Testlar: server 298, sayt 360. Docker bu kompyuterda yo'q — konteynerlar sinalmagan, production build ishga tushirildi.
+
 ## 2026-12-17
 
 - Samandar: «qolib ketgan ishlarni bajarsang» — 2-bosqich (admin paneli) qurildi, reja

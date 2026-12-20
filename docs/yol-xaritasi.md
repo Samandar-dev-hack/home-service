@@ -112,7 +112,7 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Frontend:** ✅ umumiy ko'rinish · ✅ buyurtmalar · ✅ ustalar · ✅ foydalanuvchilar · ✅ xizmatlar va narxlar
 - **Dizayn:** ✅ admin ekranlari (keng ekran, telefon ramkasisiz)
 
-### 3-bosqich — usta · reja: `rejalar/2026-12-17-bosqich-3-usta.md` · ✅ asosiy qismi 2026-12-17 (smeta va ish hisoboti rasmlari qoldi)
+### 3-bosqich — usta · reja: `rejalar/2026-12-17-bosqich-3-usta.md` · ✅ 2026-12-20 (smeta va ish rasmlari bilan)
 - **Manzil va masofa** (Samandar so'rovi, 2026-12-16): usta buyurtmani ko'rganda unga qanchalik yaqinligini biladi
   va shunga qarab qaror qiladi. Qabul qilishdan oldin: tuman va ustadan masofa («~3,2 km», ustaning joylashuvi
   bo'yicha, ruxsat bersa), xaritada taxminiy joy. Qabul qilgandan keyin: to'liq manzil, «Yandex Xaritada ochish» va
@@ -121,12 +121,12 @@ Belgilar: ✅ chizilgan · ⬜ chizilmagan. Jami 30 ekran, 2 tasi chizilgan, 7 t
 - **Frontend:** ⬜ ariza · ⬜ buyurtmalar · ⬜ buyurtma tafsiloti · ⬜ ish hisoboti · ⬜ smeta · ⬜ mijozda smetani tasdiqlash
 - **Dizayn:** ⬜ usta ekranlari (8 ta)
 
-### 4-bosqich — yakun va hisob-kitob
+### 4-bosqich — yakun va hisob-kitob · reja: `rejalar/2026-12-17-smeta-baho-kafolat.md` · ✅ 2026-12-20 (bildirishnomalar keyingi bosqichga)
 - **Backend:** ⬜ mijoz tasdig'i va baho · ⬜ kafolat chaqiruvi (30 kun) · ⬜ platforma foizi va usta qarzi · ⬜ bildirishnomalar · ⬜ shikoyatlar
 - **Frontend:** ⬜ tasdiq va baho · ⬜ bildirishnomalar · ⬜ usta daromadi · ⬜ admin hisob-kitobi · ⬜ shikoyatlar
 - **Dizayn:** ⬜ baho · ⬜ bildirishnomalar · ⬜ daromad · ⬜ hisob-kitob
 
-### 5-bosqich — sinov va ishga tushirish
+### 5-bosqich — sinov va ishga tushirish · ✅ mehmon sahifasi, yordam, Docker va yo'riqnoma (2026-12-20); ⬜ VPS'ga chiqarish, telefonda sinov, tarjima tekshiruvi
 - ⬜ Eskiz.uz bilan haqiqiy SMS sinovi; SMS suiiste'moliga qarshi himoya (rejalar/2026-12-16-sms-tasdiqlash.md, «Ishga tushirishdan oldin»)
 - ⬜ Qozoq, qirg'iz, tojik (va rus, ingliz) matnlarini ona tili egasi tekshiradi
 - ⬜ Uch rol bilan boshidan oxirigacha sinov, telefonda

@@ -2,13 +2,13 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-16**.
+> Oxirgi yangilanish: **2026-12-20** (MVP tayyor, serverga chiqarish kutilmoqda).
 
 ## Qisqacha
 
 Uyga elektrik va santexnik chaqirish xizmati. Hozir: Toshkent, oddiy mijoz, 6 til. Sayt telefon uchun quriladi
 (kompyuterda telefon ramkasida ko'rinadi). GitHub: `Samandar-dev-hack/home-servece`, tarmoq `main`, har tugagan
-ish push qilinadi. Serverga hali chiqarilmagan.
+ish push qilinadi. **MVP tayyor** (2026-12-20); Samandarning VPS'iga chiqarish yo'riqnomasi `docs/serverga-chiqarish.md`.
 
 ## Hujjatlar
 
@@ -100,6 +100,11 @@ To'liq: `docs/ishga-tushirish.md`.
 - **Narx yorliqlari va ilova rangi** (Samandar so'rovi, 2026-12-17): narxlar canvas-design skill bilan chizilgan dizayn
   bo'yicha (`dizayn/narxlar/`) — aniq narx to'liq rangli, «…dan» och rangli va sariq «DAN» belgisi, ko'rik sariq;
   foydalanuvchi 6 ta rangdan birini tanlaydi, butun ilova shu rangga o'tadi (logo ko'kligicha qoladi).
+- **MVP qolgani** (2026-12-20, reja `docs/rejalar/2026-12-17-smeta-baho-kafolat.md`): smeta («…dan» va «joyida»
+  ishlarda usta joyida narx yuboradi, mijoz tasdiqlaydi yoki rad etadi — faqat ko'rik haqi), ish rasmlari (4 ta),
+  baho (1–5, 14 kun), shikoyatlar (3 va pastroq baho ham), 30 kunlik bepul kafolat chaqiruvi (o'sha ustaga),
+  platforma ulushi 15% (usta «Daromad», admin «Hisob-kitob» — «To'landi»), mehmon bosh sahifasi va `/yordam`,
+  serverga chiqarish (Docker Compose, Caddy https, zaxira).
 - **2-bosqich — admin paneli** (2026-12-17, reja `docs/rejalar/2026-12-17-bosqich-2-admin.md`): buyurtmalar ro'yxati
   (kutayotganlar tepada, «Kutmoqda 2 soat»), tafsilot va tarix, mos ustaga belgilash → usta «Qabul qilaman» /
   «Rad etaman» (qabul qilguncha manzil va telefon yashirin), admin istalgan bosqichda sabab bilan bekor qiladi,
@@ -141,16 +146,19 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
-1. 3-bosqich qolgani: smeta (usta narxni joyida aytadi, mijoz tasdiqlaydi) va ish hisoboti rasmlari.
-2. 4-bosqich: baho va izoh, kafolat chaqiruvi (30 kun), platforma foizi (Samandar javobi kerak), bildirishnomalar.
-3. Kichik: admin narxni o'zgartirsa, mijoz sahifasi eski narxni 5 daqiqagacha ko'rsatishi mumkin (katalog keshi);
-   buyurtma baribir yangi narx bilan yoziladi.
+1. Samandar: VPS'ga chiqarish (`docs/serverga-chiqarish.md`) — domen A yozuvi, `.env.production`, `docker compose up`,
+   admin yaratish, zaxira cron. Docker bu kompyuterda sinalmagan; birinchi ishga tushirishda jurnalni birga ko'ramiz.
+2. Yordam sahifasi uchun haqiqiy qo'llab-quvvatlash telefoni va Telegram (`VITE_SUPPORT_PHONE`, `VITE_SUPPORT_TELEGRAM`).
+3. Uch rol bilan telefonda boshidan oxirigacha sinov (haqiqiy ustalar bilan), qozoq/qirg'iz/tojik/rus/ingliz matnlarini
+   ona tili egasi tekshiradi.
+4. Keyingi bosqichlar (MVP'dan keyin): bildirishnomalar (Telegram bot), onlayn to'lov, birinchi buyurtmaga chegirma.
+5. Kichik: admin narxni o'zgartirsa, mijoz sahifasi eski narxni 5 daqiqagacha ko'rsatishi mumkin (katalog keshi);
+   admin buyurtma sahifasida platforma ulushi qatori yo'q (faqat Hisob-kitob sahifasida).
 
 ## Ochiq savollar (Samandar)
 
-1. Platforma foizi necha foiz?
-2. Usta haqi: foiz ayirilgani yetarlimi yoki baho uchun bonus ham bo'ladimi?
-3. Ish vaqti — `yol-xaritasi.md` 8-bo'lim. (Hal bo'ldi: shoshilinch ustamasi +30%, kafolat 30 kun.)
+1. Usta haqi: 15% ulush yetarlimi yoki baho uchun bonus ham bo'ladimi?
+2. Qo'llab-quvvatlash telefoni va Telegram manzili.
 
 ## Ishga tushirishdan oldin (5-bosqich)
 
