@@ -1,5 +1,11 @@
 # Serverga chiqarish (VPS)
 
+> **Hozirgi server** (Samandarning Virtarix VPS'i, 2026-12-20) Docker'siz ishlaydi, chunki unda boshqa saytlar
+> nginx orqali turibdi: nginx + PM2, manzil https://homeservice.93-127-160-253.sslip.io, yangilash
+> `bash /root/home-service-update.sh`, zaxira `/root/home-service-backup.sh` (har kecha 01:10). API `.env` da
+> `HOST=127.0.0.1`, `TRUST_PROXY=1`, `UPLOAD_DIR=/var/lib/home-service/uploads`. Quyidagi Docker yo'li — bo'sh,
+> faqat shu sayt turadigan yangi server uchun.
+
 Sayt Docker Compose bilan ishlaydi: `db` (PostgreSQL 17), `api` (NestJS), `web` (Caddy — saytni beradi, `/api` ni
 serverga uzatadi va https sertifikatini Let's Encrypt'dan o'zi oladi va yangilaydi).
 

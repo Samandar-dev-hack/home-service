@@ -12,6 +12,10 @@
 - Brauzerda: mijoz №5 ga 5 yulduz qo'ydi (klaviatura bilan ham), usta «Daromad»da 78 000 → ulush 12 000, sof 66 000;
   admin «Hisob-kitob»da «To'landi» belgiladi; mehmon sahifasi va yordam 375 px da.
 - Testlar: server 298, sayt 360. Docker bu kompyuterda yo'q — konteynerlar sinalmagan, production build ishga tushirildi.
+- Serverga: VPS'da Home Service avvalroq (shu kuni) nginx + PM2 bilan joylangan edi — eng oxirgi `main` ga
+  `home-service-update.sh` bilan yangilandi. API endi faqat `127.0.0.1` da (`HOST`, `098235a`). Kunlik zaxira cron
+  qo'shildi. Admin buyurtma sahifasida platforma ulushi, katalog keshi 30 soniya — `f54bfd9`. Boshqa 9 sayt
+  yangilashdan oldin va keyin bir xil javob berdi.
 
 ## 2026-12-17
 

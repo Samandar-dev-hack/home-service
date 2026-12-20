@@ -2,13 +2,17 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-20** (MVP tayyor, serverga chiqarish kutilmoqda).
+> Oxirgi yangilanish: **2026-12-20** (MVP tayyor va internetda).
 
 ## Qisqacha
 
 Uyga elektrik va santexnik chaqirish xizmati. Hozir: Toshkent, oddiy mijoz, 6 til. Sayt telefon uchun quriladi
 (kompyuterda telefon ramkasida ko'rinadi). GitHub: `Samandar-dev-hack/home-servece`, tarmoq `main`, har tugagan
-ish push qilinadi. **MVP tayyor** (2026-12-20); Samandarning VPS'iga chiqarish yo'riqnomasi `docs/serverga-chiqarish.md`.
+ish push qilinadi. **MVP internetda** (2026-12-20): https://homeservice.93-127-160-253.sslip.io — Samandarning
+Virtarix VPS'i, nginx + PM2 (`home-service-api`, faqat `127.0.0.1:4020`), sayt `/var/www/home-service`, rasmlar
+`/var/lib/home-service/uploads`, baza `home_service` (PostgreSQL 16). Yangilash: serverda
+`bash /root/home-service-update.sh` (git pull, build, migratsiya, qayta yoqish). Zaxira har kecha 01:10 —
+`/root/backups/home-service` (14 kun).
 
 ## Hujjatlar
 
@@ -146,8 +150,7 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
-1. Samandar: VPS'ga chiqarish (`docs/serverga-chiqarish.md`) — domen A yozuvi, `.env.production`, `docker compose up`,
-   admin yaratish, zaxira cron. Docker bu kompyuterda sinalmagan; birinchi ishga tushirishda jurnalni birga ko'ramiz.
+1. O'z domeni (masalan `homeservice.uz`): A yozuvi `93.127.160.253` ga, keyin nginx `server_name` va certbot.
 2. Yordam sahifasi uchun haqiqiy qo'llab-quvvatlash telefoni va Telegram (`VITE_SUPPORT_PHONE`, `VITE_SUPPORT_TELEGRAM`).
 3. Uch rol bilan telefonda boshidan oxirigacha sinov (haqiqiy ustalar bilan), qozoq/qirg'iz/tojik/rus/ingliz matnlarini
    ona tili egasi tekshiradi.
