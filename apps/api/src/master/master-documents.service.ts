@@ -12,7 +12,7 @@ import { masterError } from './master.errors';
 
 const MAX_DOCUMENTS = 3;
 
-function masterDir(profileId: number): string {
+export function masterDir(profileId: number): string {
   return uploadDir('masters', String(profileId));
 }
 
@@ -53,7 +53,9 @@ export class MasterDocumentsService {
       const [locked] = await tx.$queryRaw<{ id: number; status: MasterStatus }[]>`
         SELECT "id", "status" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
       if (!locked) throw new NotFoundException();
-      const document = await tx.masterDocument.findFirst({ where: { id: documentId, masterProfileId: locked.id } });
+      const document = await tx.masterDocument.findFirst({
+        where: { id: documentId, masterProfileId: locked.id },
+      });
       if (!document) throw new NotFoundException();
       if (locked.status === 'APPROVED') throw authError('FORBIDDEN');
       await tx.masterDocument.delete({ where: { id: document.id } });
@@ -67,7 +69,9 @@ export class MasterDocumentsService {
       where: { id: documentId, masterProfile: { userId: masterUserId, user: { role: 'MASTER' } } },
     });
     if (!document) throw new NotFoundException();
-    const data = await readFile(join(masterDir(document.masterProfileId), document.fileName)).catch(() => null);
+    const data = await readFile(join(masterDir(document.masterProfileId), document.fileName)).catch(
+      () => null,
+    );
     if (!data) throw new NotFoundException();
     return { mime: document.mime, data };
   }

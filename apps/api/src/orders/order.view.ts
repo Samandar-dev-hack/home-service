@@ -24,7 +24,7 @@ export const ORDER_DETAIL_INCLUDE = {
   photos: { orderBy: { id: 'asc' }, select: { id: true } },
   ...WORK_PHOTOS_INCLUDE,
   ...AFTER_CARE_INCLUDE,
-  master: { select: { fullName: true, phone: true } },
+  master: { select: { fullName: true, phone: true, deletedAt: true } },
   complaints: { where: { kind: 'TEXT', resolvedAt: null }, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -145,7 +145,10 @@ export function toDetail(order: OrderDetailRow, now = new Date()): OrderDetail {
     warrantyUntil: until ? until.toISOString() : null,
     canCallWarranty: until !== null && now < until && !openWarranty,
     master: order.master
-      ? { fullName: order.master.fullName, phone: showPhone ? order.master.phone : null }
+      ? {
+          fullName: order.master.fullName,
+          phone: showPhone && !order.master.deletedAt ? order.master.phone : null,
+        }
       : null,
     etaMinutes: order.etaMinutes,
     etaSetAt: order.etaSetAt ? order.etaSetAt.toISOString() : null,

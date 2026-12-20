@@ -27,7 +27,7 @@ describe('database', () => {
     const columns = await prisma.$queryRaw<{ column_name: string }[]>`
       SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'User'`;
     expect(columns.map((c) => c.column_name).sort()).toEqual(
-      ['createdAt', 'fullName', 'id', 'passwordHash', 'phone', 'role', 'sessionVersion'].sort(),
+      ['createdAt', 'deletedAt', 'fullName', 'id', 'passwordHash', 'phone', 'role', 'sessionVersion'].sort(),
     );
     const tables = await prisma.$queryRaw<{ table_name: string }[]>`
       SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name <> '_prisma_migrations'`;

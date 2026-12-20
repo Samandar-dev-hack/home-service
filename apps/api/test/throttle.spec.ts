@@ -22,7 +22,9 @@ describe('throttling', () => {
   it('answers the 6th login from one address with 429', async () => {
     const server = app.getHttpServer();
     for (let i = 0; i < 5; i++) {
-      const res = await request(server).post('/api/auth/login').send({ phone: '+998901234567', password: 'x' });
+      const res = await request(server)
+        .post('/api/auth/login')
+        .send({ phone: '+998901234567', password: 'x' });
       expect(res.status).toBe(401);
     }
     const res = await request(server).post('/api/auth/login').send({ phone: '+998901234567', password: 'x' });
@@ -36,8 +38,19 @@ describe('throttling', () => {
   it('throttles register as well', async () => {
     const server = app.getHttpServer();
     const statuses: number[] = [];
-    for (let i = 0; i < 6; i++) statuses.push((await request(server).post('/api/auth/register').send({})).status);
+    for (let i = 0; i < 6; i++)
+      statuses.push((await request(server).post('/api/auth/register').send({})).status);
     expect(statuses.slice(0, 5)).toEqual([400, 400, 400, 400, 400]);
+    expect(statuses[5]).toBe(429);
+  });
+
+  it('throttles account deletion as well', async () => {
+    const server = app.getHttpServer();
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      statuses.push((await request(server).post('/api/auth/delete-account').send({ password: 'x' })).status);
+    }
+    expect(statuses.slice(0, 5)).toEqual([401, 401, 401, 401, 401]);
     expect(statuses[5]).toBe(429);
   });
 

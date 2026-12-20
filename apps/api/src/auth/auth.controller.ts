@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { parseLogin, parseRegister } from './auth.dto';
+import { parseDeleteAccount, parseLogin, parseRegister } from './auth.dto';
 import { AuthGuard, SESSION_COOKIE } from './auth.guard';
 import { AuthService, Session } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
@@ -50,6 +50,18 @@ export class AuthController {
   @HttpCode(204)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
     await this.auth.logout(req.cookies?.[SESSION_COOKIE]);
+    res.clearCookie(SESSION_COOKIE, cookieOptions());
+  }
+
+  @Post('delete-account')
+  @HttpCode(204)
+  @UseGuards(AuthThrottlerGuard, AuthGuard)
+  async deleteAccount(
+    @CurrentUser() user: SessionUser,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.deleteAccount(user.id, parseDeleteAccount(body));
     res.clearCookie(SESSION_COOKIE, cookieOptions());
   }
 

@@ -5,7 +5,13 @@ import { normalizePhone } from './phone';
 
 export const MAX_PASSWORD_BYTES = 72;
 const MIN_PASSWORD_CHARS = 8;
-const REGISTER_CODES: readonly string[] = ['PHONE_INVALID', 'NAME_INVALID', 'PASSWORD_SHORT', 'PASSWORD_LONG', 'ROLE_INVALID'];
+const REGISTER_CODES: readonly string[] = [
+  'PHONE_INVALID',
+  'NAME_INVALID',
+  'PASSWORD_SHORT',
+  'PASSWORD_LONG',
+  'ROLE_INVALID',
+];
 
 function fail(code: AuthErrorCode) {
   return { error: code };
@@ -62,4 +68,11 @@ export function parseLogin(body: unknown): LoginInput {
     phone: isText(raw.phone) ? normalizePhone(raw.phone) : null,
     password: isText(raw.password) ? raw.password : null,
   };
+}
+
+export type DeleteAccountInput = { password: string | null };
+
+export function parseDeleteAccount(body: unknown): DeleteAccountInput {
+  const raw = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+  return { password: isText(raw.password) ? raw.password : null };
 }

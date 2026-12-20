@@ -2,13 +2,19 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { rm } from 'node:fs/promises';
+import { ACTIVE_STATUSES } from '../master/master-access';
+import { masterDir } from '../master/master-documents.service';
+import { FINAL_STATUSES } from '../orders/order.rules';
 import { PrismaService } from '../prisma/prisma.service';
-import { LoginInput, MAX_PASSWORD_BYTES, RegisterInput } from './auth.dto';
+import { DeleteAccountInput, LoginInput, MAX_PASSWORD_BYTES, RegisterInput } from './auth.dto';
 import { authError } from './auth.errors';
 import { SessionUser, toSessionUser } from './session-user';
 
 export type Session = { user: SessionUser; token: string };
+
+export const DELETED_NAME = "O'chirilgan foydalanuvchi";
 
 @Injectable()
 export class AuthService {
@@ -55,6 +61,40 @@ export class AuthService {
     const withinLimit = Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
     if (!found || !matches || !withinLimit || input.password === null) throw authError('BAD_CREDENTIALS');
     return { user: toSessionUser(found), token: await this.sign(found) };
+  }
+
+  async deleteAccount(userId: number, input: DeleteAccountInput): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw authError('UNAUTHENTICATED');
+    if (user.role === 'ADMIN') throw authError('FORBIDDEN');
+    const password = input.password ?? '';
+    const matches = await bcrypt.compare(password, user.passwordHash);
+    const withinLimit = Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
+    if (!matches || !withinLimit || input.password === null) throw authError('BAD_CREDENTIALS');
+    const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), this.cost);
+    const active: Prisma.OrderWhereInput =
+      user.role === 'MASTER'
+        ? { masterId: userId, status: { in: [...ACTIVE_STATUSES] } }
+        : { customerId: userId, status: { notIn: [...FINAL_STATUSES] } };
+    const profileId = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+      if ((await tx.order.count({ where: active })) > 0) throw authError('ACCOUNT_HAS_ACTIVE_ORDERS');
+      await tx.address.deleteMany({ where: { userId } });
+      const profile = await tx.masterProfile.findUnique({ where: { userId }, select: { id: true } });
+      if (profile) await tx.masterProfile.delete({ where: { id: profile.id } });
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          fullName: DELETED_NAME,
+          phone: `deleted-${userId}-${randomBytes(8).toString('hex')}`,
+          passwordHash,
+          sessionVersion: { increment: 1 },
+          deletedAt: new Date(),
+        },
+      });
+      return profile?.id ?? null;
+    });
+    if (profileId !== null) await rm(masterDir(profileId), { recursive: true, force: true });
   }
 
   async logout(token: unknown): Promise<void> {

@@ -26,6 +26,7 @@ model User {
   fullName       String
   role           Role
   sessionVersion Int            @default(0)
+  deletedAt      DateTime?
   createdAt      DateTime       @default(now())
   masterProfile  MasterProfile?
   addresses      Address[]

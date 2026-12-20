@@ -33,7 +33,7 @@ export class AdminUsersService {
 
   async list(query: string): Promise<AdminUser[]> {
     const users = await this.prisma.user.findMany({
-      where: { role: { in: MANAGED_ROLES }, ...searchWhere(query) },
+      where: { role: { in: MANAGED_ROLES }, deletedAt: null, ...searchWhere(query) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: LIST_LIMIT,
       select: { id: true, fullName: true, phone: true, role: true, createdAt: true },
@@ -45,7 +45,7 @@ export class AdminUsersService {
     const password = generatePassword();
     const passwordHash = await bcrypt.hash(password, this.cost);
     const { count } = await this.prisma.user.updateMany({
-      where: { id, role: { in: MANAGED_ROLES } },
+      where: { id, role: { in: MANAGED_ROLES }, deletedAt: null },
       data: { passwordHash, sessionVersion: { increment: 1 } },
     });
     if (count === 0) throw new NotFoundException();
