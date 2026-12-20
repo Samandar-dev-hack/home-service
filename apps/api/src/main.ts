@@ -12,7 +12,9 @@ loadEnvFile();
 async function bootstrap() {
   const { createApp } = await import('./app.factory');
   const app = await createApp();
-  await app.listen(process.env.PORT ?? 4020);
+  const port = process.env.PORT ?? 4020;
+  const host = process.env.HOST;
+  await (host ? app.listen(port, host) : app.listen(port));
 }
 
 bootstrap();
