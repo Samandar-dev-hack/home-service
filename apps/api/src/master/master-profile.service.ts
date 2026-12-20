@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ProfileInput } from './master.dto';
 import { masterError } from './master.errors';
 import { MasterProfileView, PROFILE_INCLUDE, toProfile } from './master.view';
+import { ratingOf } from './ratings';
 
 type LockedProfile = { id: number; status: MasterStatus; appliedAt: Date | null; categories: string[] };
 
@@ -17,7 +18,7 @@ export class MasterProfileService {
       include: PROFILE_INCLUDE,
     });
     if (!profile) throw new NotFoundException();
-    return toProfile(profile);
+    return toProfile(profile, await ratingOf(this.prisma, userId));
   }
 
   async update(userId: number, input: ProfileInput): Promise<MasterProfileView> {

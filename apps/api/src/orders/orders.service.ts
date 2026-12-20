@@ -14,7 +14,7 @@ import {
   toDetail,
   toSummary,
 } from './order.view';
-import { priceOrder } from './pricing';
+import { platformFee, priceOrder } from './pricing';
 
 const QUOTE_DECLINED = 'Smeta rad etildi';
 
@@ -128,12 +128,16 @@ export class OrdersService {
   }
 
   async confirm(customerId: number, id: number): Promise<OrderDetail> {
-    const order = await this.prisma.order.findFirst({ where: { id, customerId }, select: { id: true } });
+    const order = await this.prisma.order.findFirst({
+      where: { id, customerId },
+      select: { baseAmount: true, surcharge: true, warrantyOfId: true },
+    });
     if (!order) throw new NotFoundException();
+    const fee = order.warrantyOfId === null ? platformFee(order.baseAmount + order.surcharge) : 0;
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
         where: { id, customerId, status: 'DONE_BY_MASTER' },
-        data: { status: 'CONFIRMED', confirmedAt: new Date() },
+        data: { status: 'CONFIRMED', confirmedAt: new Date(), platformFee: fee },
       });
       if (count === 0) throw masterError('ORDER_WRONG_STATUS');
       await tx.orderEvent.create({ data: { orderId: id, status: 'CONFIRMED', actorId: customerId } });

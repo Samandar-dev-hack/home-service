@@ -34,6 +34,7 @@ describe('database', () => {
     expect(tables.map((t) => t.table_name).sort()).toEqual(
       [
         'Address',
+        'Complaint',
         'District',
         'MasterDistrict',
         'MasterDocument',
@@ -42,6 +43,7 @@ describe('database', () => {
         'OrderEvent',
         'OrderPhoto',
         'OrderWorkPhoto',
+        'Review',
         'Service',
         'User',
       ].sort(),
@@ -51,6 +53,7 @@ describe('database', () => {
       WHERE n.nspname = current_schema() AND t.typtype = 'e'`;
     expect(types.map((t) => t.typname).sort()).toEqual(
       [
+        'ComplaintKind',
         'MasterStatus',
         'OrderStatus',
         'PriceKind',

@@ -32,6 +32,7 @@ model User {
   orders         Order[]        @relation("CustomerOrders")
   masterOrders   Order[]        @relation("MasterOrders")
   orderEvents    OrderEvent[]
+  reviews        Review[]
 }
 
 model MasterProfile {
@@ -102,6 +103,11 @@ enum QuoteStatus {
   SENT
   APPROVED
   DECLINED
+}
+
+enum ComplaintKind {
+  TEXT
+  LOW_RATING
 }
 
 model District {
@@ -175,16 +181,50 @@ model Order {
   quoteNote       String?
   quoteStatus     QuoteStatus?
   quoteSentAt     DateTime?
+  platformFee     Int?
+  feePaidAt       DateTime?
+  warrantyOfId    Int?
+  warrantyOf      Order?           @relation("Warranty", fields: [warrantyOfId], references: [id], onDelete: SetNull)
+  warrantyOrders  Order[]          @relation("Warranty")
   clientKey       String
   createdAt       DateTime         @default(now())
   events          OrderEvent[]
   photos          OrderPhoto[]
   workPhotos      OrderWorkPhoto[]
+  review          Review?
+  complaints      Complaint[]
 
   @@unique([customerId, clientKey])
   @@index([customerId, createdAt])
   @@index([masterId])
   @@index([status, districtId])
+  @@index([warrantyOfId])
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @unique
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  masterId  Int?
+  master    User?    @relation(fields: [masterId], references: [id], onDelete: SetNull)
+  stars     Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@index([masterId])
+}
+
+model Complaint {
+  id         Int           @id @default(autoincrement())
+  orderId    Int
+  order      Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind       ComplaintKind
+  text       String?
+  resolvedAt DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@index([orderId])
+  @@index([resolvedAt, createdAt])
 }
 
 model OrderEvent {

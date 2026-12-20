@@ -42,6 +42,7 @@ const SUMMARY_KEYS = [
   'total',
   'urgent',
   'visitStart',
+  'warrantyOf',
 ];
 const ORDER_KEYS = [
   ...SUMMARY_KEYS,
@@ -59,7 +60,9 @@ const ORDER_KEYS = [
   'photos',
   'priceKind',
   'quote',
+  'review',
   'surcharge',
+  'warrantyOrderId',
   'workPhotos',
 ].sort();
 
@@ -180,6 +183,7 @@ describe('master', () => {
           about: '',
           documents: [],
           appliedAt: null,
+          rating: { average: null, count: 0 },
         },
       });
     });
@@ -200,6 +204,7 @@ describe('master', () => {
           about: '10 yillik tajriba',
           documents: [],
           appliedAt: expect.any(String),
+          rating: { average: null, count: 0 },
         },
       });
       const again = await agent
@@ -529,6 +534,9 @@ describe('master', () => {
         photos: [],
         workPhotos: [],
         quote: null,
+        review: null,
+        warrantyOf: null,
+        warrantyOrderId: null,
         events: [
           { status: 'NEW', createdAt: expect.any(String) },
           { status: 'ACCEPTED', createdAt: expect.any(String) },

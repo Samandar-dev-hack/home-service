@@ -10,7 +10,10 @@ import { customerA, masterA, signedIn } from './helpers/auth';
 type Agent = ReturnType<typeof request.agent>;
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR as string;
-const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(60, 2)]);
+const PNG = Buffer.concat([
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Buffer.alloc(60, 2),
+]);
 const masterB = { phone: '+998903334455', password: 'parol12345', fullName: 'Bobur Aliyev', role: 'MASTER' };
 const masterC = { phone: '+998905556677', password: 'parol12345', fullName: 'Sardor Toshev', role: 'MASTER' };
 const admin = { phone: '+998907770000', password: 'admin-parol-1', fullName: 'Admin' };
@@ -61,7 +64,11 @@ describe('admin masters', () => {
     const a = await signedIn(server, masterA);
     await a.agent
       .put('/api/master/profile')
-      .send({ categories: ['santexnika', 'elektr'], districtIds: [yunusobod, chilonzor], about: 'Tajribali' });
+      .send({
+        categories: ['santexnika', 'elektr'],
+        districtIds: [yunusobod, chilonzor],
+        about: 'Tajribali',
+      });
     const doc = await a.agent.post('/api/master/documents').set('Content-Type', 'image/png').send(PNG);
     const b = await signedIn(server, masterB);
     await prisma.masterProfile.update({ where: { userId: b.id }, data: { status: 'APPROVED' } });
@@ -81,6 +88,7 @@ describe('admin masters', () => {
           about: 'Tajribali',
           documents: [{ id: doc.body.document.id }],
           appliedAt: expect.any(String),
+          rating: { average: null, count: 0 },
         },
       ],
     });
@@ -99,8 +107,14 @@ describe('admin masters', () => {
     const late = await signedIn(server, masterA);
     const none = await signedIn(server, masterB);
     const early = await signedIn(server, masterC);
-    await prisma.masterProfile.update({ where: { userId: late.id }, data: { appliedAt: new Date('2026-12-10T00:00:00Z') } });
-    await prisma.masterProfile.update({ where: { userId: early.id }, data: { appliedAt: new Date('2026-12-09T00:00:00Z') } });
+    await prisma.masterProfile.update({
+      where: { userId: late.id },
+      data: { appliedAt: new Date('2026-12-10T00:00:00Z') },
+    });
+    await prisma.masterProfile.update({
+      where: { userId: early.id },
+      data: { appliedAt: new Date('2026-12-09T00:00:00Z') },
+    });
     const agent = await adminAgent();
     const res = await agent.get('/api/admin/masters');
     expect(res.body.masters.map((m: { userId: number }) => m.userId)).toEqual([early.id, late.id, none.id]);
@@ -112,7 +126,11 @@ describe('admin masters', () => {
     const agent = await adminAgent();
     const approved = await agent.post(`/api/admin/masters/${master.id}/approve`);
     expect(approved.status).toBe(200);
-    expect(approved.body.master).toMatchObject({ userId: master.id, status: 'APPROVED', categories: ['elektr'] });
+    expect(approved.body.master).toMatchObject({
+      userId: master.id,
+      status: 'APPROVED',
+      categories: ['elektr'],
+    });
     const me = await master.agent.get('/api/auth/me');
     expect(me.status).toBe(200);
     expect(me.body.user.masterStatus).toBe('APPROVED');
@@ -164,6 +182,8 @@ describe('admin masters', () => {
     }
     expect((await master.agent.get('/api/admin/masters')).status).toBe(403);
     expect((await master.agent.post(`/api/admin/masters/${master.id}/approve`)).status).toBe(403);
-    expect((await prisma.masterProfile.findUniqueOrThrow({ where: { userId: master.id } })).status).toBe('PENDING');
+    expect((await prisma.masterProfile.findUniqueOrThrow({ where: { userId: master.id } })).status).toBe(
+      'PENDING',
+    );
   });
 });

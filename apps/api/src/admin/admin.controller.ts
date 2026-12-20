@@ -21,9 +21,17 @@ import { MasterDocumentsService } from '../master/master-documents.service';
 import { WorkPhotosService } from '../master/work-photos.service';
 import { AdminMasterView } from '../master/master.view';
 import { PrismaService } from '../prisma/prisma.service';
+import { AdminComplaint, AdminComplaintsService, parseComplaintFilter } from './admin-complaints.service';
 import { AdminMastersService, parseMasterStatus } from './admin-masters.service';
 import { AdminOrdersService, Candidate } from './admin-orders.service';
 import { AdminOrderDetail, AdminOrderSummary, waitCutoff } from './admin-orders.view';
+import {
+  AdminPaymentsService,
+  FEE_WHERE,
+  FeeMark,
+  MasterPayments,
+  parseUnpaid,
+} from './admin-payments.service';
 import { AdminService, AdminServicesService } from './admin-services.service';
 import { AdminUser, AdminUsersService } from './admin-users.service';
 import { parseMasterId, parseOrderStatus, parsePrice, parseUserQuery, parseWaiting } from './admin.dto';
@@ -34,6 +42,8 @@ export type AdminOverview = {
   pendingMasters: number;
   newOrders: number;
   waitingOrders: number;
+  openComplaints: number;
+  unpaidFees: number;
 };
 
 @Controller('admin')
@@ -48,19 +58,50 @@ export class AdminController {
     private readonly services: AdminServicesService,
     private readonly users: AdminUsersService,
     private readonly workPhotos: WorkPhotosService,
+    private readonly complaints: AdminComplaintsService,
+    private readonly payments: AdminPaymentsService,
   ) {}
 
   @Get('overview')
   async overview(): Promise<AdminOverview> {
     const cutoff = waitCutoff(new Date());
-    const [customers, masters, pendingMasters, newOrders, waitingOrders] = await Promise.all([
-      this.prisma.user.count({ where: { role: 'CUSTOMER' } }),
-      this.prisma.user.count({ where: { role: 'MASTER' } }),
-      this.prisma.masterProfile.count({ where: { status: 'PENDING' } }),
-      this.prisma.order.count({ where: { status: 'NEW' } }),
-      this.prisma.order.count({ where: { status: 'NEW', createdAt: { lt: cutoff } } }),
-    ]);
-    return { customers, masters, pendingMasters, newOrders, waitingOrders };
+    const [customers, masters, pendingMasters, newOrders, waitingOrders, openComplaints, fees] =
+      await Promise.all([
+        this.prisma.user.count({ where: { role: 'CUSTOMER' } }),
+        this.prisma.user.count({ where: { role: 'MASTER' } }),
+        this.prisma.masterProfile.count({ where: { status: 'PENDING' } }),
+        this.prisma.order.count({ where: { status: 'NEW' } }),
+        this.prisma.order.count({ where: { status: 'NEW', createdAt: { lt: cutoff } } }),
+        this.prisma.complaint.count({ where: { resolvedAt: null } }),
+        this.prisma.order.aggregate({
+          where: { ...FEE_WHERE, feePaidAt: null },
+          _sum: { platformFee: true },
+        }),
+      ]);
+    const unpaidFees = fees._sum.platformFee ?? 0;
+    return { customers, masters, pendingMasters, newOrders, waitingOrders, openComplaints, unpaidFees };
+  }
+
+  @Get('complaints')
+  async listComplaints(@Query('status') status: unknown): Promise<{ complaints: AdminComplaint[] }> {
+    return { complaints: await this.complaints.list(parseComplaintFilter(status)) };
+  }
+
+  @Post('complaints/:id/resolve')
+  @HttpCode(200)
+  async resolveComplaint(@Param('id') id: string): Promise<{ complaint: AdminComplaint }> {
+    return { complaint: await this.complaints.resolve(parseId(id)) };
+  }
+
+  @Get('payments')
+  async listPayments(@Query('unpaid') unpaid: unknown): Promise<{ masters: MasterPayments[] }> {
+    return { masters: await this.payments.list(parseUnpaid(unpaid)) };
+  }
+
+  @Post('orders/:id/fee-paid')
+  @HttpCode(200)
+  async markFeePaid(@Param('id') id: string): Promise<{ order: FeeMark }> {
+    return { order: await this.payments.markPaid(parseId(id)) };
   }
 
   @Get('orders')

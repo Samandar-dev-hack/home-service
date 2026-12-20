@@ -3,6 +3,7 @@ import { AddressesModule } from '../addresses/addresses.module';
 import { AuthModule } from '../auth/auth.module';
 import { RolesGuard } from '../auth/roles.guard';
 import { MasterModule } from '../master/master.module';
+import { OrderCareService } from './order-care.service';
 import { OrderPhotosService } from './order-photos.service';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
@@ -11,7 +12,7 @@ import { photoBody } from './photo-body';
 @Module({
   imports: [AuthModule, AddressesModule, MasterModule],
   controllers: [OrdersController],
-  providers: [OrdersService, OrderPhotosService, RolesGuard],
+  providers: [OrdersService, OrderPhotosService, OrderCareService, RolesGuard],
 })
 export class OrdersModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

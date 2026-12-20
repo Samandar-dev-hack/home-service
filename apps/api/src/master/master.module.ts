@@ -3,6 +3,7 @@ import { AuthModule } from '../auth/auth.module';
 import { RolesGuard } from '../auth/roles.guard';
 import { photoBody } from '../orders/photo-body';
 import { MasterDocumentsService } from './master-documents.service';
+import { MasterEarningsService } from './master-earnings.service';
 import { MasterOrdersService } from './master-orders.service';
 import { MasterProfileService } from './master-profile.service';
 import { MasterController } from './master.controller';
@@ -15,6 +16,7 @@ import { WorkPhotosService } from './work-photos.service';
     MasterProfileService,
     MasterDocumentsService,
     MasterOrdersService,
+    MasterEarningsService,
     WorkPhotosService,
     RolesGuard,
   ],

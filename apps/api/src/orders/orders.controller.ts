@@ -19,6 +19,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
 import { parseId } from '../common/parse';
 import { WorkPhotosService } from '../master/work-photos.service';
+import { OrderCareService } from './order-care.service';
 import { OrderPhotosService } from './order-photos.service';
 import { parseOrder } from './order.dto';
 import { OrderDetail, OrderSummary } from './order.view';
@@ -32,6 +33,7 @@ export class OrdersController {
     private readonly orders: OrdersService,
     private readonly photos: OrderPhotosService,
     private readonly workPhotos: WorkPhotosService,
+    private readonly care: OrderCareService,
   ) {}
 
   @Post()
@@ -64,6 +66,33 @@ export class OrdersController {
   @HttpCode(200)
   async confirm(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<{ order: OrderDetail }> {
     return { order: await this.orders.confirm(user.id, parseId(id)) };
+  }
+
+  @Post(':id/review')
+  async review(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<{ order: OrderDetail }> {
+    return { order: await this.care.review(user.id, parseId(id), body) };
+  }
+
+  @Post(':id/complaint')
+  async complain(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<{ order: OrderDetail }> {
+    return { order: await this.care.complain(user.id, parseId(id), body) };
+  }
+
+  @Post(':id/warranty')
+  async warranty(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<{ order: OrderDetail }> {
+    return { order: await this.care.callWarranty(user.id, parseId(id), body) };
   }
 
   @Post(':id/quote/approve')

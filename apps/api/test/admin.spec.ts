@@ -79,7 +79,15 @@ describe('admin', () => {
     await agent.post('/api/auth/login').send({ phone: admin.phone, password: admin.password });
     const res = await agent.get('/api/admin/overview');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ customers: 1, masters: 2, pendingMasters: 1, newOrders: 0, waitingOrders: 0 });
+    expect(res.body).toEqual({
+      customers: 1,
+      masters: 2,
+      pendingMasters: 1,
+      newOrders: 0,
+      waitingOrders: 0,
+      openComplaints: 0,
+      unpaidFees: 0,
+    });
   });
 
   it('does not let registration create an admin', async () => {

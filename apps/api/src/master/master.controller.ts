@@ -21,6 +21,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
 import { parseId } from '../common/parse';
 import { MasterDocumentsService } from './master-documents.service';
+import { Earnings, MasterEarningsService } from './master-earnings.service';
 import { MasterOrdersService } from './master-orders.service';
 import { MasterProfileService } from './master-profile.service';
 import { parseLocation, parseProfile } from './master.dto';
@@ -36,6 +37,7 @@ export class MasterController {
     private readonly documents: MasterDocumentsService,
     private readonly orders: MasterOrdersService,
     private readonly workPhotos: WorkPhotosService,
+    private readonly earnings: MasterEarningsService,
   ) {}
 
   @Get('profile')
@@ -63,6 +65,11 @@ export class MasterController {
   @HttpCode(204)
   async removeDocument(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<void> {
     await this.documents.remove(user.id, parseId(id));
+  }
+
+  @Get('earnings')
+  async listEarnings(@CurrentUser() user: SessionUser): Promise<Earnings> {
+    return this.earnings.list(user.id);
   }
 
   @Get('orders/available')

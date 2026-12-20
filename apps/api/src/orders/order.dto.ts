@@ -126,3 +126,43 @@ export function parseCancelReason(body: unknown): string {
   if (trimmed.length < REASON_MIN || trimmed.length > REASON_MAX) throw orderError('CANCEL_REASON_REQUIRED');
   return trimmed;
 }
+
+const STARS_MIN = 1;
+const STARS_MAX = 5;
+const REVIEW_COMMENT_MAX = 300;
+const COMPLAINT_MIN = 5;
+const COMPLAINT_MAX = 500;
+const WARRANTY_MIN = 5;
+const WARRANTY_MAX = 300;
+
+export type ReviewInput = { stars: number; comment: string | null };
+
+export function parseReview(body: unknown): ReviewInput {
+  const { stars, comment } = asRecord(body);
+  if (typeof stars !== 'number' || !Number.isInteger(stars) || stars < STARS_MIN || stars > STARS_MAX) {
+    throw orderError('REVIEW_INVALID');
+  }
+  if (!isPresent(comment)) return { stars, comment: null };
+  if (!isText(comment)) throw orderError('REVIEW_INVALID');
+  const trimmed = comment.trim();
+  if (trimmed.length > REVIEW_COMMENT_MAX) throw orderError('REVIEW_INVALID');
+  return { stars, comment: trimmed === '' ? null : trimmed };
+}
+
+function boundedText(body: unknown, min: number, max: number): string | null {
+  const text = asRecord(body).text;
+  const trimmed = isText(text) ? text.trim() : '';
+  return trimmed.length >= min && trimmed.length <= max ? trimmed : null;
+}
+
+export function parseComplaint(body: unknown): string {
+  const text = boundedText(body, COMPLAINT_MIN, COMPLAINT_MAX);
+  if (text === null) throw orderError('COMPLAINT_INVALID');
+  return text;
+}
+
+export function parseWarranty(body: unknown): string {
+  const text = boundedText(body, WARRANTY_MIN, WARRANTY_MAX);
+  if (text === null) throw orderError('WARRANTY_INVALID');
+  return text;
+}

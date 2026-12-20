@@ -11,3 +11,9 @@ export function priceOrder(kind: PriceKind, amount: number | null, urgent: boole
   const surcharge = urgent ? Math.round((baseAmount * URGENT_PERCENT) / (100 * ROUND_TO)) * ROUND_TO : 0;
   return { baseAmount, surcharge, total: baseAmount + surcharge };
 }
+
+export const PLATFORM_PERCENT = 15;
+
+export function platformFee(workAmount: number): number {
+  return Math.round((workAmount * PLATFORM_PERCENT) / (100 * ROUND_TO)) * ROUND_TO;
+}

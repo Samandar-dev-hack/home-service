@@ -2,7 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { MasterStatus } from '@prisma/client';
 import { httpError } from '../common/http-errors';
 import { ACTIVE_STATUSES } from '../master/master-access';
-import { ADMIN_MASTER_INCLUDE, AdminMasterView, toAdminMaster } from '../master/master.view';
+import { ADMIN_MASTER_INCLUDE, AdminMasterView, NO_RATING, toAdminMaster } from '../master/master.view';
+import { ratingOf, ratingsOf } from '../master/ratings';
 import { PrismaService } from '../prisma/prisma.service';
 
 const STATUSES: readonly MasterStatus[] = ['PENDING', 'APPROVED', 'REJECTED'];
@@ -24,7 +25,11 @@ export class AdminMastersService {
       orderBy: [{ appliedAt: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
       include: ADMIN_MASTER_INCLUDE,
     });
-    return profiles.map(toAdminMaster);
+    const ratings = await ratingsOf(
+      this.prisma,
+      profiles.map((profile) => profile.userId),
+    );
+    return profiles.map((profile) => toAdminMaster(profile, ratings.get(profile.userId) ?? NO_RATING));
   }
 
   async decide(userId: number, status: MasterStatus): Promise<AdminMasterView> {
@@ -58,6 +63,6 @@ export class AdminMastersService {
       where: { userId },
       include: ADMIN_MASTER_INCLUDE,
     });
-    return toAdminMaster(profile);
+    return toAdminMaster(profile, await ratingOf(this.prisma, userId));
   }
 }

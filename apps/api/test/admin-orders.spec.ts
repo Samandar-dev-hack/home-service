@@ -29,6 +29,7 @@ const SUMMARY_KEYS = [
   'id',
   'master',
   'priceKind',
+  'quote',
   'serviceKey',
   'status',
   'timeSlot',
@@ -36,6 +37,7 @@ const SUMMARY_KEYS = [
   'urgent',
   'visitStart',
   'waitingMinutes',
+  'warrantyOf',
 ].sort();
 const MASTER_ORDER_KEYS = [
   'addressText',
@@ -56,6 +58,7 @@ const MASTER_ORDER_KEYS = [
   'photos',
   'priceKind',
   'quote',
+  'review',
   'serviceKey',
   'status',
   'surcharge',
@@ -63,6 +66,8 @@ const MASTER_ORDER_KEYS = [
   'total',
   'urgent',
   'visitStart',
+  'warrantyOf',
+  'warrantyOrderId',
   'workPhotos',
 ].sort();
 
@@ -203,6 +208,8 @@ describe('admin orders', () => {
         waitingMinutes: 40,
         customer: { id: customer.id, fullName: customerA.fullName, phone: customerA.phone },
         master: null,
+        quote: null,
+        warrantyOf: null,
       });
       expect(res.body.orders[2].waitingMinutes).toBe(5);
       expect(res.body.orders[3]).toMatchObject({
@@ -296,6 +303,9 @@ describe('admin orders', () => {
         cancelReason: null,
         etaMinutes: 20,
         quote: null,
+        warrantyOf: null,
+        review: null,
+        warrantyOrderId: null,
         workPhotos: [],
         events: [
           { status: 'NEW', createdAt: expect.any(String), note: null, actorRole: 'CUSTOMER' },
@@ -664,6 +674,14 @@ describe('admin orders', () => {
     const { agent } = await adminAgent();
     const res = await agent.get('/api/admin/overview');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ customers: 1, masters: 1, pendingMasters: 0, newOrders: 2, waitingOrders: 1 });
+    expect(res.body).toEqual({
+      customers: 1,
+      masters: 1,
+      pendingMasters: 0,
+      newOrders: 2,
+      waitingOrders: 1,
+      openComplaints: 0,
+      unpaidFees: 0,
+    });
   });
 });

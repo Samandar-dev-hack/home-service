@@ -1,4 +1,5 @@
 import { OrderStatus, Prisma, PriceKind, QuoteStatus, ServiceCategory, TimeSlot } from '@prisma/client';
+import { FINAL_STATUSES, complaintAllowed, reviewOpen, warrantyUntil } from './order.rules';
 
 export const CANCELLABLE: readonly OrderStatus[] = ['NEW', 'ASSIGNED', 'ACCEPTED'];
 const PHONE_VISIBLE: readonly OrderStatus[] = [
@@ -13,15 +14,36 @@ export const WORK_PHOTOS_INCLUDE = {
   workPhotos: { orderBy: { id: 'asc' }, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
+export const AFTER_CARE_INCLUDE = {
+  review: { select: { stars: true, comment: true, createdAt: true } },
+  warrantyOrders: { orderBy: { id: 'desc' }, take: 1, select: { id: true, status: true } },
+} satisfies Prisma.OrderInclude;
+
 export const ORDER_DETAIL_INCLUDE = {
   events: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { status: true, createdAt: true } },
   photos: { orderBy: { id: 'asc' }, select: { id: true } },
   ...WORK_PHOTOS_INCLUDE,
+  ...AFTER_CARE_INCLUDE,
   master: { select: { fullName: true, phone: true } },
+  complaints: { where: { kind: 'TEXT', resolvedAt: null }, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
 type OrderRow = Prisma.OrderGetPayload<object>;
 type OrderDetailRow = Prisma.OrderGetPayload<{ include: typeof ORDER_DETAIL_INCLUDE }>;
+type AfterCareRow = Prisma.OrderGetPayload<{ include: typeof AFTER_CARE_INCLUDE }>;
+
+export type ReviewView = { stars: number; comment: string | null; createdAt: string };
+
+export function toReview(order: Pick<AfterCareRow, 'review'>): ReviewView | null {
+  const review = order.review;
+  return review
+    ? { stars: review.stars, comment: review.comment, createdAt: review.createdAt.toISOString() }
+    : null;
+}
+
+export function latestWarrantyId(order: Pick<AfterCareRow, 'warrantyOrders'>): number | null {
+  return order.warrantyOrders[0]?.id ?? null;
+}
 
 export type QuoteView = { amount: number; note: string; status: QuoteStatus; sentAt: string };
 
@@ -54,6 +76,8 @@ export type OrderSummary = {
   districtId: number;
   addressText: string;
   createdAt: string;
+  quote: QuoteView | null;
+  warrantyOf: number | null;
 };
 
 export type OrderDetail = OrderSummary & {
@@ -61,7 +85,13 @@ export type OrderDetail = OrderSummary & {
   events: Array<{ status: OrderStatus; createdAt: string }>;
   photos: Array<{ id: number }>;
   workPhotos: Array<{ id: number }>;
-  quote: QuoteView | null;
+  review: ReviewView | null;
+  canReview: boolean;
+  canComplain: boolean;
+  complaintOpen: boolean;
+  warrantyOrderId: number | null;
+  warrantyUntil: string | null;
+  canCallWarranty: boolean;
   master: { fullName: string; phone: string | null } | null;
   etaMinutes: number | null;
   etaSetAt: string | null;
@@ -91,18 +121,29 @@ export function toSummary(order: OrderRow): OrderSummary {
     districtId: order.districtId,
     addressText: order.addressText,
     createdAt: order.createdAt.toISOString(),
+    quote: toQuote(order),
+    warrantyOf: order.warrantyOfId,
   };
 }
 
-export function toDetail(order: OrderDetailRow): OrderDetail {
+export function toDetail(order: OrderDetailRow, now = new Date()): OrderDetail {
   const showPhone = PHONE_VISIBLE.includes(order.status);
+  const complaintOpen = order.complaints.length > 0;
+  const until = warrantyUntil(order);
+  const openWarranty = order.warrantyOrders.some((item) => !FINAL_STATUSES.includes(item.status));
   return {
     ...toSummary(order),
     description: order.description,
     events: order.events.map((event) => ({ status: event.status, createdAt: event.createdAt.toISOString() })),
     photos: order.photos.map((photo) => ({ id: photo.id })),
     workPhotos: order.workPhotos.map((photo) => ({ id: photo.id })),
-    quote: toQuote(order),
+    review: toReview(order),
+    canReview: order.review === null && reviewOpen(order, now),
+    canComplain: !complaintOpen && complaintAllowed(order, now),
+    complaintOpen,
+    warrantyOrderId: latestWarrantyId(order),
+    warrantyUntil: until ? until.toISOString() : null,
+    canCallWarranty: until !== null && now < until && !openWarranty,
     master: order.master
       ? { fullName: order.master.fullName, phone: showPhone ? order.master.phone : null }
       : null,

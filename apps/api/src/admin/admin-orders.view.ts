@@ -1,5 +1,13 @@
 import { OrderStatus, Prisma, PriceKind, Role, ServiceCategory, TimeSlot } from '@prisma/client';
-import { QuoteView, WORK_PHOTOS_INCLUDE, toQuote } from '../orders/order.view';
+import {
+  AFTER_CARE_INCLUDE,
+  QuoteView,
+  ReviewView,
+  WORK_PHOTOS_INCLUDE,
+  latestWarrantyId,
+  toQuote,
+  toReview,
+} from '../orders/order.view';
 
 export const WAIT_MINUTES = 15;
 const MINUTE = 60_000;
@@ -14,6 +22,7 @@ export const ADMIN_SUMMARY_INCLUDE = {
 export const ADMIN_DETAIL_INCLUDE = {
   ...ADMIN_SUMMARY_INCLUDE,
   ...WORK_PHOTOS_INCLUDE,
+  ...AFTER_CARE_INCLUDE,
   events: {
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { status: true, createdAt: true, note: true, actor: { select: { role: true } } },
@@ -40,6 +49,8 @@ export type AdminOrderSummary = {
   waitingMinutes: number | null;
   customer: Person;
   master: Person | null;
+  quote: QuoteView | null;
+  warrantyOf: number | null;
 };
 
 export type AdminOrderDetail = AdminOrderSummary & {
@@ -54,7 +65,8 @@ export type AdminOrderDetail = AdminOrderSummary & {
   masterNote: string | null;
   cancelReason: string | null;
   etaMinutes: number | null;
-  quote: QuoteView | null;
+  review: ReviewView | null;
+  warrantyOrderId: number | null;
   workPhotos: Array<{ id: number }>;
   events: Array<{ status: OrderStatus; createdAt: string; note: string | null; actorRole: Role | null }>;
 };
@@ -80,6 +92,8 @@ export function toAdminSummary(order: SummaryRow, now: Date): AdminOrderSummary 
       order.status === 'NEW' ? Math.floor((now.getTime() - order.createdAt.getTime()) / MINUTE) : null,
     customer: order.customer,
     master: order.master,
+    quote: toQuote(order),
+    warrantyOf: order.warrantyOfId,
   };
 }
 
@@ -97,7 +111,8 @@ export function toAdminDetail(order: DetailRow, now: Date): AdminOrderDetail {
     masterNote: order.masterNote,
     cancelReason: order.cancelReason,
     etaMinutes: order.etaMinutes,
-    quote: toQuote(order),
+    review: toReview(order),
+    warrantyOrderId: latestWarrantyId(order),
     workPhotos: order.workPhotos.map((photo) => ({ id: photo.id })),
     events: order.events.map((event) => ({
       status: event.status,

@@ -20,6 +20,19 @@ const ERRORS = {
   MASTER_NOT_ELIGIBLE: { status: 409, message: 'Bu usta bu buyurtmani ololmaydi' },
   PRICE_INVALID: { status: 400, message: "Narx noto'g'ri" },
   QUOTE_NOT_PENDING: { status: 409, message: 'Smeta kutilayotgan holatda emas' },
+  REVIEW_INVALID: {
+    status: 400,
+    message: "Bahoni 1 dan 5 gacha yulduz bilan qo'ying, izoh 300 belgigacha",
+  },
+  REVIEW_NOT_ALLOWED: { status: 409, message: "Baho faqat tasdiqlangan ishga 14 kun ichida qo'yiladi" },
+  REVIEW_EXISTS: { status: 409, message: "Bu buyurtmaga baho qo'yilgan" },
+  COMPLAINT_INVALID: { status: 400, message: 'Shikoyatni 5–500 belgida yozing' },
+  COMPLAINT_NOT_ALLOWED: { status: 409, message: "Bu buyurtma bo'yicha shikoyat qilib bo'lmaydi" },
+  COMPLAINT_EXISTS: { status: 409, message: "Bu buyurtma bo'yicha shikoyatingiz ko'rib chiqilmoqda" },
+  WARRANTY_INVALID: { status: 400, message: 'Muammoni 5–300 belgida yozing' },
+  WARRANTY_NOT_ALLOWED: { status: 409, message: 'Kafolat faqat tasdiqlangan ishga 30 kun ichida beriladi' },
+  WARRANTY_EXISTS: { status: 409, message: "Bu buyurtma bo'yicha kafolat chaqiruvi ochiq" },
+  FEE_NOT_APPLICABLE: { status: 409, message: "Bu buyurtmada platforma ulushi yo'q" },
 } as const;
 
 export type OrderErrorCode = keyof typeof ERRORS;
