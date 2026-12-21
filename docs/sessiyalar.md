@@ -16,6 +16,9 @@
   kod — 6 ta, hammasi tuzatildi (usta qarz yoki tugatilgan buyurtma bilan hisobni o'chira olmaydi, admin
   sahifalarida o'chirilgan odam telefoni yashirin — umumiy `common/person.ts`, kafolat faqat tumani va bo'limi
   mos ustaga, `orderDir` bitta). Testlar: server 314, sayt 394.
+- GitHub profili professional qilindi (Samandar so'rovi): repo `home-servece` → **`home-service`** deb qayta nomlandi,
+  README inglizcha tavsif bilan yangilandi. Kompyuterdagi va serverdagi (`/root/home-service`) `origin` yangi manzilga
+  o'tkazildi; hujjatlar va geocoder User-Agent'dagi havola tuzatildi.
 
 ## 2026-12-20
 

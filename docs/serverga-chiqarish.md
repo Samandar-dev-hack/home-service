@@ -33,7 +33,7 @@ Keyin SSH'dan chiqib qayta kiring (docker guruhi kuchga kirishi uchun).
 ## 3. Kodni olish va sozlash
 
 ```bash
-git clone https://github.com/Samandar-dev-hack/home-servece.git home-service
+git clone https://github.com/Samandar-dev-hack/home-service.git home-service
 cd home-service
 cp .env.production.example .env.production
 nano .env.production

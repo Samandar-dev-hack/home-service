@@ -22,7 +22,7 @@
 - `window.alert` va `window.confirm` ishlatilmaydi. Foydalanuvchi matni `innerHTML` bilan qo'yilmaydi.
 - Xato javobi shakli har doim `{ "code": string, "message": string }`: `code` — o'zgarmaydigan inglizcha kalit (keyin boshqa tillarga tarjima shu kalit bo'yicha qilinadi), `message` — o'zbekcha matn.
 - Saytda ko'rinadigan hamma matn `apps/web/src/i18n/uz.ts` lug'atida turadi; sahifa ichida qattiq yozilgan matn bo'lmaydi. Til qo'shish keyin yangi lug'at fayli bo'ladi. Shu rejadagi «aynan» matnlar lug'atning qiymatlari.
-- GitHub'ga push: har vazifaning commit'idan keyin `git push origin main` (Samandar, 2026-12-15). Uzoq repo: `https://github.com/Samandar-dev-hack/home-servece.git`.
+- GitHub'ga push: har vazifaning commit'idan keyin `git push origin main` (Samandar, 2026-12-15). Uzoq repo: `https://github.com/Samandar-dev-hack/home-service.git`.
 - `prisma migrate reset` yoki bazani tozalaydigan buyruq faqat `test` sxemasida.
 
 ## Tekshiruvda e'tibor

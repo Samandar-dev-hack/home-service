@@ -175,7 +175,7 @@ Har bosqich bir xil yo'ldan o'tadi:
 3. **Kod** — har vazifa avval test, keyin kod.
 4. **Tekshiruv** — testlar, brauzerda telefon kengligida ko'rish.
 5. **Commit va push** — har tugagan vazifa `main` ga commit qilinadi va GitHub'ga push qilinadi
-   (`Samandar-dev-hack/home-servece`). Reja va dizayn o'zgarishlari ham.
+   (`Samandar-dev-hack/home-service`). Reja va dizayn o'zgarishlari ham.
 
 ## 8. Ochiq savollar
 

@@ -54,7 +54,7 @@ describe('Nominatim geocoder', () => {
       addressdetails: '1',
       'accept-language': 'uz',
     });
-    expect(seen[0].userAgent).toBe('HomeService/0.1 (+https://github.com/Samandar-dev-hack/home-servece)');
+    expect(seen[0].userAgent).toBe('HomeService/0.1 (+https://github.com/Samandar-dev-hack/home-service)');
   });
 
   it('refuses at once instead of growing the queue when five lookups are already waiting', async () => {

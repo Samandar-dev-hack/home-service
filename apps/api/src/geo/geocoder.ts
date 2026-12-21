@@ -13,7 +13,7 @@ export const GEOCODER = Symbol('GEOCODER');
 
 const DEFAULT_URL = 'https://nominatim.openstreetmap.org';
 const YANDEX_URL = 'https://geocode-maps.yandex.ru';
-const USER_AGENT = 'HomeService/0.1 (+https://github.com/Samandar-dev-hack/home-servece)';
+const USER_AGENT = 'HomeService/0.1 (+https://github.com/Samandar-dev-hack/home-service)';
 const TIMEOUT_MS = 6000;
 const MIN_GAP_MS = 1000;
 const MAX_WAITING = 5;

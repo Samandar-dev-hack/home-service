@@ -7,7 +7,7 @@
 ## Qisqacha
 
 Uyga elektrik va santexnik chaqirish xizmati. Hozir: Toshkent, oddiy mijoz, 6 til. Sayt telefon uchun quriladi
-(kompyuterda telefon ramkasida ko'rinadi). GitHub: `Samandar-dev-hack/home-servece`, tarmoq `main`, har tugagan
+(kompyuterda telefon ramkasida ko'rinadi). GitHub: `Samandar-dev-hack/home-service`, tarmoq `main`, har tugagan
 ish push qilinadi. **MVP internetda** (2026-12-20): https://homeservice.93-127-160-253.sslip.io — Samandarning
 Virtarix VPS'i, nginx + PM2 (`home-service-api`, faqat `127.0.0.1:4020`), sayt `/var/www/home-service`, rasmlar
 `/var/lib/home-service/uploads`, baza `home_service` (PostgreSQL 16). Yangilash: serverda
