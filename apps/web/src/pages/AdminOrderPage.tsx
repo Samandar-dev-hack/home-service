@@ -17,7 +17,7 @@ import { priceText, shownPriceKind } from '../catalog/pricing';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
-import { CheckIcon, MapIcon } from '../components/icons';
+import { CheckIcon, MapIcon, WarningIcon } from '../components/icons';
 import { PersonPhone } from '../components/PersonPhone';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { QuoteSummary } from '../components/QuoteSummary';
@@ -189,6 +189,7 @@ function AssignSection({
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {candidates.data.map((master) => {
             const nameId = `${id}-${master.id}`;
+            const debtId = `${nameId}-debt`;
             const busy = assign.isPending && assign.variables === master.id;
             return (
               <li
@@ -202,11 +203,18 @@ function AssignSection({
                   </span>
                   <PersonPhone phone={master.phone} />
                   <span className="text-sm text-muted">{t.admin.orders.active(String(master.active))}</span>
+                  {master.debtBlocked && (
+                    <span id={debtId} className="flex items-center gap-1.5 text-sm font-semibold text-error">
+                      <WarningIcon size={16} />
+                      {t.admin.orders.debtBlocked}
+                    </span>
+                  )}
                 </span>
                 <button
                   type="button"
                   aria-label={t.admin.orders.assignTo(master.fullName)}
-                  disabled={assign.isPending}
+                  aria-describedby={master.debtBlocked ? debtId : undefined}
+                  disabled={assign.isPending || master.debtBlocked}
                   onClick={() =>
                     assign.mutate(master.id, {
                       onSuccess: (updated) => onAssigned(updated.master?.fullName ?? master.fullName),
@@ -275,6 +283,24 @@ function PlatformShare({ fee, paid }: { fee: number; paid: boolean }) {
           {paid ? t.earnings.paid : t.earnings.notPaid}
         </span>
       </span>
+    </div>
+  );
+}
+
+function CustomerPaid({ paid, expected }: { paid: number; expected: number }) {
+  const t = useT();
+  const extra = paid - expected;
+  return (
+    <div className="glass box-border flex flex-col gap-1.5 rounded-[22px] p-4">
+      <p className="m-0 text-base font-semibold tabular-nums">
+        {t.admin.orders.customerPaid(priceText('FIXED', paid, t))}
+      </p>
+      {extra > 0 && (
+        <p className="m-0 flex items-center gap-2 text-sm font-semibold text-error tabular-nums">
+          <WarningIcon size={18} />
+          {t.admin.orders.overpaid(priceText('FIXED', extra, t))}
+        </p>
+      )}
     </div>
   );
 }
@@ -413,6 +439,9 @@ export default function AdminOrderPage() {
           )}
           {data.platformFee !== null && (
             <PlatformShare fee={data.platformFee} paid={data.feePaidAt !== null} />
+          )}
+          {data.paidAmount !== null && (
+            <CustomerPaid paid={data.paidAmount} expected={data.total + (data.materialsAmount ?? 0)} />
           )}
           {data.quote && <QuoteSummary quote={data.quote} />}
           {data.review && (

@@ -124,6 +124,8 @@ describe('admin payments page', () => {
     {
       master: jasur,
       unpaidTotal: 21000,
+      limit: 300000,
+      blocked: false,
       orders: [
         {
           id: 12,

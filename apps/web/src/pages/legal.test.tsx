@@ -68,6 +68,9 @@ describe('legal pages', () => {
     for (const fact of ['Toshkent', 'naqd', '30 kun', '15%', '50 000', '+30%']) {
       expect(text).toContain(fact);
     }
+    expect(text).toContain(
+      'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
+    );
     expect(screen.getByText('2026-12-21')).toBeInTheDocument();
   });
 

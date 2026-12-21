@@ -4,7 +4,7 @@ import { AddressInput, addressText } from '../addresses/address.dto';
 import { AddressesService } from '../addresses/addresses.service';
 import { masterError } from '../master/master.errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { OrderInput, PlaceInput, parseCancelReason } from './order.dto';
+import { OrderInput, PlaceInput, parseCancelReason, parsePaidAmount } from './order.dto';
 import { orderError } from './order.errors';
 import {
   CANCELLABLE,
@@ -127,17 +127,18 @@ export class OrdersService {
     return this.detail(customerId, id);
   }
 
-  async confirm(customerId: number, id: number): Promise<OrderDetail> {
+  async confirm(customerId: number, id: number, body: unknown): Promise<OrderDetail> {
     const order = await this.prisma.order.findFirst({
       where: { id, customerId },
       select: { baseAmount: true, surcharge: true, warrantyOfId: true },
     });
     if (!order) throw new NotFoundException();
+    const paidAmount = parsePaidAmount(body);
     const fee = order.warrantyOfId === null ? platformFee(order.baseAmount + order.surcharge) : 0;
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
         where: { id, customerId, status: 'DONE_BY_MASTER' },
-        data: { status: 'CONFIRMED', confirmedAt: new Date(), platformFee: fee },
+        data: { status: 'CONFIRMED', confirmedAt: new Date(), platformFee: fee, paidAmount },
       });
       if (count === 0) throw masterError('ORDER_WRONG_STATUS');
       await tx.orderEvent.create({ data: { orderId: id, status: 'CONFIRMED', actorId: customerId } });

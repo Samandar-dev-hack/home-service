@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus, Prisma } from '@prisma/client';
+import { masterDebt, masterDebts } from '../master/debt';
 import { ACTIVE_STATUSES, MAX_ACTIVE, activeCounts, eligibleMasterWhere } from '../master/master-access';
 import { masterError } from '../master/master.errors';
 import { parseCancelReason } from '../orders/order.dto';
@@ -18,7 +19,13 @@ import {
 const LIST_LIMIT = 100;
 const FINAL: readonly OrderStatus[] = ['CONFIRMED', 'CANCELLED'];
 
-export type Candidate = { id: number; fullName: string; phone: string; active: number };
+export type Candidate = {
+  id: number;
+  fullName: string;
+  phone: string;
+  active: number;
+  debtBlocked: boolean;
+};
 
 @Injectable()
 export class AdminOrdersService {
@@ -62,12 +69,17 @@ export class AdminOrdersService {
       where: eligibleMasterWhere(order),
       select: { user: { select: { id: true, fullName: true, phone: true } } },
     });
-    const active = await activeCounts(
-      this.prisma,
-      profiles.map((profile) => profile.user.id),
-    );
+    const masterIds = profiles.map((profile) => profile.user.id);
+    const [active, debts] = await Promise.all([
+      activeCounts(this.prisma, masterIds),
+      masterDebts(this.prisma, masterIds),
+    ]);
     return profiles
-      .map(({ user }) => ({ ...user, active: active.get(user.id) ?? 0 }))
+      .map(({ user }) => ({
+        ...user,
+        active: active.get(user.id) ?? 0,
+        debtBlocked: order.warrantyOfId === null && (debts.get(user.id)?.blocked ?? false),
+      }))
       .filter((master) => master.active < MAX_ACTIVE)
       .sort((a, b) => a.active - b.active || a.fullName.localeCompare(b.fullName) || a.id - b.id);
   }
@@ -80,6 +92,8 @@ export class AdminOrdersService {
         where: { userId: masterId, ...eligibleMasterWhere(order) },
       });
       if (eligible === 0) throw orderError('MASTER_NOT_ELIGIBLE');
+      if (order.warrantyOfId === null && (await masterDebt(tx, masterId)).blocked)
+        throw masterError('MASTER_DEBT_LIMIT');
       const active = await tx.order.count({ where: { masterId, status: { in: [...ACTIVE_STATUSES] } } });
       if (active >= MAX_ACTIVE) throw masterError('MASTER_BUSY');
       const { count } = await tx.order.updateMany({
@@ -112,7 +126,7 @@ export class AdminOrdersService {
   private async findOrder(id: number) {
     const order = await this.prisma.order.findUnique({
       where: { id },
-      select: { status: true, masterId: true, category: true, districtId: true },
+      select: { status: true, masterId: true, category: true, districtId: true, warrantyOfId: true },
     });
     if (!order) throw new NotFoundException();
     return order;

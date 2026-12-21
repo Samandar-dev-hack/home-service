@@ -67,6 +67,9 @@ export const errorCodes = [
   'MASTER_NOT_ACTIVE',
   'MASTER_NOT_SUSPENDED',
   'REASON_INVALID',
+  'DEBT_LIMIT_REACHED',
+  'MASTER_DEBT_LIMIT',
+  'PAID_AMOUNT_INVALID',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

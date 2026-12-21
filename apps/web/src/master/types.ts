@@ -5,6 +5,8 @@ import type { OrderQuote, OrderReview, OrderStatus, TimeSlot } from '../orders/t
 
 export type Rating = { average: number | null; count: number };
 
+export type MasterDebt = { amount: number; limit: number; blocked: boolean };
+
 export type MasterProfile = {
   status: MasterStatus;
   categories: CategorySlug[];
@@ -13,6 +15,7 @@ export type MasterProfile = {
   documents: Array<{ id: number }>;
   appliedAt: string | null;
   rating: Rating;
+  debt: MasterDebt;
 };
 
 export type MasterProfileInput = {

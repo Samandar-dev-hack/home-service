@@ -64,8 +64,12 @@ export class OrdersController {
 
   @Post(':id/confirm')
   @HttpCode(200)
-  async confirm(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<{ order: OrderDetail }> {
-    return { order: await this.orders.confirm(user.id, parseId(id)) };
+  async confirm(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<{ order: OrderDetail }> {
+    return { order: await this.orders.confirm(user.id, parseId(id), body) };
   }
 
   @Post(':id/review')

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MasterStatus, OrderStatus, Prisma, PriceKind } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { masterDebt } from './debt';
 import { distanceKm } from './distance';
 import {
   ACTIVE_STATUSES,
@@ -60,6 +61,7 @@ export class MasterOrdersService {
 
   async available(userId: number, location: Location): Promise<AvailableOrder[]> {
     const access = await this.approvedAccess(userId);
+    if ((await masterDebt(this.prisma, userId)).blocked) return [];
     const orders = await this.prisma.order.findMany({
       where: availableWhere(access),
       include: AVAILABLE_INCLUDE,
@@ -91,6 +93,7 @@ export class MasterOrdersService {
         select: { masterId: true, status: true },
       });
       if (current?.masterId === userId && current.status === 'ACCEPTED') return;
+      if ((await masterDebt(tx, userId)).blocked) throw masterError('DEBT_LIMIT_REACHED');
       const active = await tx.order.count({
         where: { masterId: userId, status: { in: [...ACTIVE_STATUSES] } },
       });

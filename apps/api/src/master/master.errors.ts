@@ -4,6 +4,11 @@ const ERRORS = {
   MASTER_NOT_APPROVED: { status: 403, message: 'Arizangiz hali tasdiqlanmagan' },
   ORDER_TAKEN: { status: 409, message: 'Buyurtmani boshqa usta oldi' },
   MASTER_BUSY: { status: 409, message: "Avval faol buyurtmalaringizni tugating (ko'pi bilan 3 ta)" },
+  DEBT_LIMIT_REACHED: {
+    status: 409,
+    message: "Platforma ulushi bo'yicha qarzingiz chegaradan oshdi. To'lagach yangi buyurtmalar ochiladi",
+  },
+  MASTER_DEBT_LIMIT: { status: 409, message: 'Ustaning platforma oldidagi qarzi chegaradan oshgan' },
   ORDER_WRONG_STATUS: { status: 409, message: "Buyurtma holati o'zgargan. Sahifani yangilang" },
   CATEGORY_INVALID: { status: 400, message: "Kamida bitta bo'limni tanlang" },
   DISTRICTS_INVALID: { status: 400, message: 'Kamida bitta tumanni tanlang' },

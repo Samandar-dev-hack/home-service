@@ -189,6 +189,7 @@ model Order {
   quoteSentAt     DateTime?
   platformFee     Int?
   feePaidAt       DateTime?
+  paidAmount      Int?
   warrantyOfId    Int?
   warrantyOf      Order?           @relation("Warranty", fields: [warrantyOfId], references: [id], onDelete: SetNull)
   warrantyOrders  Order[]          @relation("Warranty")

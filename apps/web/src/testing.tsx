@@ -119,6 +119,7 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     canCancel: true,
     canConfirm: false,
     materialsAmount: null,
+    paidAmount: null,
     masterNote: null,
     latitude: null,
     longitude: null,
@@ -135,6 +136,7 @@ export function masterProfile(overrides: Partial<MasterProfile> = {}): MasterPro
     documents: [{ id: 1 }],
     appliedAt: '2026-12-16T08:00:00.000Z',
     rating: { average: null, count: 0 },
+    debt: { amount: 0, limit: 300000, blocked: false },
     ...overrides,
   };
 }
@@ -250,6 +252,7 @@ export function adminOrderDetail(overrides: Partial<AdminOrderDetail> = {}): Adm
     baseAmount: 60000,
     surcharge: 0,
     materialsAmount: null,
+    paidAmount: null,
     platformFee: null,
     feePaidAt: null,
     masterNote: null,

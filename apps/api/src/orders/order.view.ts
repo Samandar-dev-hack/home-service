@@ -25,7 +25,7 @@ export const ORDER_DETAIL_INCLUDE = {
   photos: { orderBy: { id: 'asc' }, select: { id: true } },
   ...WORK_PHOTOS_INCLUDE,
   ...AFTER_CARE_INCLUDE,
-  master: { select: PERSON_SELECT },
+  master: { select: { ...PERSON_SELECT, masterProfile: { select: { verifiedAt: true } } } },
   complaints: { where: { kind: 'TEXT', resolvedAt: null }, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -93,7 +93,7 @@ export type OrderDetail = OrderSummary & {
   warrantyOrderId: number | null;
   warrantyUntil: string | null;
   canCallWarranty: boolean;
-  master: { fullName: string; phone: string | null } | null;
+  master: { fullName: string; phone: string | null; verified: boolean } | null;
   etaMinutes: number | null;
   etaSetAt: string | null;
   cancelReason: string | null;
@@ -101,6 +101,7 @@ export type OrderDetail = OrderSummary & {
   canCancel: boolean;
   materialsAmount: number | null;
   masterNote: string | null;
+  paidAmount: number | null;
   canConfirm: boolean;
   latitude: number | null;
   longitude: number | null;
@@ -149,6 +150,7 @@ export function toDetail(order: OrderDetailRow, now = new Date()): OrderDetail {
       ? {
           fullName: order.master.fullName,
           phone: showPhone ? livePhone(order.master) : null,
+          verified: Boolean(order.master.masterProfile?.verifiedAt),
         }
       : null,
     etaMinutes: order.etaMinutes,
@@ -158,6 +160,7 @@ export function toDetail(order: OrderDetailRow, now = new Date()): OrderDetail {
     canCancel: CANCELLABLE.includes(order.status),
     materialsAmount: order.materialsAmount,
     masterNote: order.masterNote,
+    paidAmount: order.paidAmount,
     canConfirm: order.status === 'DONE_BY_MASTER',
     latitude: order.latitude,
     longitude: order.longitude,

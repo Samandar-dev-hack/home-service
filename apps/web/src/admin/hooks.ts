@@ -58,6 +58,7 @@ export type AdminOrderDetail = AdminOrderSummary & {
   baseAmount: number;
   surcharge: number;
   materialsAmount: number | null;
+  paidAmount: number | null;
   platformFee: number | null;
   feePaidAt: string | null;
   masterNote: string | null;
@@ -69,7 +70,7 @@ export type AdminOrderDetail = AdminOrderSummary & {
   events: AdminOrderEvent[];
 };
 
-export type Candidate = Contact & { active: number };
+export type Candidate = Contact & { active: number; debtBlocked: boolean };
 
 export type OrderFilter = 'ALL' | 'WAITING' | OrderStatus;
 
@@ -130,7 +131,13 @@ export type PaymentOrder = {
   feePaidAt: string | null;
 };
 
-export type MasterPayments = { master: Person; unpaidTotal: number; orders: PaymentOrder[] };
+export type MasterPayments = {
+  master: Person;
+  unpaidTotal: number;
+  limit: number;
+  blocked: boolean;
+  orders: PaymentOrder[];
+};
 
 export const OVERVIEW_KEY = ['admin-overview'];
 const ORDERS_KEY = ['admin-orders'];

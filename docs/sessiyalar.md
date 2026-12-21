@@ -4,6 +4,13 @@
 
 ## 2026-12-21
 
+- Samandar: Moskva va boshqa saytlarni tekshirib, biznikiga solishtir. `deep-research` bilan to'rt yo'nalish (Rossiya,
+  O'zbekiston/Qozog'iston, jahon, chetlab o'tish va naqd ulush) — hisobot `docs/tadqiqot/` (lokal). Asosiy xulosa:
+  aniq narx va shaxsan tekshiruv Toshkentda bizda; zaif joy — ulushni qarz qilib yig'ish va xabarnoma yo'qligi.
+- «Qolgan ishni bajarsang»: kichik g'oyalar qurildi (ikki agent, TDD): qarz chegarasi, «Shaxsan tekshirilgan»
+  belgisi, kafolat va ko'rik matnlari, «jami qancha to'ladingiz». Lokalda haqiqiy buyurtma bilan sinaldi (tugatish →
+  tasdiqlash → qarz → chegara → to'xtash). `code-review` (6 topilma: 3 tuzatildi) va `security-review` (zaiflik yo'q).
+  Testlar: server 358, sayt 512.
 - Samandar: ilovada faqat mijoz ro'yxatdan o'tsin, ustalarni admin kompyuterdagi alohida saytdan ro'yxatga olsin.
   Qarorlar (savol-javob bilan): usta ilovaga ham kiradi; panelga faqat «Ustalar» ko'chadi; alohida `panel.` manzili;
   parolni tizim yaratadi; ilovada ariza yo'q; tekshiruv belgilari; bo'lim — admin, tuman — usta; to'xtatish sabab

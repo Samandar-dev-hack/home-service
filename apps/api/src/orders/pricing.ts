@@ -1,4 +1,4 @@
-import { PriceKind } from '@prisma/client';
+import { Prisma, PriceKind } from '@prisma/client';
 
 export const INSPECTION_FEE = 50_000;
 const URGENT_PERCENT = 30;
@@ -17,3 +17,11 @@ export const PLATFORM_PERCENT = 15;
 export function platformFee(workAmount: number): number {
   return Math.round((workAmount * PLATFORM_PERCENT) / (100 * ROUND_TO)) * ROUND_TO;
 }
+
+export const FEE_WHERE = {
+  status: 'CONFIRMED',
+  platformFee: { gt: 0 },
+  masterId: { not: null },
+} satisfies Prisma.OrderWhereInput;
+
+export const UNPAID_FEE_WHERE = { ...FEE_WHERE, feePaidAt: null } satisfies Prisma.OrderWhereInput;

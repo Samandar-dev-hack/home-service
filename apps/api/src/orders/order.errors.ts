@@ -32,6 +32,7 @@ const ERRORS = {
   WARRANTY_INVALID: { status: 400, message: 'Muammoni 5–300 belgida yozing' },
   WARRANTY_NOT_ALLOWED: { status: 409, message: 'Kafolat faqat tasdiqlangan ishga 30 kun ichida beriladi' },
   WARRANTY_EXISTS: { status: 409, message: "Bu buyurtma bo'yicha kafolat chaqiruvi ochiq" },
+  PAID_AMOUNT_INVALID: { status: 400, message: "To'lagan summani to'g'ri kiriting" },
   FEE_NOT_APPLICABLE: { status: 409, message: "Bu buyurtmada platforma ulushi yo'q" },
 } as const;
 

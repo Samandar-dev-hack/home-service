@@ -61,6 +61,7 @@ export type AdminOrderDetail = AdminOrderSummary & {
   materialsAmount: number | null;
   platformFee: number | null;
   feePaidAt: string | null;
+  paidAmount: number | null;
   masterNote: string | null;
   cancelReason: string | null;
   etaMinutes: number | null;
@@ -109,6 +110,7 @@ export function toAdminDetail(order: DetailRow, now: Date): AdminOrderDetail {
     materialsAmount: order.materialsAmount,
     platformFee: order.platformFee,
     feePaidAt: order.feePaidAt ? order.feePaidAt.toISOString() : null,
+    paidAmount: order.paidAmount,
     masterNote: order.masterNote,
     cancelReason: order.cancelReason,
     etaMinutes: order.etaMinutes,

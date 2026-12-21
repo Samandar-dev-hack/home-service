@@ -65,6 +65,9 @@ export default function CategoryPage() {
       )}
       <PriceLegend />
       <p className="m-0 text-sm leading-snug text-muted">{t.categories.priceNote}</p>
+      {services.some((service) => service.priceKind === 'ON_SITE') && (
+        <p className="m-0 text-sm leading-snug text-muted">{t.order.feeNote}</p>
+      )}
       <AccentPicker />
     </CustomerScreen>
   );

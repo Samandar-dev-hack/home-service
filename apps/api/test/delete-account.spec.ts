@@ -172,7 +172,7 @@ describe('delete account', () => {
     const row = await prisma.user.findUniqueOrThrow({ where: { id: master.id } });
     expect(row).toMatchObject({ fullName: DELETED_NAME, role: 'MASTER' });
     const order = await customer.agent.get(`/api/orders/${orderId}`);
-    expect(order.body.order.master).toEqual({ fullName: DELETED_NAME, phone: null });
+    expect(order.body.order.master).toEqual({ fullName: DELETED_NAME, phone: null, verified: false });
   });
 
   it('refuses a master with an order in work', async () => {

@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import { httpError } from '../common/http-errors';
+import { debtLimit, toDebt } from '../master/debt';
 import { orderError } from '../orders/order.errors';
+import { FEE_WHERE, UNPAID_FEE_WHERE } from '../orders/pricing';
 import { PrismaService } from '../prisma/prisma.service';
 import { PERSON_SELECT, Person, toPerson } from '../common/person';
 
@@ -14,17 +15,19 @@ export type PaymentOrder = {
   feePaidAt: string | null;
 };
 
-export type MasterPayments = { master: Person; unpaidTotal: number; orders: PaymentOrder[] };
+export type MasterPayments = {
+  master: Person;
+  unpaidTotal: number;
+  limit: number;
+  blocked: boolean;
+  orders: PaymentOrder[];
+};
+
+type MasterFees = Pick<MasterPayments, 'master' | 'unpaidTotal' | 'orders'>;
 
 export type FeeMark = { id: number; platformFee: number; feePaidAt: string | null };
 
-export const FEE_WHERE = {
-  status: 'CONFIRMED',
-  platformFee: { gt: 0 },
-  masterId: { not: null },
-} satisfies Prisma.OrderWhereInput;
-
-export const UNPAID_FEE_WHERE = { ...FEE_WHERE, feePaidAt: null } satisfies Prisma.OrderWhereInput;
+export { FEE_WHERE, UNPAID_FEE_WHERE };
 
 export function parseUnpaid(value: unknown): boolean {
   if (value === undefined) return false;
@@ -51,7 +54,7 @@ export class AdminPaymentsService {
         master: { select: PERSON_SELECT },
       },
     });
-    const byMaster = new Map<number, MasterPayments>();
+    const byMaster = new Map<number, MasterFees>();
     for (const row of rows) {
       if (!row.master) continue;
       const entry = byMaster.get(row.master.id) ?? {
@@ -71,9 +74,13 @@ export class AdminPaymentsService {
       if (!row.feePaidAt) entry.unpaidTotal += platformFee;
       byMaster.set(row.master.id, entry);
     }
-    return [...byMaster.values()].sort(
-      (a, b) => b.unpaidTotal - a.unpaidTotal || a.master.fullName.localeCompare(b.master.fullName),
-    );
+    const limit = debtLimit();
+    return [...byMaster.values()]
+      .sort((a, b) => b.unpaidTotal - a.unpaidTotal || a.master.fullName.localeCompare(b.master.fullName))
+      .map(({ master, unpaidTotal, orders }) => {
+        const { blocked } = toDebt(unpaidTotal, limit);
+        return { master, unpaidTotal, limit, blocked, orders };
+      });
   }
 
   async markPaid(id: number): Promise<FeeMark> {

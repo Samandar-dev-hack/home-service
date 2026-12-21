@@ -16,21 +16,21 @@ describe('customer home', () => {
   it('shows three trust points', async () => {
     renderAt('/mijoz');
     const trust = await screen.findByRole('list', { name: 'Nega biz' });
-    expect(within(trust).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Narx oldindan',
-      'Material alohida',
-      'Usta tekshirilgan',
-    ]);
+    expect(
+      within(trust)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Narx oldindan', 'Material alohida', 'Usta shaxsan tekshirilgan']);
   });
 
   it('shows how ordering works in three steps', async () => {
     renderAt('/mijoz');
     const how = await screen.findByRole('list', { name: 'Qanday ishlaydi' });
-    expect(within(how).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      '1Xizmatni tanlaysiz',
-      '2Usta qabul qiladi',
-      '3Ish tugagach tasdiqlaysiz',
-    ]);
+    expect(
+      within(how)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['1Xizmatni tanlaysiz', '2Usta qabul qiladi', '3Ish tugagach tasdiqlaysiz']);
   });
 
   it('leads the urgent call through choosing a section to the surcharged list', async () => {
@@ -38,7 +38,9 @@ describe('customer home', () => {
     const urgent = await screen.findByRole('link', { name: /^Shoshilinch chaqiruv/ });
     expect(urgent).toHaveAttribute('href', '/mijoz/shoshilinch');
     await user.click(urgent);
-    expect(await screen.findByRole('heading', { name: 'Shoshilinch chaqiruv', level: 1 })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Shoshilinch chaqiruv', level: 1 }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Elektrik/ })).toHaveAttribute(
       'href',
       '/mijoz/xizmat/elektr?shoshilinch=1',

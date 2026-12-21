@@ -243,6 +243,9 @@ export const en: Dictionary = {
       active: (count: string) => `Active orders: ${count}`,
       noCandidates: 'No free specialist fits this order right now',
       assigned: (name: string) => `Specialist assigned: ${name}`,
+      debtBlocked: 'Debt is over the limit',
+      customerPaid: (amount: string) => `Customer paid: ${amount}`,
+      overpaid: (amount: string) => `${amount} more than expected`,
       actors: {
         CUSTOMER: 'Customer',
         MASTER: 'Specialist',
@@ -413,7 +416,7 @@ export const en: Dictionary = {
     trust: {
       price: 'Price up front',
       material: 'Materials extra',
-      checked: 'Vetted technicians',
+      checked: 'Technicians vetted in person',
     },
     urgent: 'Emergency call',
     urgentHint: 'Sparks, burning smell, flooding · +30%',
@@ -470,7 +473,7 @@ export const en: Dictionary = {
       quote: {
         question: 'How is the price agreed for a bigger job?',
         answer:
-          'For services priced “from” and for “Something else”, the technician inspects on site and sends a quote for the labour. If you approve it, the technician starts. If you decline, the order is cancelled and only the inspection is paid.',
+          'For services priced “from” and for “Something else”, the technician inspects on site and sends a quote for the labour. If you approve it, the technician starts. If you decline, the order is cancelled and only the inspection is paid. If you go ahead with the job, the inspection is not charged separately — you pay only the quoted amount.',
       },
       payment: {
         question: 'How do I pay?',
@@ -480,7 +483,7 @@ export const en: Dictionary = {
       warranty: {
         question: 'Is there a warranty?',
         answer:
-          'Yes, a confirmed job has a 30-day warranty. If the problem comes back, tap “Call under warranty” on the order page — the technician comes for free.',
+          'Yes, a confirmed job has a 30-day warranty. If the problem comes back, tap “Call under warranty” on the order page — the technician comes for free. The warranty covers only work done through an order placed in the app. Work agreed outside the app is not covered.',
       },
       complaint: {
         question: 'What if I am not happy with the work?',
@@ -508,7 +511,8 @@ export const en: Dictionary = {
     },
     stepDone: 'done',
     feeTitle: (amount: string) => `A technician comes to inspect — ${amount} UZS`,
-    feeNote: 'If the job is done, this amount is taken off its price',
+    feeNote:
+      'If you go ahead with the job, the inspection is not charged separately — you pay only the quoted amount.',
     photoAlt: (n: string) => `Photo ${n}`,
     photoTooBig: 'A photo must be 5 MB or smaller',
     danger: 'If you smell burning or see sparks, switch off the breaker first',
@@ -592,6 +596,11 @@ export const en: Dictionary = {
     masterNote: "Technician's note",
     confirm: 'Work done — I confirm',
     confirmedThanks: 'Thank you! The work is confirmed',
+    confirmTitle: 'Confirm the work?',
+    paidAmount: 'How much did you pay in total? (optional)',
+    paidAmountHint: 'Labour and materials together. This helps us keep prices in check',
+    verified: 'Verified in person',
+    verifiedHint: 'Passport seen, skill checked, contract signed',
   },
   profile: {
     title: 'Profile',
@@ -692,6 +701,8 @@ export const en: Dictionary = {
     open: (id: string) => `Warranty call: No. ${id}`,
     created: 'Warranty call sent. The master comes for free',
     assignedNote: 'Warranty: assigned to the original master',
+    scope:
+      'The warranty covers only work done through an order placed in the app. Work agreed outside the app is not covered.',
   },
   earnings: {
     nav: 'Earnings',
@@ -710,6 +721,16 @@ export const en: Dictionary = {
     paid: 'Paid',
     notPaid: 'Not paid',
     empty: 'No finished jobs yet',
+  },
+  debt: {
+    warn: (amount: string, limit: string) => `Platform share: ${amount} unpaid. At ${limit} new orders stop`,
+    toEarnings: 'Open the earnings page',
+    blockedTitle: (amount: string, limit: string) => `Debt is over the limit: ${amount} / ${limit}`,
+    blockedText: 'New orders open again after you pay',
+    howToPay: 'Pay the share to the admin — once the payment is marked, the list opens by itself',
+    paused: 'New orders are paused',
+    pausedHint: 'The list opens by itself once the debt is paid',
+    limit: (amount: string) => `Limit: ${amount}`,
   },
   care: {
     complaintsLink: 'Complaints',
@@ -732,6 +753,8 @@ export const en: Dictionary = {
     markPaidLabel: (id: string) => `Share of No. ${id} paid`,
     paidDone: (id: string) => `Share of No. ${id} marked as paid`,
     noDebt: 'No unpaid shares',
+    overLimit: 'Over the limit',
+    limitNote: (amount: string) => `Debt limit: ${amount}. Above it the master gets no new orders`,
     unpaidLabel: (amount: string) => `Unpaid share: ${amount} UZS`,
   },
   legal: {
@@ -873,6 +896,7 @@ export const en: Dictionary = {
           title: 'Warranty',
           paragraphs: [
             'Confirmed work has a 30-day warranty. If the problem from that work comes back, tap “Call under warranty” on the order page — the same master comes for free. A different fault is a new order.',
+            'The warranty covers only work done through an order placed in the app. Work agreed outside the app is not covered.',
           ],
         },
         {
@@ -1010,5 +1034,8 @@ export const en: Dictionary = {
     MASTER_NOT_ACTIVE: 'Only an active technician can be suspended',
     MASTER_NOT_SUSPENDED: 'The technician is not suspended',
     REASON_INVALID: 'Write the reason (3–300 characters)',
+    DEBT_LIMIT_REACHED: 'Your platform share debt is over the limit. New orders open after you pay',
+    MASTER_DEBT_LIMIT: "The specialist's debt to the platform is over the limit",
+    PAID_AMOUNT_INVALID: 'Enter the amount you paid correctly',
   },
 };

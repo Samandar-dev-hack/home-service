@@ -2,7 +2,7 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-21** (ustalar paneli: ilovada faqat mijoz ro'yxatdan o'tadi).
+> Oxirgi yangilanish: **2026-12-21** (ustalar paneli; raqiblar tadqiqotidan qarz chegarasi va ishonch belgilari).
 
 ## Qisqacha
 
@@ -100,6 +100,14 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Tadqiqotdan chiqqan kichik g'oyalar** (2026-12-21; reja `docs/rejalar/2026-12-21-tadqiqot-goyalari.md`):
+  **qarz chegarasi** — ustaning to'lanmagan ulushi `MASTER_DEBT_LIMIT` ga (standart 300 000 so'm, server `.env`) yetsa,
+  yangi buyurtmalar ko'rinmaydi, ololmaydi, admin belgilay olmaydi (kafolat chaqiruvi bundan mustasno); 70% dan
+  ogohlantirish; admin «To'landi» bossa o'zi ochiladi (`src/master/debt.ts`, `components/DebtNotice.tsx`).
+  Mijoz buyurtmasida usta yonida **«Shaxsan tekshirilgan»** belgisi (`verifiedAt` bor usta). Ishni tasdiqlashda
+  ixtiyoriy **«Jami qancha to'ladingiz?»** (`Order.paidAmount`, migratsiya `20261221180000_paid_amount`) — admin
+  buyurtmada ko'radi, kutilgandan ko'p bo'lsa ogohlantirish. Kafolat matni: faqat ilova orqali berilgan buyurtmadagi
+  ish uchun. Ko'rik haqi matni: ish qildirilsa alohida olinmaydi (kod avvaldan shunday).
 - **Ustalar paneli** (2026-12-21, Samandar qarori; reja `docs/rejalar/2026-12-21-ustalar-paneli.md`): ilovada faqat
   mijoz ro'yxatdan o'tadi. Ustalarni jamoa topadi, shaxsan uchrashadi va admin paneldan ro'yxatga oladi (uchta
   tekshiruv belgisi; pasport raqami va surati saqlanmaydi). Tizim parol yaratib bir marta ko'rsatadi, usta birinchi
@@ -178,7 +186,10 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 2. Yordam sahifasi uchun haqiqiy qo'llab-quvvatlash telefoni va Telegram (`VITE_SUPPORT_PHONE`, `VITE_SUPPORT_TELEGRAM`).
 3. Uch rol bilan telefonda boshidan oxirigacha sinov (haqiqiy ustalar bilan), qozoq/qirg'iz/tojik/rus/ingliz matnlarini
    ona tili egasi tekshiradi.
-4. Keyingi bosqichlar (MVP'dan keyin): bildirishnomalar (Telegram bot), onlayn to'lov, birinchi buyurtmaga chegirma.
+4. Keyingi bosqichlar (tadqiqot tartibi bo'yicha): **Telegram bot xabarnomasi** (usta va mijozga, zaxirasiga SMS) —
+   eng katta foyda, BotFather tokeni Samandardan; har buyurtmadan keyin nazorat xabari; keyin Click/Payme orqali usta
+   balansi va onlayn to'lov, «mening ustam», tavsiya chegirmasi, korxonalar bilan shartnoma. Tadqiqot hisoboti
+   faqat lokal: `docs/tadqiqot/` (git'ga tushmaydi — repo ochiq, hisobotda zaif joylar yozilgan).
 5. Kichik: admin narxni o'zgartirsa, mijoz sahifasi eski narxni 5 daqiqagacha ko'rsatishi mumkin (katalog keshi);
    admin buyurtma sahifasida platforma ulushi qatori yo'q (faqat Hisob-kitob sahifasida).
 

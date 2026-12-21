@@ -1,24 +1,29 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { masterDebt } from './debt';
 import { assertDistricts } from './master-access';
 import { ProfileInput } from './master.dto';
-import { MasterProfileView, PROFILE_INCLUDE, toProfile } from './master.view';
+import { OwnProfileView, PROFILE_INCLUDE, toProfile } from './master.view';
 import { ratingOf } from './ratings';
 
 @Injectable()
 export class MasterProfileService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async get(userId: number): Promise<MasterProfileView> {
+  async get(userId: number): Promise<OwnProfileView> {
     const profile = await this.prisma.masterProfile.findUnique({
       where: { userId },
       include: PROFILE_INCLUDE,
     });
     if (!profile) throw new NotFoundException();
-    return toProfile(profile, await ratingOf(this.prisma, userId));
+    const [rating, debt] = await Promise.all([
+      ratingOf(this.prisma, userId),
+      masterDebt(this.prisma, userId),
+    ]);
+    return { ...toProfile(profile, rating), debt };
   }
 
-  async update(userId: number, input: ProfileInput): Promise<MasterProfileView> {
+  async update(userId: number, input: ProfileInput): Promise<OwnProfileView> {
     await assertDistricts(this.prisma, input.districtIds);
     await this.prisma.$transaction(async (tx) => {
       const [locked] = await tx.$queryRaw<{ id: number }[]>`

@@ -304,6 +304,7 @@ describe('admin orders', () => {
         materialsAmount: null,
         platformFee: null,
         feePaidAt: null,
+        paidAmount: null,
         masterNote: null,
         cancelReason: null,
         etaMinutes: 20,
@@ -344,8 +345,8 @@ describe('admin orders', () => {
       expect(res.status).toBe(200);
       expect(res.body).toEqual({
         masters: [
-          { id: free.id, fullName: masterB.fullName, phone: masterB.phone, active: 0 },
-          { id: busyOne.id, fullName: masterA.fullName, phone: masterA.phone, active: 1 },
+          { id: free.id, fullName: masterB.fullName, phone: masterB.phone, active: 0, debtBlocked: false },
+          { id: busyOne.id, fullName: masterA.fullName, phone: masterA.phone, active: 1, debtBlocked: false },
         ],
       });
       for (let i = 0; i < 2; i += 1) {
@@ -518,7 +519,11 @@ describe('admin orders', () => {
       expect(decline.status).toBe(409);
       expect(decline.body).toMatchObject({ code: 'ORDER_WRONG_STATUS' });
       const seen = await customer.agent.get(`/api/orders/${orderId}`);
-      expect(seen.body.order.master).toEqual({ fullName: masterA.fullName, phone: masterA.phone });
+      expect(seen.body.order.master).toEqual({
+        fullName: masterA.fullName,
+        phone: masterA.phone,
+        verified: false,
+      });
     });
 
     it('declines an assigned order back to new, with or without a reason', async () => {

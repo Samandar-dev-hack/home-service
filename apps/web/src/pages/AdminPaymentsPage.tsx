@@ -4,9 +4,10 @@ import { serviceTitle } from '../admin/format';
 import { useMarkFeePaid, useUnpaidFees, type MasterPayments } from '../admin/hooks';
 import { errorText } from '../api/errors';
 import { formatAmount } from '../catalog/categories';
+import { priceText } from '../catalog/pricing';
 import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
-import { CheckIcon, Chevron } from '../components/icons';
+import { CheckIcon, Chevron, WarningIcon } from '../components/icons';
 import { PersonPhone } from '../components/PersonPhone';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
@@ -25,6 +26,12 @@ function MasterDebt({ row, pay }: { row: MasterPayments; pay: ReturnType<typeof 
           <h2 id={id} className="m-0 font-display text-lg leading-snug font-semibold">
             {row.master.fullName}
           </h2>
+          {row.blocked && (
+            <span className="inline-flex h-7 items-center gap-1 self-start rounded-full bg-error/10 px-3 text-[13px] leading-none font-semibold whitespace-nowrap text-error">
+              <WarningIcon size={14} />
+              {t.care.overLimit}
+            </span>
+          )}
           <PersonPhone phone={row.master.phone} />
         </div>
         <p className="m-0 font-display text-xl font-bold text-error tabular-nums">
@@ -102,6 +109,7 @@ export default function AdminPaymentsPage() {
   const t = useT();
   const debts = useUnpaidFees();
   const pay = useMarkFeePaid();
+  const limit = debts.data?.[0]?.limit;
   return (
     <AdminScreen title={t.care.paymentsTitle}>
       <BackLink to="/admin">{t.admin.back}</BackLink>
@@ -110,6 +118,11 @@ export default function AdminPaymentsPage() {
           {t.care.paymentsTitle}
         </h1>
         <p className="m-0 text-base leading-snug text-muted">{t.care.paymentsHint}</p>
+        {limit !== undefined && (
+          <p className="m-0 text-base leading-snug text-muted tabular-nums">
+            {t.care.limitNote(priceText('FIXED', limit, t))}
+          </p>
+        )}
       </div>
       <div role="status" className="empty:hidden">
         {pay.isSuccess && (

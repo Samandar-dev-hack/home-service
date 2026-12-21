@@ -58,6 +58,7 @@ const DETAIL_KEYS = [
   'master',
   'masterNote',
   'materialsAmount',
+  'paidAmount',
   'photos',
   'review',
   'warrantyOrderId',
@@ -173,6 +174,7 @@ describe('orders', () => {
       contactPhone: customerA.phone,
       canCancel: true,
       materialsAmount: null,
+      paidAmount: null,
       masterNote: null,
       canConfirm: false,
     });
@@ -539,11 +541,15 @@ describe('orders', () => {
     const order = await place(a.agent);
     await prisma.order.update({ where: { id: order.id }, data: { masterId: master.id, status: 'ASSIGNED' } });
     const assigned = await a.agent.get(`/api/orders/${order.id}`);
-    expect(assigned.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: null });
+    expect(assigned.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: null, verified: false });
     for (const status of ['ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER', 'CONFIRMED'] as const) {
       await prisma.order.update({ where: { id: order.id }, data: { status } });
       const res = await a.agent.get(`/api/orders/${order.id}`);
-      expect(res.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: '+998901112233' });
+      expect(res.body.order.master).toEqual({
+        fullName: 'Jasur Karimov',
+        phone: '+998901112233',
+        verified: false,
+      });
     }
     const etaSetAt = new Date('2026-12-16T10:00:00.000Z');
     await prisma.order.update({
@@ -558,7 +564,34 @@ describe('orders', () => {
     });
     await prisma.order.update({ where: { id: order.id }, data: { status: 'CANCELLED' } });
     const cancelled = await a.agent.get(`/api/orders/${order.id}`);
-    expect(cancelled.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: null });
+    expect(cancelled.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: null, verified: false });
+  });
+
+  it('tells the customer whether the master was verified in person', async () => {
+    const a = await signedIn(server, customerA);
+    const master = await signedIn(server, masterA);
+    const order = await place(a.agent);
+    expect(order.master).toBeNull();
+    await prisma.order.update({ where: { id: order.id }, data: { masterId: master.id, status: 'ACCEPTED' } });
+    const unverified = await a.agent.get(`/api/orders/${order.id}`);
+    expect(unverified.body.order.master).toEqual({
+      fullName: 'Jasur Karimov',
+      phone: '+998901112233',
+      verified: false,
+    });
+    await prisma.masterProfile.update({ where: { userId: master.id }, data: { verifiedAt: new Date() } });
+    const verified = await a.agent.get(`/api/orders/${order.id}`);
+    expect(verified.body.order.master).toEqual({
+      fullName: 'Jasur Karimov',
+      phone: '+998901112233',
+      verified: true,
+    });
+    expect(JSON.stringify(verified.body)).not.toContain('verifiedAt');
+    await prisma.masterProfile.delete({ where: { userId: master.id } });
+    const gone = await a.agent.get(`/api/orders/${order.id}`);
+    expect(gone.body.order.master).toMatchObject({ verified: false });
+    await prisma.order.update({ where: { id: order.id }, data: { masterId: null, status: 'NEW' } });
+    expect((await a.agent.get(`/api/orders/${order.id}`)).body.order.master).toBeNull();
   });
 
   it('cancels with a reason in NEW, ASSIGNED and ACCEPTED and writes the history', async () => {

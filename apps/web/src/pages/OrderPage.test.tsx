@@ -79,6 +79,11 @@ describe('order page', () => {
     expect(screen.getByText(/Usta kelib ko'radi/).textContent?.replace(/ /g, ' ')).toBe(
       "Usta kelib ko'radi — 50 000 so'm",
     );
+    expect(
+      screen.getByText(
+        "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
+      ),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('switch', { name: /Shoshilinch \(\+30%\)/ }));
     expect(screen.getByText(/Usta kelib ko'radi/).textContent?.replace(/ /g, ' ')).toBe(
       "Usta kelib ko'radi — 65 000 so'm",

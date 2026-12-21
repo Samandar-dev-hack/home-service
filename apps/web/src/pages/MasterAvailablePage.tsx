@@ -5,15 +5,16 @@ import { isServiceKey, useDistricts } from '../catalog/hooks';
 import { priceText } from '../catalog/pricing';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { MasterScreen, useCardList } from '../components/CustomerScreen';
+import { DebtNotice, debtLevel } from '../components/DebtNotice';
 import { CheckIcon, PinIcon } from '../components/icons';
 import { LoadError, Loading } from '../components/QueryState';
 import { useLanguage, useT } from '../i18n/LanguageProvider';
 import { formatKm } from '../master/format';
-import { isApiCode, MASTER_PROFILE_KEY, useAvailableOrders } from '../master/hooks';
+import { isApiCode, MASTER_PROFILE_KEY, useAvailableOrders, useMasterDebt } from '../master/hooks';
 import { useMasterLocation } from '../master/location';
 import { districtName, visitLabel } from '../orders/format';
 
-export type MasterNotice = { notice?: 'taken' | 'released' } | null;
+export type MasterNotice = { notice?: 'taken' | 'released' | 'debt' } | null;
 
 function LocationLine() {
   const t = useT();
@@ -66,6 +67,8 @@ export default function MasterAvailablePage() {
   const { supported, status, locate } = location;
   const notApproved = isApiCode(orders.error, 'MASTER_NOT_APPROVED');
   const cardList = useCardList();
+  const debt = useMasterDebt();
+  const paused = debtLevel(debt.data) === 'blocked';
 
   useEffect(() => {
     if (supported && status === 'idle') {
@@ -88,14 +91,19 @@ export default function MasterAvailablePage() {
         {notice && (
           <p
             className={`pop m-0 flex items-start gap-2 rounded-[18px] p-3.5 text-base leading-snug font-semibold ${
-              notice === 'taken' ? 'bg-error/10 text-error' : 'bg-ok/12 text-ok'
+              notice === 'released' ? 'bg-ok/12 text-ok' : 'bg-error/10 text-error'
             }`}
           >
             {notice === 'released' && <CheckIcon size={18} />}
-            {notice === 'taken' ? t.errors.ORDER_TAKEN : t.master.order.released}
+            {notice === 'taken'
+              ? t.errors.ORDER_TAKEN
+              : notice === 'debt'
+                ? t.errors.DEBT_LIMIT_REACHED
+                : t.master.order.released}
           </p>
         )}
       </div>
+      <DebtNotice debt={debt.data} />
       <LocationLine />
       {orders.isPending ? (
         <Loading />
@@ -103,8 +111,12 @@ export default function MasterAvailablePage() {
         <LoadError error={orders.error} onRetry={() => orders.refetch()} />
       ) : orders.data.length === 0 ? (
         <section className="glass rise box-border flex flex-col items-center gap-2 rounded-[24px] px-5 py-8 text-center">
-          <p className="m-0 font-display text-xl font-semibold">{t.master.available.empty}</p>
-          <p className="m-0 text-base leading-snug text-muted">{t.master.available.emptyHint}</p>
+          <p className="m-0 font-display text-xl font-semibold">
+            {paused ? t.debt.paused : t.master.available.empty}
+          </p>
+          <p className="m-0 text-base leading-snug text-muted">
+            {paused ? t.debt.pausedHint : t.master.available.emptyHint}
+          </p>
         </section>
       ) : (
         <ul className={cardList}>

@@ -110,6 +110,20 @@ describe('customer categories', () => {
       ]),
     );
     expect(screen.getByText("Narx — ustaning ish haqi. Material alohida to'lanadi.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing about the inspection fee when no service of the section is priced on site', async () => {
+    mockApi(fetchMock, {
+      'GET /catalog': { services: catalog.filter((service) => service.priceKind !== 'ON_SITE') },
+    });
+    renderAt('/mijoz/xizmat/elektr');
+    await waitFor(() => expect(serviceTexts()).toHaveLength(5));
+    expect(screen.queryByText(/ko'rik haqi alohida olinmaydi/)).not.toBeInTheDocument();
   });
 
   it('opens the order page when a service is tapped', async () => {

@@ -241,6 +241,9 @@ export const uz = {
       active: (count: string) => `Faol buyurtmalari: ${count}`,
       noCandidates: "Hozir bu buyurtmaga mos bo'sh usta yo'q",
       assigned: (name: string) => `Usta belgilandi: ${name}`,
+      debtBlocked: 'Qarzi chegaradan oshgan',
+      customerPaid: (amount: string) => `Mijoz to'lagan: ${amount}`,
+      overpaid: (amount: string) => `Kutilgandan ${amount} ko'p`,
       actors: {
         CUSTOMER: 'Mijoz',
         MASTER: 'Usta',
@@ -409,7 +412,7 @@ export const uz = {
     trust: {
       price: 'Narx oldindan',
       material: 'Material alohida',
-      checked: 'Usta tekshirilgan',
+      checked: 'Usta shaxsan tekshirilgan',
     },
     urgent: 'Shoshilinch chaqiruv',
     urgentHint: 'Uchqun, hid, suv toshqini · +30%',
@@ -466,7 +469,7 @@ export const uz = {
       quote: {
         question: 'Katta ishda narx qanday kelishiladi?',
         answer:
-          "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish haqini smeta qilib yuboradi. Tasdiqlasangiz, usta ishni boshlaydi. Rad etsangiz, buyurtma bekor qilinadi va faqat ko'rik haqi to'lanadi.",
+          "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish haqini smeta qilib yuboradi. Tasdiqlasangiz, usta ishni boshlaydi. Rad etsangiz, buyurtma bekor qilinadi va faqat ko'rik haqi to'lanadi. Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
       },
       payment: {
         question: "Pulni qanday to'layman?",
@@ -476,7 +479,7 @@ export const uz = {
       warranty: {
         question: 'Kafolat bormi?',
         answer:
-          "Ha, tasdiqlangan ishga 30 kun kafolat beriladi. Muammo qaytsa, buyurtma sahifasida «Kafolat bo'yicha chaqirish»ni bosing — usta bepul keladi.",
+          "Ha, tasdiqlangan ishga 30 kun kafolat beriladi. Muammo qaytsa, buyurtma sahifasida «Kafolat bo'yicha chaqirish»ni bosing — usta bepul keladi. Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.",
       },
       complaint: {
         question: "Usta ishidan norozi bo'lsam-chi?",
@@ -504,7 +507,7 @@ export const uz = {
     },
     stepDone: 'tayyor',
     feeTitle: (amount: string) => `Usta kelib ko'radi — ${amount} so'm`,
-    feeNote: 'Ish bajarilsa, bu summa ish narxidan ayiriladi',
+    feeNote: "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
     photoAlt: (n: string) => `${n}-rasm`,
     photoTooBig: "Rasm 5 MB dan katta bo'lmasin",
     danger: "Hid yoki uchqun bo'lsa — avval avtomatni o'chiring",
@@ -588,6 +591,11 @@ export const uz = {
     masterNote: 'Usta izohi',
     confirm: 'Ish bajarildi — tasdiqlayman',
     confirmedThanks: 'Rahmat! Ish tasdiqlandi',
+    confirmTitle: 'Ishni tasdiqlaysizmi?',
+    paidAmount: "Jami qancha to'ladingiz? (ixtiyoriy)",
+    paidAmountHint: 'Ish haqi va material bilan birga. Bu narxlarni nazorat qilishimizga yordam beradi',
+    verified: 'Shaxsan tekshirilgan',
+    verifiedHint: "Pasporti ko'rilgan, mahorati tekshirilgan, shartnoma imzolangan",
   },
   profile: {
     title: 'Profil',
@@ -687,6 +695,8 @@ export const uz = {
     open: (id: string) => `Kafolat chaqiruvi: №${id}`,
     created: 'Kafolat chaqiruvi yuborildi. Usta bepul keladi',
     assignedNote: 'Kafolat: asl ustaga belgilandi',
+    scope:
+      'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
   },
   earnings: {
     nav: 'Daromad',
@@ -705,6 +715,17 @@ export const uz = {
     paid: "To'langan",
     notPaid: "To'lanmagan",
     empty: "Hali bajarilgan ish yo'q",
+  },
+  debt: {
+    warn: (amount: string, limit: string) =>
+      `Platforma ulushi: ${amount} to'lanmagan. ${limit}ga yetsa, yangi buyurtmalar to'xtaydi`,
+    toEarnings: 'Daromad sahifasini ochish',
+    blockedTitle: (amount: string, limit: string) => `Qarz chegaradan oshdi: ${amount} / ${limit}`,
+    blockedText: "Yangi buyurtmalar to'lagandan keyin ochiladi",
+    howToPay: "Ulushni adminga to'lang — to'lov belgilangach ro'yxat o'zi ochiladi",
+    paused: "Yangi buyurtmalar to'xtatilgan",
+    pausedHint: "Qarz to'langach ro'yxat o'zi ochiladi",
+    limit: (amount: string) => `Chegara: ${amount}`,
   },
   care: {
     complaintsLink: 'Shikoyatlar',
@@ -727,6 +748,8 @@ export const uz = {
     markPaidLabel: (id: string) => `№${id} ulushi to'landi`,
     paidDone: (id: string) => `№${id} ulushi to'landi deb belgilandi`,
     noDebt: "To'lanmagan ulush yo'q",
+    overLimit: 'Chegaradan oshgan',
+    limitNote: (amount: string) => `Qarz chegarasi: ${amount}. Oshsa, usta yangi buyurtma ololmaydi`,
     unpaidLabel: (amount: string) => `To'lanmagan ulush: ${amount} so'm`,
   },
   legal: {
@@ -868,6 +891,7 @@ export const uz = {
           title: 'Kafolat',
           paragraphs: [
             "Tasdiqlangan ishga 30 kun kafolat beriladi. Shu ish bo'yicha muammo qaytsa, buyurtma sahifasida «Kafolat bo'yicha chaqirish»ni bosing — o'sha usta bepul keladi. Boshqa nosozlik — yangi buyurtma.",
+            'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
           ],
         },
         {
@@ -1004,5 +1028,9 @@ export const uz = {
     MASTER_NOT_ACTIVE: "Faqat faol ustani to'xtatish mumkin",
     MASTER_NOT_SUSPENDED: "Usta to'xtatilmagan",
     REASON_INVALID: 'Sababni yozing (3–300 belgi)',
+    DEBT_LIMIT_REACHED:
+      "Platforma ulushi bo'yicha qarzingiz chegaradan oshdi. To'lagach yangi buyurtmalar ochiladi",
+    MASTER_DEBT_LIMIT: 'Ustaning platforma oldidagi qarzi chegaradan oshgan',
+    PAID_AMOUNT_INVALID: "To'lagan summani to'g'ri kiriting",
   },
 };

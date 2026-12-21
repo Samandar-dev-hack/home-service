@@ -80,7 +80,7 @@ export type OrderDetail = OrderSummary & {
   warrantyOrderId: number | null;
   warrantyUntil: string | null;
   canCallWarranty: boolean;
-  master: { fullName: string; phone: string | null } | null;
+  master: { fullName: string; phone: string | null; verified: boolean } | null;
   etaMinutes: number | null;
   etaSetAt: string | null;
   cancelReason: string | null;
@@ -88,6 +88,7 @@ export type OrderDetail = OrderSummary & {
   canCancel: boolean;
   canConfirm: boolean;
   materialsAmount: number | null;
+  paidAmount: number | null;
   masterNote: string | null;
   latitude: number | null;
   longitude: number | null;

@@ -2,23 +2,26 @@ import { useId, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { serviceTitle } from '../admin/format';
 import { formatAmount } from '../catalog/categories';
+import { priceText } from '../catalog/pricing';
 import { MasterScreen } from '../components/CustomerScreen';
+import { DebtNotice } from '../components/DebtNotice';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
-import { useMasterEarnings } from '../master/hooks';
+import { useMasterEarnings, useMasterProfile } from '../master/hooks';
 import type { Earnings } from '../master/types';
 import { formatDate } from '../orders/format';
 
-function Totals({ totals }: { totals: Earnings['totals'] }) {
+function Totals({ totals, limit }: { totals: Earnings['totals']; limit: number | undefined }) {
   const t = useT();
   const items = [
-    { label: t.earnings.work, value: totals.work, tone: 'text-ink' },
-    { label: t.earnings.fees, value: totals.fees, tone: 'text-ink' },
-    { label: t.earnings.net, value: totals.net, tone: 'text-ok' },
+    { label: t.earnings.work, value: totals.work, tone: 'text-ink', limit: undefined },
+    { label: t.earnings.fees, value: totals.fees, tone: 'text-ink', limit: undefined },
+    { label: t.earnings.net, value: totals.net, tone: 'text-ok', limit: undefined },
     {
       label: t.earnings.unpaid,
       value: totals.unpaidFees,
       tone: totals.unpaidFees > 0 ? 'text-error' : 'text-ink',
+      limit,
     },
   ];
   return (
@@ -29,6 +32,11 @@ function Totals({ totals }: { totals: Earnings['totals'] }) {
           <span className={`font-display text-lg leading-tight font-bold tabular-nums ${item.tone}`}>
             {t.categories.price.fixed(formatAmount(item.value))}
           </span>
+          {item.limit !== undefined && (
+            <span className="text-sm text-muted tabular-nums">
+              {t.debt.limit(priceText('FIXED', item.limit, t))}
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -38,6 +46,7 @@ function Totals({ totals }: { totals: Earnings['totals'] }) {
 export default function MasterEarningsPage() {
   const t = useT();
   const earnings = useMasterEarnings();
+  const debt = useMasterProfile().data?.debt;
   const ordersId = useId();
   return (
     <MasterScreen title={t.earnings.title}>
@@ -53,7 +62,8 @@ export default function MasterEarningsPage() {
         <LoadError error={earnings.error} onRetry={() => earnings.refetch()} />
       ) : (
         <>
-          <Totals totals={earnings.data.totals} />
+          <DebtNotice debt={debt} link={false} />
+          <Totals totals={earnings.data.totals} limit={debt?.limit} />
           {earnings.data.orders.length === 0 ? (
             <p className="m-0 text-base text-muted">{t.earnings.empty}</p>
           ) : (

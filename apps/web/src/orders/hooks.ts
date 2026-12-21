@@ -51,8 +51,13 @@ export function useCancelOrder(id: number) {
 export function useConfirmOrder(id: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () =>
-      (await api<{ order: OrderDetail }>(`/orders/${id}/confirm`, { method: 'POST' })).order,
+    mutationFn: async (paidAmount: number | undefined) =>
+      (
+        await api<{ order: OrderDetail }>(`/orders/${id}/confirm`, {
+          method: 'POST',
+          body: paidAmount === undefined ? undefined : { paidAmount },
+        })
+      ).order,
     onSuccess: (order) => {
       queryClient.setQueryData(['orders', id], order);
       return queryClient.invalidateQueries({ queryKey: ['orders'], exact: true });

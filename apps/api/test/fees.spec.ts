@@ -145,11 +145,15 @@ describe('fees and earnings', () => {
         {
           master: { id: b.id, fullName: 'Bobur Aliyev', phone: masterB.phone },
           unpaidTotal: 48_000,
+          limit: 300_000,
+          blocked: false,
           orders: [order(b1, 320_000, 48_000)],
         },
         {
           master: { id: a.id, fullName: 'Jasur Karimov', phone: masterA.phone },
           unpaidTotal: 21_000,
+          limit: 300_000,
+          blocked: false,
           orders: [order(a2, 78_000, 12_000), order(a1, 60_000, 9_000)],
         },
       ],

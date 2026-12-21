@@ -9,6 +9,7 @@ import {
   toReview,
 } from '../orders/order.view';
 import { PERSON_SELECT, livePhone } from '../common/person';
+import { MasterDebt } from './debt';
 import { ACTIVE_STATUSES } from './master-access';
 
 export const PROFILE_INCLUDE = {
@@ -48,6 +49,8 @@ export type MasterProfileView = {
   appliedAt: string | null;
   rating: Rating;
 };
+
+export type OwnProfileView = MasterProfileView & { debt: MasterDebt };
 
 export type Rating = { average: number | null; count: number };
 

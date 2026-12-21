@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
+import { serviceTitle } from '../admin/format';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
+import { formatAmount } from '../catalog/categories';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
 import { INSPECTION_FEE, priceText, shownPriceKind, urgentSurcharge } from '../catalog/pricing';
 import { Button } from '../components/Button';
@@ -11,6 +13,7 @@ import { Dialog } from '../components/Dialog';
 import { FormError } from '../components/FormError';
 import {
   CheckIcon,
+  Chevron,
   CloseIcon,
   MapIcon,
   PhoneIcon,
@@ -28,6 +31,7 @@ import { FreeWarrantyPrice, WarrantyBadge, WarrantyLinks } from '../components/W
 import { WorkPhotosSection } from '../components/WorkPhotos';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
+import { digitsOnly } from '../master/format';
 import { districtName, formatDate, formatTime, initialsOf, mapLink, visitLabel } from '../orders/format';
 import {
   useAnswerQuote,
@@ -174,6 +178,34 @@ function EtaCard({ minutes, setAt }: { minutes: number; setAt: string | null }) 
   );
 }
 
+function VerifiedBadge() {
+  const t = useT();
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-11 items-center self-start border-0 bg-transparent p-0 font-sans"
+      >
+        <span className="inline-flex h-7 items-center gap-1 rounded-full bg-ok/15 pr-1.5 pl-3 text-[13px] leading-none font-semibold whitespace-nowrap text-ok">
+          <CheckIcon size={14} />
+          {t.orders.verified}
+          <Chevron className={`size-4 transition-transform duration-200 ${open ? 'rotate-90' : ''}`} />
+        </span>
+      </button>
+      {open && (
+        <p id={id} className="m-0 text-sm leading-snug text-muted">
+          {t.orders.verifiedHint}
+        </p>
+      )}
+    </>
+  );
+}
+
 function MasterCard({ order }: { order: OrderDetail }) {
   const t = useT();
   if (!order.master) {
@@ -190,6 +222,7 @@ function MasterCard({ order }: { order: OrderDetail }) {
           <p className="m-0 text-sm text-muted">
             {t.orders.master} · {t.categories.titles[order.category]}
           </p>
+          {order.master.verified && <VerifiedBadge />}
         </div>
       </div>
       {order.master.phone && (
@@ -231,21 +264,105 @@ function CancelDialog({
   );
 }
 
-function ConfirmWork({ orderId, onDone }: { orderId: number; onDone: () => void }) {
+const PAID_MAX = 100_000_000;
+
+function ConfirmDialog({
+  order,
+  confirm,
+  onClose,
+  onDone,
+}: {
+  order: OrderDetail;
+  confirm: ReturnType<typeof useConfirmOrder>;
+  onClose: () => void;
+  onDone: () => void;
+}) {
   const t = useT();
-  const confirm = useConfirmOrder(orderId);
+  const ids = useId();
+  const [amount, setAmount] = useState('');
+  const [tooBig, setTooBig] = useState(false);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const hintId = `${ids}-hint`;
+  const errorId = `${ids}-error`;
+  const pending = confirm.isPending;
+  const refused =
+    tooBig || (confirm.error instanceof ApiError && confirm.error.code === 'PAID_AMOUNT_INVALID');
+  const message = tooBig
+    ? t.errors.PAID_AMOUNT_INVALID
+    : confirm.error
+      ? errorText(confirm.error, t)
+      : undefined;
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (pending) {
+      return;
+    }
+    const paid = amount ? Number(amount) : undefined;
+    if (paid !== undefined && paid > PAID_MAX) {
+      setTooBig(true);
+      fieldRef.current?.focus();
+      return;
+    }
+    confirm.mutate(paid, { onSuccess: onDone });
+  };
+
   return (
-    <div className="flex flex-col gap-2">
-      <FormError message={confirm.error ? errorText(confirm.error, t) : undefined} />
-      <Button
-        variant="primary"
-        busy={confirm.isPending}
-        disabled={confirm.isPending}
-        onClick={() => confirm.mutate(undefined, { onSuccess: onDone })}
-      >
-        {t.orders.confirm}
-      </Button>
-    </div>
+    <Dialog title={t.orders.confirmTitle} busy={pending} onClose={onClose} initialFocus={summaryRef}>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <div
+          ref={summaryRef}
+          tabIndex={-1}
+          className="flex flex-col gap-1 rounded-[16px] bg-brand-tint p-3.5 text-ink outline-none"
+        >
+          <p className="m-0 text-base leading-snug font-semibold">{serviceTitle(order.serviceKey, t)}</p>
+          <p className="m-0 text-sm tabular-nums">
+            {order.warrantyOf !== null ? t.warranty.free : t.earnings.workLine(formatAmount(order.total))}
+          </p>
+          {order.materialsAmount !== null && (
+            <p className="m-0 text-sm tabular-nums">
+              {t.orders.materialsLine(formatAmount(order.materialsAmount))}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={`${ids}-paid`}
+            className="text-[11px] font-semibold tracking-[0.08em] text-brand-ink uppercase"
+          >
+            {t.orders.paidAmount}
+          </label>
+          <input
+            ref={fieldRef}
+            id={`${ids}-paid`}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={amount ? formatAmount(Number(amount)) : ''}
+            onChange={(event) => {
+              setAmount(digitsOnly(event.target.value).slice(0, 12));
+              setTooBig(false);
+            }}
+            aria-describedby={refused ? `${hintId} ${errorId}` : hintId}
+            aria-invalid={refused || undefined}
+            className="box-border h-14 w-full rounded-[14px] border border-line-strong bg-surface/75 px-4 text-lg font-semibold text-ink tabular-nums outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+          />
+          <p id={hintId} className="m-0 text-sm leading-snug text-muted">
+            {t.orders.paidAmountHint}
+          </p>
+        </div>
+        <FormError id={errorId} message={message} />
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="outline" onClick={onClose} disabled={pending}>
+            {t.orders.cancelClose}
+          </Button>
+          <Button type="submit" variant="primary" busy={pending} disabled={pending}>
+            {t.quote.approve}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
@@ -462,6 +579,7 @@ function WarrantyCard({ until, onCall }: { until: string; onCall: () => void }) 
           <p className="m-0 text-sm text-muted">{t.warranty.daysLeft(String(daysLeft))}</p>
         </div>
       </div>
+      <p className="m-0 text-sm leading-snug text-muted">{t.warranty.scope}</p>
       <Button variant="outline" onClick={onCall}>
         {t.warranty.call}
       </Button>
@@ -542,10 +660,12 @@ function OrderStatus({ id }: { id: string | undefined }) {
   const title = t.orders.number(String(id ?? ''));
   const order = useOrder(orderId);
   const answer = useAnswerQuote(orderId);
+  const confirm = useConfirmOrder(orderId);
   const districts = useDistricts();
   const location = useLocation();
   const arrival = location.state as ArrivalState;
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [quoteApproved, setQuoteApproved] = useState(false);
   const [reviewed, setReviewed] = useState(false);
@@ -687,13 +807,15 @@ function OrderStatus({ id }: { id: string | undefined }) {
         srcOf={(photoId) => `/api/orders/${data.id}/work-photos/${photoId}`}
       />
       {data.canConfirm && (
-        <ConfirmWork
-          orderId={data.id}
-          onDone={() => {
-            setConfirmed(true);
-            headingRef.current?.focus();
+        <Button
+          variant="primary"
+          onClick={() => {
+            confirm.reset();
+            setConfirmOpen(true);
           }}
-        />
+        >
+          {t.orders.confirm}
+        </Button>
       )}
       <div role="status">
         {confirmed && (
@@ -824,6 +946,18 @@ function OrderStatus({ id }: { id: string | undefined }) {
         )}
       </div>
 
+      {confirmOpen && (
+        <ConfirmDialog
+          order={data}
+          confirm={confirm}
+          onClose={() => setConfirmOpen(false)}
+          onDone={() => {
+            setConfirmOpen(false);
+            setConfirmed(true);
+            setTimeout(() => headingRef.current?.focus());
+          }}
+        />
+      )}
       {warrantyOpen && (
         <WarrantyDialog
           orderId={data.id}

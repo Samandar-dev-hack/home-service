@@ -17,6 +17,8 @@ import { pause } from '../motion';
 import { districtName, formatDate, visitLabel } from '../orders/format';
 import type { MasterNotice } from './MasterAvailablePage';
 
+const LEAVING_CODES = ['ORDER_TAKEN', 'DEBT_LIMIT_REACHED'];
+
 function LockIcon() {
   return (
     <svg
@@ -95,6 +97,9 @@ export default function MasterAvailableOrderPage() {
       onError: (error) => {
         if (isApiCode(error, 'ORDER_TAKEN')) {
           navigate('/usta', { replace: true, state: { notice: 'taken' } satisfies MasterNotice });
+        }
+        if (isApiCode(error, 'DEBT_LIMIT_REACHED')) {
+          navigate('/usta', { replace: true, state: { notice: 'debt' } satisfies MasterNotice });
         }
       },
     });
@@ -190,7 +195,11 @@ export default function MasterAvailableOrderPage() {
       </p>
 
       <FormError
-        message={take.error && !isApiCode(take.error, 'ORDER_TAKEN') ? errorText(take.error, t) : undefined}
+        message={
+          take.error && !LEAVING_CODES.some((code) => isApiCode(take.error, code))
+            ? errorText(take.error, t)
+            : undefined
+        }
       />
       <Button
         variant="primary"

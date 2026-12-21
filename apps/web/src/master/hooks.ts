@@ -22,10 +22,24 @@ export function isApiCode(error: unknown, code: string): boolean {
   return error instanceof ApiError && error.code === code;
 }
 
+async function fetchMasterProfile(): Promise<MasterProfile> {
+  return (await api<{ profile: MasterProfile }>('/master/profile')).profile;
+}
+
 export function useMasterProfile() {
   return useQuery({
     queryKey: MASTER_PROFILE_KEY,
-    queryFn: async () => (await api<{ profile: MasterProfile }>('/master/profile')).profile,
+    queryFn: fetchMasterProfile,
+    refetchInterval: (query) => (query.state.data?.debt?.blocked ? ORDER_REFRESH_MS : false),
+  });
+}
+
+export function useMasterDebt() {
+  return useQuery({
+    queryKey: MASTER_PROFILE_KEY,
+    queryFn: fetchMasterProfile,
+    refetchInterval: ORDER_REFRESH_MS,
+    select: (profile) => profile.debt,
   });
 }
 
@@ -74,6 +88,10 @@ export function useTakeOrder() {
         return queryClient.invalidateQueries({ queryKey: AVAILABLE_KEY });
       }
       if (isApiCode(error, 'MASTER_NOT_APPROVED')) {
+        return queryClient.invalidateQueries({ queryKey: MASTER_PROFILE_KEY });
+      }
+      if (isApiCode(error, 'DEBT_LIMIT_REACHED')) {
+        void queryClient.invalidateQueries({ queryKey: AVAILABLE_KEY });
         return queryClient.invalidateQueries({ queryKey: MASTER_PROFILE_KEY });
       }
     },

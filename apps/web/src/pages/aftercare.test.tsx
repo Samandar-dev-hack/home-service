@@ -10,7 +10,7 @@ const user = userEvent.setup();
 
 const DAY = 24 * 3_600_000;
 
-const jasur = { fullName: 'Jasur Karimov', phone: '+998901112233' };
+const jasur = { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true };
 
 function confirmed(overrides: Partial<OrderDetail> = {}): OrderDetail {
   return orderDetail({
@@ -187,6 +187,9 @@ describe('calling the master back under warranty', () => {
     const router = renderAt('/mijoz/buyurtmalar/9');
     const card = await screen.findByRole('region', { name: 'Kafolat' });
     expect(card).toHaveTextContent('Kafolat: yana 12 kun');
+    expect(card).toHaveTextContent(
+      'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
+    );
     await user.click(within(card).getByRole('button', { name: "Kafolat bo'yicha chaqirish" }));
     const dialog = screen.getByRole('dialog', { name: "Kafolat bo'yicha chaqirish" });
     const text = within(dialog).getByLabelText('Qanday muammo qaytdi?');

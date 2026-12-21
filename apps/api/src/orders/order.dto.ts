@@ -127,6 +127,22 @@ export function parseCancelReason(body: unknown): string {
   return trimmed;
 }
 
+const PAID_AMOUNT_MAX = 100_000_000;
+
+export function parsePaidAmount(body: unknown): number | null {
+  const { paidAmount } = asRecord(body);
+  if (!isPresent(paidAmount)) return null;
+  if (
+    typeof paidAmount !== 'number' ||
+    !Number.isInteger(paidAmount) ||
+    paidAmount < 0 ||
+    paidAmount > PAID_AMOUNT_MAX
+  ) {
+    throw orderError('PAID_AMOUNT_INVALID');
+  }
+  return paidAmount;
+}
+
 const STARS_MIN = 1;
 const STARS_MAX = 5;
 const REVIEW_COMMENT_MAX = 300;

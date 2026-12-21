@@ -23,7 +23,7 @@ import { Earnings, MasterEarningsService } from './master-earnings.service';
 import { MasterOrdersService } from './master-orders.service';
 import { MasterProfileService } from './master-profile.service';
 import { parseLocation, parseProfile } from './master.dto';
-import { AvailableOrder, MasterOrder, MasterOrderSummary, MasterProfileView } from './master.view';
+import { AvailableOrder, MasterOrder, MasterOrderSummary, OwnProfileView } from './master.view';
 import { WorkPhotosService } from './work-photos.service';
 
 @Controller('master')
@@ -38,7 +38,7 @@ export class MasterController {
   ) {}
 
   @Get('profile')
-  async profile(@CurrentUser() user: SessionUser): Promise<{ profile: MasterProfileView }> {
+  async profile(@CurrentUser() user: SessionUser): Promise<{ profile: OwnProfileView }> {
     return { profile: await this.profiles.get(user.id) };
   }
 
@@ -46,7 +46,7 @@ export class MasterController {
   async updateProfile(
     @CurrentUser() user: SessionUser,
     @Body() body: unknown,
-  ): Promise<{ profile: MasterProfileView }> {
+  ): Promise<{ profile: OwnProfileView }> {
     return { profile: await this.profiles.update(user.id, parseProfile(body)) };
   }
 

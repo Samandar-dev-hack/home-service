@@ -83,6 +83,15 @@ describe('help page', () => {
     expect(prices).toHaveAttribute('open');
     expect(prices).toHaveTextContent('50 000');
     expect(questions[7].closest('details')).toHaveTextContent('15%');
+    expect(questions[3].closest('details')).toHaveTextContent(
+      "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
+    );
+    expect(questions[5].closest('details')).toHaveTextContent(
+      'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
+    );
+    expect(questions[7].closest('details')).toHaveTextContent(
+      'shaxsan uchrashamiz, pasport va mahoratni tekshiramiz',
+    );
   });
 
   it('is linked from the customer profile and leads back home', async () => {

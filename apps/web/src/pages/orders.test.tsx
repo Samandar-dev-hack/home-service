@@ -77,7 +77,7 @@ describe('order status page', () => {
         order: orderDetail({
           status: 'ACCEPTED',
           events: events('NEW', 'ASSIGNED', 'ACCEPTED'),
-          master: { fullName: 'Jasur Karimov', phone: '+998901112233' },
+          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
         }),
       },
     });
@@ -107,7 +107,7 @@ describe('order status page', () => {
         order: orderDetail({
           status: 'ON_THE_WAY',
           events: events('NEW', 'ASSIGNED', 'ACCEPTED', 'ON_THE_WAY'),
-          master: { fullName: 'Jasur Karimov', phone: null },
+          master: { fullName: 'Jasur Karimov', phone: null, verified: false },
           etaMinutes: 25,
           etaSetAt: minutesAgo(5),
           canCancel: false,
@@ -250,7 +250,7 @@ describe('confirming the finished work', () => {
     const done = orderDetail({
       status: 'DONE_BY_MASTER',
       events: events('NEW', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER'),
-      master: { fullName: 'Jasur Karimov', phone: '+998901112233' },
+      master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
       canCancel: false,
       canConfirm: true,
       materialsAmount: 25000,
@@ -274,6 +274,11 @@ describe('confirming the finished work', () => {
     );
     expect(screen.getByText('Rozetka almashtirildi')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ish bajarildi — tasdiqlayman' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Ishni tasdiqlaysizmi?' })).getByRole('button', {
+        name: 'Tasdiqlash',
+      }),
+    );
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Ish bajarildi — tasdiqlayman' })).not.toBeInTheDocument(),
     );
@@ -301,7 +306,10 @@ describe('confirming the finished work', () => {
     });
     renderAt('/mijoz/buyurtmalar/9');
     await user.click(await screen.findByRole('button', { name: 'Ish bajarildi — tasdiqlayman' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent("Buyurtma holati o'zgargan");
+    const dialog = screen.getByRole('dialog', { name: 'Ishni tasdiqlaysizmi?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Tasdiqlash' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent("Buyurtma holati o'zgargan");
+    expect(within(dialog).getByRole('textbox')).not.toHaveAttribute('aria-invalid');
   });
 });
 

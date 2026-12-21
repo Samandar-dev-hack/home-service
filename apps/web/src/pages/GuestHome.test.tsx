@@ -57,6 +57,11 @@ describe('guest home', () => {
       '/royxatdan-otish',
     );
     expect(screen.getByRole('link', { name: 'Kirish' })).toHaveAttribute('href', '/kirish');
+    expect(
+      within(screen.getByRole('list', { name: 'Nega biz' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toContain('Usta shaxsan tekshirilgan');
     expect(screen.getByRole('link', { name: 'Yordam va savollar' })).toHaveAttribute('href', '/yordam');
     expect(screen.queryByRole('button', { name: 'Chiqish' })).not.toBeInTheDocument();
   });

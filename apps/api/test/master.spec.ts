@@ -191,6 +191,7 @@ describe('master', () => {
           documents: [],
           appliedAt: null,
           rating: { average: null, count: 0 },
+          debt: { amount: 0, limit: 300_000, blocked: false },
         },
       });
     });
@@ -211,6 +212,7 @@ describe('master', () => {
           documents: [],
           appliedAt: null,
           rating: { average: null, count: 0 },
+          debt: { amount: 0, limit: 300_000, blocked: false },
         },
       });
       const again = await agent.put('/api/master/profile').send({ districtIds: [olmazor] });
@@ -473,7 +475,11 @@ describe('master', () => {
       expect((await master.agent.get(`/api/master/orders/${orderId}`)).body).toEqual(res.body);
       expect((await master.agent.get('/api/master/orders/available')).body.orders).toEqual([]);
       const seen = await customer.agent.get(`/api/orders/${orderId}`);
-      expect(seen.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: masterA.phone });
+      expect(seen.body.order.master).toEqual({
+        fullName: 'Jasur Karimov',
+        phone: masterA.phone,
+        verified: false,
+      });
       const repeat = await master.agent.post(`/api/master/orders/${orderId}/take`);
       expect(repeat.status).toBe(200);
       expect(await prisma.orderEvent.count({ where: { orderId, status: 'ACCEPTED' } })).toBe(1);
