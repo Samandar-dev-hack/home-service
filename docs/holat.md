@@ -12,7 +12,10 @@ ish push qilinadi. **MVP internetda** (2026-12-20): https://homeservice.93-127-1
 Virtarix VPS'i, nginx + PM2 (`home-service-api`, faqat `127.0.0.1:4020`), sayt `/var/www/home-service`, rasmlar
 `/var/lib/home-service/uploads`, baza `home_service` (PostgreSQL 16). Yangilash: serverda
 `bash /root/home-service-update.sh` (git pull, build, migratsiya, qayta yoqish). Zaxira har kecha 01:10 —
-`/root/backups/home-service` (14 kun).
+`/root/backups/home-service` (14 kun). **Avtomatik yangilash** (2026-12-21, Samandar so'rovi): har kuni Toshkent
+vaqti 03:00 da systemd taymer `home-service-update.timer` → `/root/home-service-auto-update.sh`: GitHub `main` da
+yangi commit bo'lsa zaxira oladi, yangilaydi, `/api/health` ni tekshiradi; ishlamasa eski commitga qaytaradi.
+Jurnal: `/root/backups/home-service/auto-update.log`. Ya'ni `main` ga push qilingan narsa ertasi kuni tongda serverda.
 
 ## Hujjatlar
 
