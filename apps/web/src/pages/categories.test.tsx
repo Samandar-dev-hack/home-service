@@ -14,6 +14,7 @@ const master: SessionUser = {
   fullName: 'Usta',
   role: 'MASTER',
   masterStatus: 'APPROVED',
+  mustChangePassword: false,
 };
 
 const plumbingServices = [

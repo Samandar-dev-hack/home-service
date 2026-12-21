@@ -16,7 +16,6 @@ export type MasterProfile = {
 };
 
 export type MasterProfileInput = {
-  categories: CategorySlug[];
   districtIds: number[];
   about: string;
 };

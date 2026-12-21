@@ -1,23 +1,26 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import './app.css';
+import { createQueryClient } from './api/queryClient';
 import { isFullWidthPath, PhoneFrameGate, shouldReframe } from './components/PhoneShell';
 import { Splash } from './components/Splash';
 import { loadDictionary } from './i18n';
 import { savedLanguage } from './i18n/LanguageProvider';
+import { isPanelHost } from './panel/host';
 import { registerServiceWorker } from './pwa/register';
-import { appRoutes } from './routes';
+import { appRoutes, panelRoutes } from './routes';
 
-const queryClient = new QueryClient();
+const queryClient = createQueryClient();
+const panel = isPanelHost();
 
 function App() {
-  const [router] = useState(() => createBrowserRouter(appRoutes));
+  const [router] = useState(() => createBrowserRouter(panel ? panelRoutes : appRoutes));
   useEffect(() => {
-    if (!isFullWidthPath(window.location.pathname)) {
+    if (panel || !isFullWidthPath(window.location.pathname)) {
       return;
     }
     return router.subscribe((state) => {
@@ -29,7 +32,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <Splash />
+      {!panel && <Splash />}
     </QueryClientProvider>
   );
 }

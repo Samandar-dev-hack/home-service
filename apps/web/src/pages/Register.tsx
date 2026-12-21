@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { errorText } from '../api/errors';
-import { useRegister, type RegisterInput } from '../auth/hooks';
+import { useRegister } from '../auth/hooks';
 import { nextFor, withNext } from '../auth/next';
 import { clearWelcome, markWelcome } from '../auth/welcome';
 import { AuthLayout } from '../components/AuthLayout';
@@ -12,8 +12,6 @@ import { PasswordStrength } from '../components/PasswordStrength';
 import { useT } from '../i18n/LanguageProvider';
 import { pause } from '../motion';
 
-type RegisterRole = RegisterInput['role'];
-
 const nameErrors = ['NAME_INVALID'];
 const phoneErrors = ['PHONE_INVALID', 'PHONE_TAKEN'];
 const passwordErrors = ['PASSWORD_SHORT', 'PASSWORD_LONG'];
@@ -21,7 +19,6 @@ const passwordErrors = ['PASSWORD_SHORT', 'PASSWORD_LONG'];
 export default function Register() {
   const t = useT();
   const errorId = useId();
-  const [role, setRole] = useState<RegisterRole>('CUSTOMER');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -46,7 +43,7 @@ export default function Register() {
       return;
     }
     register.mutate(
-      { phone, password, fullName, role },
+      { phone, password, fullName },
       {
         onSuccess: ({ user }) => navigate(nextFor(user.role, next) ?? '/salom', { replace: true }),
         onError: clearWelcome,
@@ -57,11 +54,6 @@ export default function Register() {
   const message = register.error ? errorText(register.error, t) : undefined;
   const phase = created ? 'done' : register.isPending ? 'checking' : 'idle';
 
-  const roles: { value: RegisterRole; label: string }[] = [
-    { value: 'CUSTOMER', label: t.register.roleCustomer },
-    { value: 'MASTER', label: t.register.roleMaster },
-  ];
-
   return (
     <AuthLayout
       title={t.register.title}
@@ -70,25 +62,6 @@ export default function Register() {
       shake={register.isError ? register.submittedAt : 0}
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <fieldset className="m-0 grid grid-cols-2 gap-3 border-0 p-0">
-          <legend className="sr-only">{t.register.roleLegend}</legend>
-          {roles.map((item) => (
-            <label
-              key={item.value}
-              className="box-border flex min-h-12 min-w-0 cursor-pointer items-center gap-2 press rounded-[14px] border border-line bg-surface/75 px-3 py-2 text-sm leading-tight font-semibold has-[:checked]:border-brand-ink has-[:checked]:bg-ground"
-            >
-              <input
-                type="radio"
-                name="role"
-                value={item.value}
-                checked={role === item.value}
-                onChange={() => setRole(item.value)}
-                className="size-5 shrink-0 accent-brand"
-              />
-              {item.label}
-            </label>
-          ))}
-        </fieldset>
         <Field
           label={t.register.fullName}
           name="fullName"

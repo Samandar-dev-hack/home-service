@@ -17,36 +17,41 @@ enum MasterStatus {
   PENDING
   APPROVED
   REJECTED
+  SUSPENDED
 }
 
 model User {
-  id             Int            @id @default(autoincrement())
-  phone          String         @unique
-  passwordHash   String
-  fullName       String
-  role           Role
-  sessionVersion Int            @default(0)
-  deletedAt      DateTime?
-  createdAt      DateTime       @default(now())
-  masterProfile  MasterProfile?
-  addresses      Address[]
-  orders         Order[]        @relation("CustomerOrders")
-  masterOrders   Order[]        @relation("MasterOrders")
-  orderEvents    OrderEvent[]
-  reviews        Review[]
+  id                 Int            @id @default(autoincrement())
+  phone              String         @unique
+  passwordHash       String
+  fullName           String
+  role               Role
+  sessionVersion     Int            @default(0)
+  mustChangePassword Boolean        @default(false)
+  deletedAt          DateTime?
+  createdAt          DateTime       @default(now())
+  masterProfile      MasterProfile?
+  addresses          Address[]
+  orders             Order[]        @relation("CustomerOrders")
+  masterOrders       Order[]        @relation("MasterOrders")
+  orderEvents        OrderEvent[]
+  reviews            Review[]
 }
 
 model MasterProfile {
-  id         Int               @id @default(autoincrement())
-  userId     Int               @unique
-  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status     MasterStatus      @default(PENDING)
-  categories ServiceCategory[] @default([])
-  about      String            @default("")
-  appliedAt  DateTime?
-  createdAt  DateTime          @default(now())
-  districts  MasterDistrict[]
-  documents  MasterDocument[]
+  id            Int               @id @default(autoincrement())
+  userId        Int               @unique
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status        MasterStatus      @default(PENDING)
+  categories    ServiceCategory[] @default([])
+  about         String            @default("")
+  appliedAt     DateTime?
+  verifiedAt    DateTime?
+  suspendedAt   DateTime?
+  suspendReason String?
+  createdAt     DateTime          @default(now())
+  districts     MasterDistrict[]
+  documents     MasterDocument[]
 }
 
 model MasterDistrict {

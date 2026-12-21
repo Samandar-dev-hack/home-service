@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { PrismaClient, ServiceCategory } from '@prisma/client';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
 import { createApp } from '../src/app.factory';
@@ -104,13 +104,16 @@ describe('master', () => {
 
   async function approvedMaster(
     body: typeof masterA,
-    categories: string[] = ['elektr'],
+    categories: ServiceCategory[] = ['elektr'],
     districtIds: number[] = [chilonzor],
   ): Promise<Account> {
     const account = await signedIn(server, body);
-    const res = await account.agent.put('/api/master/profile').send({ categories, districtIds, about: '' });
+    const res = await account.agent.put('/api/master/profile').send({ districtIds, about: '' });
     if (res.status !== 200) throw new Error(`profile failed: ${res.status}`);
-    await prisma.masterProfile.update({ where: { userId: account.id }, data: { status: 'APPROVED' } });
+    await prisma.masterProfile.update({
+      where: { userId: account.id },
+      data: { status: 'APPROVED', categories },
+    });
     return account;
   }
 
@@ -151,34 +154,38 @@ describe('master', () => {
         await customer.agent.get('/api/master/orders/available'),
         await customer.agent.get('/api/master/orders'),
         await customer.agent.post('/api/master/orders/1/take'),
-        await customer.agent.delete('/api/master/documents/1'),
       ]) {
         expect(res.status).toBe(403);
         expect(res.body).toMatchObject({ code: 'FORBIDDEN' });
       }
-      const upload = await customer.agent
-        .post('/api/master/documents')
-        .set('Content-Type', 'image/jpeg')
-        .send(JPEG);
-      expect(upload.status).toBe(403);
-      const anonymousUpload = await request(server)
-        .post('/api/master/documents')
-        .set('Content-Type', 'image/jpeg')
-        .send(JPEG);
-      expect(anonymousUpload.status).toBe(401);
-      expect(anonymousUpload.body).toEqual({ code: 'UNAUTHENTICATED', message: 'Avval tizimga kiring' });
+    });
+
+    it('no longer has the document upload and delete routes', async () => {
+      const { agent, id } = await signedIn(server, masterA);
+      const upload = await agent.post('/api/master/documents').set('Content-Type', 'image/jpeg').send(JPEG);
+      expect(upload.status).toBe(404);
+      expect(upload.body).toMatchObject({ code: 'NOT_FOUND' });
+      const profile = await prisma.masterProfile.findUniqueOrThrow({ where: { userId: id } });
+      const document = await prisma.masterDocument.create({
+        data: { masterProfileId: profile.id, fileName: 'pasport.jpg', mime: 'image/jpeg', size: 64 },
+      });
+      const removed = await agent.delete(`/api/master/documents/${document.id}`);
+      expect(removed.status).toBe(404);
+      expect(await prisma.masterDocument.count()).toBe(1);
+      expect(existsSync(join(UPLOAD_DIR, 'masters'))).toBe(false);
+      expect((await agent.get('/api/master/profile')).body.profile.documents).toEqual([{ id: document.id }]);
     });
   });
 
   describe('profile', () => {
-    it('starts empty and pending', async () => {
+    it('starts with the categories the admin chose and no districts', async () => {
       const { agent } = await signedIn(server, masterA);
       const res = await agent.get('/api/master/profile');
       expect(res.status).toBe(200);
       expect(res.body).toEqual({
         profile: {
           status: 'PENDING',
-          categories: [],
+          categories: ['elektr'],
           districtIds: [],
           about: '',
           documents: [],
@@ -188,10 +195,9 @@ describe('master', () => {
       });
     });
 
-    it('saves the application with ordered categories and districts and a trimmed about', async () => {
+    it('saves only the districts and the about text', async () => {
       const { agent } = await signedIn(server, masterA);
       const res = await agent.put('/api/master/profile').send({
-        categories: ['santexnika', 'elektr'],
         districtIds: [yunusobod, chilonzor],
         about: '  10 yillik tajriba  ',
       });
@@ -199,39 +205,41 @@ describe('master', () => {
       expect(res.body).toEqual({
         profile: {
           status: 'PENDING',
-          categories: ['elektr', 'santexnika'],
+          categories: ['elektr'],
           districtIds: [chilonzor, yunusobod].sort((a, b) => a - b),
           about: '10 yillik tajriba',
           documents: [],
-          appliedAt: expect.any(String),
+          appliedAt: null,
           rating: { average: null, count: 0 },
         },
       });
-      const again = await agent
-        .put('/api/master/profile')
-        .send({ categories: ['elektr'], districtIds: [olmazor] });
+      const again = await agent.put('/api/master/profile').send({ districtIds: [olmazor] });
       expect(again.body.profile).toMatchObject({ categories: ['elektr'], districtIds: [olmazor], about: '' });
-      expect(again.body.profile.appliedAt).toBe(res.body.profile.appliedAt);
       expect(await prisma.masterDistrict.count()).toBe(1);
       expect((await agent.get('/api/master/profile')).body).toEqual(again.body);
     });
 
-    it('rejects invalid categories, districts and about', async () => {
-      const { agent } = await signedIn(server, masterA);
-      const good = { categories: ['elektr'], districtIds: [chilonzor], about: 'Usta' };
-      for (const categories of [
-        [],
-        ['gaz'],
-        ['elektr', 'elektr'],
-        'elektr',
-        ['elektr', 'santexnika', 'gaz'],
-        undefined,
-        [1],
+    it('ignores categories, status and other fields sent by the master', async () => {
+      const { agent, id } = await signedIn(server, masterA);
+      for (const extra of [
+        { categories: ['santexnika', 'elektr'] },
+        { categories: [] },
+        { categories: ['gaz'] },
+        { categories: 'santexnika' },
+        { status: 'APPROVED', verifiedAt: '2026-12-01T00:00:00.000Z', fullName: 'Boshqa Ism' },
       ]) {
-        const res = await agent.put('/api/master/profile').send({ ...good, categories });
-        expect(res.status).toBe(400);
-        expect(res.body).toEqual({ code: 'CATEGORY_INVALID', message: "Kamida bitta bo'limni tanlang" });
+        const res = await agent.put('/api/master/profile').send({ districtIds: [chilonzor], ...extra });
+        expect(res.status).toBe(200);
+        expect(res.body.profile).toMatchObject({ status: 'PENDING', categories: ['elektr'] });
       }
+      const row = await prisma.masterProfile.findUniqueOrThrow({ where: { userId: id } });
+      expect(row).toMatchObject({ status: 'PENDING', categories: ['elektr'], verifiedAt: null });
+      expect((await agent.get('/api/auth/me')).body.user.fullName).toBe(masterA.fullName);
+    });
+
+    it('rejects invalid districts and about', async () => {
+      const { agent } = await signedIn(server, masterA);
+      const good = { districtIds: [chilonzor], about: 'Usta' };
       const thirteen = Array.from({ length: 13 }, (_, i) => i + 1);
       for (const districtIds of [
         [],
@@ -263,110 +271,24 @@ describe('master', () => {
       expect(everywhere.body.profile.districtIds).toHaveLength(12);
     });
 
-    it('sends a rejected application back to pending and keeps an approved master approved when no category is added', async () => {
+    it('never changes the status or the application date', async () => {
       const { agent, id } = await signedIn(server, masterA);
-      const first = await agent
-        .put('/api/master/profile')
-        .send({ categories: ['elektr'], districtIds: [chilonzor] });
-      await prisma.masterProfile.update({
-        where: { userId: id },
-        data: { status: 'REJECTED', appliedAt: new Date('2026-12-01T00:00:00.000Z') },
-      });
-      const reapplied = await agent
-        .put('/api/master/profile')
-        .send({ categories: ['elektr'], districtIds: [chilonzor] });
-      expect(reapplied.body.profile.status).toBe('PENDING');
-      expect(reapplied.body.profile.appliedAt).not.toBe('2026-12-01T00:00:00.000Z');
-      expect(new Date(reapplied.body.profile.appliedAt).getTime()).toBeGreaterThanOrEqual(
-        new Date(first.body.profile.appliedAt).getTime(),
-      );
-      expect((await agent.get('/api/auth/me')).body.user.masterStatus).toBe('PENDING');
-      await prisma.masterProfile.update({ where: { userId: id }, data: { status: 'APPROVED' } });
-      const updated = await agent
-        .put('/api/master/profile')
-        .send({ categories: ['elektr'], districtIds: [yunusobod], about: 'Yangi' });
-      expect(updated.body.profile).toMatchObject({
-        status: 'APPROVED',
-        categories: ['elektr'],
-        districtIds: [yunusobod],
-        about: 'Yangi',
-        appliedAt: reapplied.body.profile.appliedAt,
-      });
-    });
-  });
-
-  describe('documents', () => {
-    function upload(agent: Agent, body: Buffer = JPEG, type = 'image/jpeg') {
-      return agent.post('/api/master/documents').set('Content-Type', type).send(body);
-    }
-
-    it('stores up to 3 document photos under the profile folder', async () => {
-      const { agent, id } = await signedIn(server, masterA);
-      const profileId = (await prisma.masterProfile.findUniqueOrThrow({ where: { userId: id } })).id;
-      const ids: number[] = [];
-      for (let i = 0; i < 3; i += 1) {
-        const res = await upload(agent);
-        expect(res.status).toBe(201);
-        expect(res.body).toEqual({ document: { id: expect.any(Number) } });
-        ids.push(res.body.document.id);
+      const appliedAt = new Date('2026-12-01T00:00:00.000Z');
+      for (const status of ['PENDING', 'REJECTED', 'APPROVED'] as const) {
+        await prisma.masterProfile.update({ where: { userId: id }, data: { status, appliedAt } });
+        const res = await agent
+          .put('/api/master/profile')
+          .send({ districtIds: [yunusobod], about: `Yangi ${status}` });
+        expect(res.status).toBe(200);
+        expect(res.body.profile).toMatchObject({
+          status,
+          categories: ['elektr'],
+          districtIds: [yunusobod],
+          about: `Yangi ${status}`,
+          appliedAt: '2026-12-01T00:00:00.000Z',
+        });
+        expect((await agent.get('/api/auth/me')).body.user.masterStatus).toBe(status);
       }
-      const row = await prisma.masterDocument.findUniqueOrThrow({ where: { id: ids[0] } });
-      expect(row).toMatchObject({ masterProfileId: profileId, mime: 'image/jpeg', size: JPEG.length });
-      expect(row.fileName).toMatch(/^[0-9a-f-]{36}\.jpg$/);
-      expect(readdirSync(join(UPLOAD_DIR, 'masters', String(profileId)))).toHaveLength(3);
-      const fourth = await upload(agent);
-      expect(fourth.status).toBe(409);
-      expect(fourth.body).toEqual({ code: 'DOCUMENT_LIMIT', message: "Ko'pi bilan 3 ta hujjat rasmi" });
-      expect((await agent.get('/api/master/profile')).body.profile.documents).toEqual(
-        ids.map((docId) => ({ id: docId })),
-      );
-    });
-
-    it('keeps the limit when documents arrive at the same time', async () => {
-      const { agent } = await signedIn(server, masterA);
-      const results = await Promise.all([1, 2, 3, 4, 5].map(() => upload(agent)));
-      expect(results.filter((r) => r.status === 201)).toHaveLength(3);
-      expect(results.filter((r) => r.status === 409)).toHaveLength(2);
-      expect(await prisma.masterDocument.count()).toBe(3);
-    });
-
-    it('accepts only JPEG, PNG or WEBP content', async () => {
-      const { agent } = await signedIn(server, masterA);
-      for (const [body, type] of [
-        [Buffer.from('not an image'), 'image/jpeg'],
-        [JPEG, 'application/octet-stream'],
-      ] as const) {
-        const res = await upload(agent, body, type);
-        expect(res.status).toBe(400);
-        expect(res.body).toEqual({ code: 'PHOTO_INVALID', message: 'Faqat JPG, PNG yoki WEBP rasm yuklang' });
-      }
-      const big = await upload(agent, Buffer.concat([JPEG, Buffer.alloc(5 * 1024 * 1024)]));
-      expect(big.status).toBe(413);
-      expect(await prisma.masterDocument.count()).toBe(0);
-    });
-
-    it('deletes an own document until the master is approved', async () => {
-      const a = await signedIn(server, masterA);
-      const b = await signedIn(server, masterB);
-      const created = await upload(a.agent);
-      const docId = created.body.document.id as number;
-      const row = await prisma.masterDocument.findUniqueOrThrow({ where: { id: docId } });
-      const path = join(UPLOAD_DIR, 'masters', String(row.masterProfileId), row.fileName);
-      expect(existsSync(path)).toBe(true);
-      const foreign = await b.agent.delete(`/api/master/documents/${docId}`);
-      expect(foreign.status).toBe(404);
-      expect((await a.agent.delete('/api/master/documents/abc')).status).toBe(404);
-      const second = await upload(a.agent);
-      await prisma.masterProfile.update({ where: { userId: a.id }, data: { status: 'APPROVED' } });
-      const locked = await a.agent.delete(`/api/master/documents/${second.body.document.id}`);
-      expect(locked.status).toBe(403);
-      expect(locked.body).toMatchObject({ code: 'FORBIDDEN' });
-      await prisma.masterProfile.update({ where: { userId: a.id }, data: { status: 'PENDING' } });
-      const res = await a.agent.delete(`/api/master/documents/${docId}`);
-      expect(res.status).toBe(204);
-      expect(existsSync(path)).toBe(false);
-      expect(await prisma.masterDocument.count()).toBe(1);
-      expect((await a.agent.delete(`/api/master/documents/${docId}`)).status).toBe(404);
     });
   });
 
@@ -375,7 +297,7 @@ describe('master', () => {
       const { agent, id } = await signedIn(server, masterA);
       const customer = await signedIn(server, customerA);
       const orderId = await place(customer.agent);
-      await agent.put('/api/master/profile').send({ categories: ['elektr'], districtIds: [chilonzor] });
+      await agent.put('/api/master/profile').send({ districtIds: [chilonzor] });
       for (const status of ['PENDING', 'REJECTED'] as const) {
         await prisma.masterProfile.update({ where: { userId: id }, data: { status } });
         for (const res of [
@@ -829,9 +751,7 @@ describe('master', () => {
       const b = await approvedMaster(masterB);
       const elsewhere = await approvedMaster(masterC, ['elektr'], [yunusobod]);
       const pending = await signedIn(server, { ...masterA, phone: '+998909998877' });
-      await pending.agent
-        .put('/api/master/profile')
-        .send({ categories: ['elektr'], districtIds: [chilonzor] });
+      await pending.agent.put('/api/master/profile').send({ districtIds: [chilonzor] });
       const orderId = await place(customer.agent);
       const photo = await customer.agent
         .post(`/api/orders/${orderId}/photos`)

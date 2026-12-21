@@ -4,11 +4,12 @@ import { errorText } from '../api/errors';
 import { Button } from '../components/Button';
 import { FormError } from '../components/FormError';
 import { useT } from '../i18n/LanguageProvider';
+import { useHomePath, usePanel } from '../panel/mode';
 import { accountDeletedPending } from './farewell';
 import { useMe } from './hooks';
-import { homePathFor } from './home-path';
+import { PASSWORD_PATH } from './home-path';
 import { nextFor } from './next';
-import type { Role } from './types';
+import type { Role, SessionUser } from './types';
 import { welcomePending } from './welcome';
 
 type Me = ReturnType<typeof useMe>;
@@ -34,7 +35,15 @@ function SessionError({ me }: { me: Me }) {
   );
 }
 
-export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+function Gate({
+  anonymous,
+  forced = true,
+  children,
+}: {
+  anonymous: ReactNode;
+  forced?: boolean;
+  children: (user: SessionUser) => ReactNode;
+}) {
   const me = useMe();
   if (me.isPending) {
     return <Loading />;
@@ -43,51 +52,51 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
     return <SessionError me={me} />;
   }
   if (!me.data) {
-    return <Navigate to={accountDeletedPending() ? '/' : '/kirish'} replace />;
+    return <>{anonymous}</>;
   }
-  if (me.data.role !== role) {
-    return <Navigate to={homePathFor(me.data.role)} replace />;
+  if (forced && me.data.mustChangePassword) {
+    return <Navigate to={PASSWORD_PATH} replace />;
   }
-  return <>{children}</>;
+  return <>{children(me.data)}</>;
 }
 
-export function RequireSession({ children }: { children: ReactNode }) {
-  const me = useMe();
-  if (me.isPending) {
-    return <Loading />;
-  }
-  if (me.isError && !me.data) {
-    return <SessionError me={me} />;
-  }
-  if (!me.data) {
-    return <Navigate to="/kirish" replace />;
-  }
-  return <>{children}</>;
+function Leave() {
+  const panel = usePanel();
+  return <Navigate to={!panel && accountDeletedPending() ? '/' : '/kirish'} replace />;
+}
+
+export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+  const home = useHomePath();
+  return (
+    <Gate anonymous={<Leave />}>
+      {(user) => (user.role === role ? children : <Navigate to={home(user.role)} replace />)}
+    </Gate>
+  );
+}
+
+export function RequireSession({ children, forced = true }: { children: ReactNode; forced?: boolean }) {
+  return (
+    <Gate forced={forced} anonymous={<Navigate to="/kirish" replace />}>
+      {() => children}
+    </Gate>
+  );
 }
 
 export function RedirectIfLoggedIn({ children }: { children: ReactNode }) {
-  const me = useMe();
+  const panel = usePanel();
+  const home = useHomePath();
   const [params] = useSearchParams();
-  if (me.isPending) {
-    return <Loading />;
-  }
-  if (me.isError && !me.data) {
-    return <SessionError me={me} />;
-  }
-  if (me.data) {
-    const next = nextFor(me.data.role, params.get('next'));
-    return <Navigate to={next ?? (welcomePending() ? '/salom' : homePathFor(me.data.role))} replace />;
-  }
-  return <>{children}</>;
+  return (
+    <Gate anonymous={children}>
+      {(user) => {
+        const next = panel ? null : nextFor(user.role, params.get('next'));
+        return <Navigate to={next ?? (!panel && welcomePending() ? '/salom' : home(user.role))} replace />;
+      }}
+    </Gate>
+  );
 }
 
 export function HomeRedirect({ guest }: { guest: ReactNode }) {
-  const me = useMe();
-  if (me.isPending) {
-    return <Loading />;
-  }
-  if (me.isError && !me.data) {
-    return <SessionError me={me} />;
-  }
-  return me.data ? <Navigate to={homePathFor(me.data.role)} replace /> : <>{guest}</>;
+  const home = useHomePath();
+  return <Gate anonymous={guest}>{(user) => <Navigate to={home(user.role)} replace />}</Gate>;
 }

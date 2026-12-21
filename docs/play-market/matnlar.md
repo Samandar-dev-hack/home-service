@@ -22,14 +22,14 @@ Qanday ishlaydi:
 
 Nega Home Service:
 • Narx oldindan ma'lum — ko'rgan narxingizni to'laysiz.
-• Ustalar admin tomonidan tekshiriladi (hujjatlari bilan).
+• Har bir usta bilan shaxsan uchrashamiz: pasporti va mahorati tekshiriladi, shundan keyingina ro'yxatga olinadi.
 • 30 kun kafolat — muammo qaytsa, usta bepul qayta keladi.
 • Shoshilinch chaqiruv (+30%) — usta navbatda birinchi keladi.
 • Baho va shikoyat — har bir ish baholanadi, admin ko'rib chiqadi.
 • 6 tilda: o'zbek, rus, ingliz, qozoq, qirg'iz, tojik.
 
-Ustalar uchun: ariza qoldiring, hujjat va tumanlaringizni kiriting — tasdiqlangach yaqin buyurtmalarni masofasi bilan
-ko'rib, o'zingiz tanlaysiz.
+Ustalar uchun: ustalarni jamoamiz o'zi tanlaydi va shaxsan uchrashib ro'yxatga oladi. Ro'yxatga olingan usta shu
+ilovaga kirib, yaqin buyurtmalarni masofasi bilan ko'radi va o'zi tanlaydi.
 
 ## Русский
 
@@ -50,7 +50,7 @@ Home Service — вызов проверенного электрика и са�
 
 Почему Home Service:
 • Цена заранее — платите столько, сколько видели.
-• Мастера проверяются администратором (по документам).
+• С каждым мастером встречаемся лично: проверяем паспорт и навыки и только после этого регистрируем.
 • Гарантия 30 дней — если проблема вернётся, мастер приедет бесплатно.
 • Срочный вызов (+30%) — мастер приезжает в первую очередь.
 • Оценки и жалобы — каждую работу можно оценить, администратор их рассматривает.

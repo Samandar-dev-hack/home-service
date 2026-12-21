@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isText } from '../common/parse';
+import { asRecord, isText } from '../common/parse';
 import { AuthErrorCode, authError } from './auth.errors';
 import { normalizePhone } from './phone';
 
@@ -45,7 +45,7 @@ const password = z
   .refine((value) => Array.from(value).length >= MIN_PASSWORD_CHARS, fail('PASSWORD_SHORT'))
   .refine((value) => Buffer.byteLength(value, 'utf8') <= MAX_PASSWORD_BYTES, fail('PASSWORD_LONG'));
 
-const role = z.enum(['CUSTOMER', 'MASTER'], fail('ROLE_INVALID'));
+const role = z.literal('CUSTOMER', fail('ROLE_INVALID')).optional();
 
 const registerSchema = z.object({ phone, fullName, password, role });
 
@@ -60,6 +60,18 @@ export function parseRegister(body: unknown): RegisterInput {
   return result.data;
 }
 
+export function parsePhone(value: unknown): string {
+  const result = phone.safeParse(value);
+  if (!result.success) throw authError('PHONE_INVALID');
+  return result.data;
+}
+
+export function parseFullName(value: unknown): string {
+  const result = fullName.safeParse(value);
+  if (!result.success) throw authError('NAME_INVALID');
+  return result.data;
+}
+
 export type LoginInput = { phone: string | null; password: string | null };
 
 export function parseLogin(body: unknown): LoginInput {
@@ -67,6 +79,20 @@ export function parseLogin(body: unknown): LoginInput {
   return {
     phone: isText(raw.phone) ? normalizePhone(raw.phone) : null,
     password: isText(raw.password) ? raw.password : null,
+  };
+}
+
+export type ChangePasswordInput = { currentPassword: string | null; newPassword: string };
+
+export function parseChangePassword(body: unknown): ChangePasswordInput {
+  const raw = asRecord(body);
+  const result = password.safeParse(raw.newPassword);
+  if (!result.success) {
+    throw authError(result.error.issues[0]?.message === 'PASSWORD_LONG' ? 'PASSWORD_LONG' : 'PASSWORD_SHORT');
+  }
+  return {
+    currentPassword: isText(raw.currentPassword) ? raw.currentPassword : null,
+    newPassword: result.data,
   };
 }
 

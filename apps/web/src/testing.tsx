@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi, type Mock } from 'vitest';
@@ -10,6 +10,7 @@ import type {
   AdminService,
   AdminUser,
 } from './admin/hooks';
+import { createQueryClient } from './api/queryClient';
 import type { CatalogService, District } from './catalog/hooks';
 import type { Dictionary } from './i18n';
 import { en } from './i18n/en';
@@ -21,7 +22,7 @@ import { tg } from './i18n/tg';
 import { uz } from './i18n/uz';
 import type { AvailableOrder, MasterOrder, MasterProfile } from './master/types';
 import type { OrderDetail } from './orders/types';
-import { appRoutes } from './routes';
+import { appRoutes, panelRoutes } from './routes';
 
 export const dictionaries: Record<LanguageCode, Dictionary> = { uz, kk, ky, tg, ru, en };
 
@@ -38,6 +39,7 @@ export const customer: SessionUser = {
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
   masterStatus: null,
+  mustChangePassword: false,
 };
 
 export const masterUser: SessionUser = {
@@ -46,6 +48,7 @@ export const masterUser: SessionUser = {
   fullName: 'Jasur Karimov',
   role: 'MASTER',
   masterStatus: 'APPROVED',
+  mustChangePassword: false,
 };
 
 export const adminUser: SessionUser = {
@@ -54,6 +57,7 @@ export const adminUser: SessionUser = {
   fullName: 'Admin',
   role: 'ADMIN',
   masterStatus: null,
+  mustChangePassword: false,
 };
 
 export const catalog: CatalogService[] = [
@@ -204,6 +208,11 @@ export function adminMaster(overrides: Partial<AdminMaster> = {}): AdminMaster {
     documents: [{ id: 5 }, { id: 6 }],
     appliedAt: '2026-12-16T08:00:00.000Z',
     rating: { average: null, count: 0 },
+    verifiedAt: null,
+    suspendedAt: null,
+    suspendReason: null,
+    activeOrders: 0,
+    createdAt: '2026-12-15T07:30:00.000Z',
     ...overrides,
   };
 }
@@ -317,14 +326,30 @@ export function bodyOf(init: RequestInit): unknown {
   return JSON.parse(String(init.body));
 }
 
-export function renderAt(path: string) {
-  const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
+export function renderAt(path: string, routes = appRoutes) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider client={createQueryClient({ queries: { retry: false } })}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
   return router;
+}
+
+export function renderPanel(path: string) {
+  return renderAt(path, panelRoutes);
+}
+
+export function stubWidth(width: number): void {
+  vi.stubGlobal('matchMedia', (query: string) => {
+    const min = Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0);
+    return {
+      matches: query.includes('prefers-reduced-motion') || (query.includes('min-width') && width >= min),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    };
+  });
 }
 
 export function stubFetch(): Mock {

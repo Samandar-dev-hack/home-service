@@ -71,9 +71,7 @@ describe('order contact phone', () => {
   it('gives the master who took the order the contact phone, not the account phone', async () => {
     const customer = await signedIn(server, customerA);
     const master = await signedIn(server, masterA);
-    await master.agent
-      .put('/api/master/profile')
-      .send({ categories: ['elektr'], districtIds: [chilonzor], about: '' });
+    await master.agent.put('/api/master/profile').send({ districtIds: [chilonzor], about: '' });
     await prisma.masterProfile.update({ where: { userId: master.id }, data: { status: 'APPROVED' } });
     const placed = await order(customer.agent, { phone: '+998 93 111 22 33' });
     const taken = await master.agent.post(`/api/master/orders/${placed.body.order.id}/take`);

@@ -5,8 +5,9 @@ import { errorText } from '../api/errors';
 import { formatAmount } from '../catalog/categories';
 import { Button } from '../components/Button';
 import { AdminScreen } from '../components/CustomerScreen';
-import { Chevron } from '../components/icons';
+import { Chevron, ExternalIcon } from '../components/icons';
 import { useT } from '../i18n/LanguageProvider';
+import { panelUrl } from '../panel/host';
 
 function Stat({ label, value, alert = false }: { label: string; value: number; alert?: boolean }) {
   return (
@@ -23,11 +24,13 @@ function Stat({ label, value, alert = false }: { label: string; value: number; a
 
 function NavCard({
   to,
+  href,
   label,
   strong = false,
   children,
 }: {
-  to: string;
+  to?: string;
+  href?: string;
   label: string;
   strong?: boolean;
   children?: ReactNode;
@@ -35,14 +38,24 @@ function NavCard({
   const tone = strong
     ? 'bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]'
     : 'glass text-ink';
-  return (
-    <Link
-      to={to}
-      className={`press box-border flex min-h-16 items-center gap-3 rounded-[18px] px-4 py-3 no-underline ${tone}`}
-    >
+  const className = `press box-border flex min-h-16 items-center gap-3 rounded-[18px] px-4 py-3 no-underline ${tone}`;
+  const content = (
+    <>
       <span className="min-w-0 flex-1 font-display text-lg leading-snug font-semibold">{label}</span>
       {children}
-      <Chevron />
+      {href ? <ExternalIcon size={22} /> : <Chevron />}
+    </>
+  );
+  if (href) {
+    return (
+      <a href={href} className={className}>
+        {content}
+      </a>
+    );
+  }
+  return (
+    <Link to={to ?? '/admin'} className={className}>
+      {content}
     </Link>
   );
 }
@@ -86,7 +99,7 @@ export default function AdminHome() {
             </span>
           )}
         </NavCard>
-        <NavCard to="/admin/ustalar" label={t.admin.mastersLink} strong>
+        <NavCard href={panelUrl('/admin/ustalar')} label={t.admin.mastersLink} strong>
           {data && data.pendingMasters > 0 && (
             <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-accent px-2.5 text-base font-bold text-on-accent tabular-nums">
               {data.pendingMasters}

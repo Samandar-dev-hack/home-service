@@ -1,4 +1,5 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, SetMetadata } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
@@ -6,12 +7,16 @@ import { authError } from './auth.errors';
 import { toSessionUser } from './session-user';
 
 export const SESSION_COOKIE = 'hs_session';
+const PASSWORD_CHANGE_EXEMPT = 'passwordChangeExempt';
+
+export const PasswordChangeExempt = () => SetMetadata(PASSWORD_CHANGE_EXEMPT, true);
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwt: JwtService,
     private readonly prisma: PrismaService,
+    private readonly reflector: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -31,6 +36,12 @@ export class AuthGuard implements CanActivate {
     }
     const user = await this.prisma.user.findUnique({ where: { id }, include: { masterProfile: true } });
     if (!user || user.sessionVersion !== sessionVersion) throw authError('UNAUTHENTICATED');
+    if (user.masterProfile?.status === 'SUSPENDED') throw authError('ACCOUNT_SUSPENDED');
+    const exempt = this.reflector.getAllAndOverride<boolean | undefined>(PASSWORD_CHANGE_EXEMPT, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (user.mustChangePassword && !exempt) throw authError('PASSWORD_CHANGE_REQUIRED');
     req.user = toSessionUser(user);
     return true;
   }

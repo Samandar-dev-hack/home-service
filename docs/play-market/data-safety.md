@@ -15,7 +15,7 @@ ma'lumot sotilmaydi, hamma narsa https orqali yuboriladi.
 | Personal info → Phone number | Ha | Majburiy | App functionality, Account management |
 | Personal info → Address | Ha | Majburiy (buyurtma uchun) | App functionality |
 | Location → Precise location | Ha, faqat foydalanuvchi «Joylashuvimni aniqlash» bossa | Ixtiyoriy | App functionality (manzilni to'ldirish, ustaga masofa) |
-| Photos and videos → Photos | Ha (usta ish rasmlari, usta hujjatlari) | Ixtiyoriy | App functionality |
+| Photos and videos → Photos | Ha (buyurtma rasmlari, usta ish rasmlari; hujjat rasmi yuklanmaydi) | Ixtiyoriy | App functionality |
 | App activity → Other user-generated content | Ha (baho, izoh, shikoyat) | Ixtiyoriy | App functionality |
 | App info and performance | Yo'q | — | — |
 | Device or other IDs | Yo'q | — | — |

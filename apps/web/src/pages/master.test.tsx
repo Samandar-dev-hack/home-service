@@ -31,130 +31,110 @@ function master(handlers: Record<string, Handler | unknown>, profile: MasterProf
   mockApi(fetchMock, { 'GET /master/profile': { profile }, ...handlers }, masterUser);
 }
 
-function photoFile(name = 'pasport.jpg', type = 'image/jpeg'): File {
+function photoFile(name = 'ish.jpg', type = 'image/jpeg'): File {
   return new File(['x'], name, { type });
 }
 
-describe('master application', () => {
+describe('the work area of a master', () => {
   beforeEach(() => {
     fetchMock = stubFetch();
   });
 
-  it('asks a new master to apply and sends the application', async () => {
-    let profile = masterProfile({
-      status: 'PENDING',
-      categories: [],
-      districtIds: [],
-      about: '',
-      documents: [],
-      appliedAt: null,
-    });
-    mockApi(
-      fetchMock,
-      {
-        'GET /master/profile': () => json(200, { profile }),
-        'POST /master/documents': () => {
-          profile = { ...profile, documents: [{ id: 4 }] };
-          return json(201, { document: { id: 4 } });
-        },
-        'PUT /master/profile': (init: RequestInit | undefined) => {
-          profile = {
-            ...profile,
-            ...(bodyOf(init!) as Partial<MasterProfile>),
-            appliedAt: '2026-12-17T08:00:00.000Z',
-          };
-          return json(200, { profile });
-        },
+  it('shows the sections read-only and saves only the districts and the about text', async () => {
+    let profile = masterProfile({ categories: ['santexnika'], districtIds: [12] });
+    master({
+      'GET /master/profile': () => json(200, { profile }),
+      'PUT /master/profile': (init: RequestInit | undefined) => {
+        profile = { ...profile, ...(bodyOf(init!) as Partial<MasterProfile>) };
+        return json(200, { profile });
       },
-      masterUser,
-    );
-    renderAt('/usta');
-    expect(await screen.findByRole('heading', { name: 'Usta arizasi', level: 1 })).toBeInTheDocument();
+    });
+    const router = renderAt('/usta/ariza');
+    expect(await screen.findByRole('heading', { name: 'Ish hududi', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByText('Santexnik')).toBeInTheDocument();
+    expect(screen.getByText("Bo'limni admin o'zgartiradi")).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Santexnik/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Elektrik/ })).not.toBeInTheDocument();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+    expect(screen.queryByText(/hujjat/i)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Arizani yuborish' }));
-    expect(screen.getByRole('alert')).toHaveTextContent("Kamida bitta bo'limni tanlang");
-    expect(calls(fetchMock, 'PUT', '/master/profile')).toHaveLength(0);
+    expect(await screen.findByRole('checkbox', { name: 'Yunusobod' })).toBeChecked();
+    const about = screen.getByLabelText("O'zingiz haqingizda");
+    expect(about).toHaveValue('10 yillik tajriba');
+    await user.click(screen.getByRole('checkbox', { name: 'Chilonzor' }));
+    await user.clear(about);
+    await user.type(about, '  12 yil tajriba  ');
+    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
 
-    await user.click(screen.getByRole('checkbox', { name: /Elektrik/ }));
-    await user.click(screen.getByRole('button', { name: 'Arizani yuborish' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Kamida bitta tumanni tanlang');
-
-    await user.click(await screen.findByRole('checkbox', { name: 'Chilonzor' }));
-    await user.click(screen.getByRole('checkbox', { name: 'Yunusobod' }));
-    await user.click(screen.getByRole('button', { name: 'Arizani yuborish' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Kamida bitta hujjat rasmini yuklang');
-
-    await user.upload(screen.getByLabelText(/Hujjat rasmini qo'shish/), photoFile());
-    expect(await screen.findByText('1-hujjat')).toBeInTheDocument();
-    const upload = calls(fetchMock, 'POST', '/master/documents')[0];
-    expect(new Headers(upload.headers).get('Content-Type')).toBe('image/jpeg');
-
-    await user.type(screen.getByLabelText("O'zingiz haqingizda"), '  10 yil tajriba  ');
-    await user.click(screen.getByRole('button', { name: 'Arizani yuborish' }));
-
-    expect(await screen.findByRole('heading', { name: 'Ariza yuborildi', level: 1 })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/usta/profil'));
     expect(bodyOf(calls(fetchMock, 'PUT', '/master/profile')[0])).toEqual({
-      categories: ['elektr'],
       districtIds: [2, 12],
-      about: '10 yil tajriba',
+      about: '12 yil tajriba',
     });
-    expect(screen.getByText(/Hujjatlaringiz tekshirilmoqda/)).toBeInTheDocument();
-  });
-
-  it('refuses a document that is not a picture and deletes an uploaded one', async () => {
-    let profile = masterProfile({ status: 'PENDING', documents: [{ id: 1 }, { id: 2 }], appliedAt: null });
-    mockApi(
-      fetchMock,
-      {
-        'GET /master/profile': () => json(200, { profile }),
-        'DELETE /master/documents/2': () => {
-          profile = { ...profile, documents: [{ id: 1 }] };
-          return new Response(null, { status: 204 });
-        },
-      },
-      masterUser,
-    );
-    renderAt('/usta/ariza');
-    expect(await screen.findByText('2-hujjat')).toBeInTheDocument();
-    await userEvent
-      .setup({ applyAccept: false })
-      .upload(screen.getByLabelText(/Hujjat rasmini qo'shish/), photoFile('a.pdf', 'application/pdf'));
-    expect(screen.getByRole('alert')).toHaveTextContent('Faqat JPG, PNG yoki WEBP rasm yuklang');
-    expect(calls(fetchMock, 'POST', '/master/documents')).toHaveLength(0);
-    await user.click(screen.getByRole('button', { name: "2-hujjatni o'chirish" }));
-    await waitFor(() => expect(screen.queryByText('2-hujjat')).not.toBeInTheDocument());
-    expect(calls(fetchMock, 'DELETE', '/master/documents/2')).toHaveLength(1);
-  });
-
-  it('shows the sent application while it is being checked', async () => {
-    master(
-      {},
-      masterProfile({ status: 'PENDING', categories: ['elektr', 'santexnika'], districtIds: [2, 12] }),
-    );
-    renderAt('/usta');
-    expect(await screen.findByRole('heading', { name: 'Ariza yuborildi', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText(/Hujjatlaringiz tekshirilmoqda/)).toBeInTheDocument();
-    expect(screen.getByText('Elektrik, Santexnik')).toBeInTheDocument();
     expect(await screen.findByText('Chilonzor, Yunusobod')).toBeInTheDocument();
-    expect(screen.getByText('10 yillik tajriba')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Arizani tahrirlash' })).toHaveAttribute('href', '/usta/ariza');
+  });
+
+  it('asks for at least one district before saving', async () => {
+    master({}, masterProfile({ districtIds: [2] }));
+    renderAt('/usta/ariza');
+    await user.click(await screen.findByRole('checkbox', { name: 'Chilonzor' }));
+    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Kamida bitta tumanni tanlang');
+    expect(calls(fetchMock, 'PUT', '/master/profile')).toHaveLength(0);
+  });
+
+  it('shows the server answer when saving fails', async () => {
+    master({ 'PUT /master/profile': () => json(400, { code: 'DISTRICTS_INVALID', message: 'x' }) });
+    renderAt('/usta/ariza');
+    await screen.findByRole('checkbox', { name: 'Chilonzor' });
+    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Kamida bitta tumanni tanlang');
+    expect(screen.getByRole('button', { name: 'Saqlash' })).toBeEnabled();
+  });
+});
+
+describe('a master who is not active', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+    vi.stubEnv('VITE_SUPPORT_PHONE', '+998 71 200 00 00');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('tells a waiting master to contact support and offers no application form', async () => {
+    master({}, masterProfile({ status: 'PENDING', appliedAt: null, categories: [], districtIds: [] }));
+    renderAt('/usta');
+    expect(
+      await screen.findByRole('heading', { name: 'Hisobingiz hali tasdiqlanmagan', level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Ustalarni admin shaxsan uchrashib ro'yxatga oladi/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Qo'ng'iroq qilish/ })).toHaveAttribute(
+      'href',
+      'tel:+998712000000',
+    );
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /ariza/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /ariza/i })).not.toBeInTheDocument();
     expect(calls(fetchMock, 'GET', '/master/orders/available')).toHaveLength(0);
   });
 
-  it('offers a rejected master to apply again', async () => {
+  it('tells a rejected master the same way, without a way to apply again', async () => {
     master({}, masterProfile({ status: 'REJECTED' }));
     renderAt('/usta');
-    expect(await screen.findByRole('heading', { name: 'Ariza rad etildi', level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Qayta ariza berish' })).toHaveAttribute('href', '/usta/ariza');
+    expect(await screen.findByRole('heading', { name: 'Ariza rad etilgan', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Qo'ng'iroq qilish/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /ariza/i })).not.toBeInTheDocument();
   });
 
-  it('fills the form with the sent application when editing it', async () => {
-    master({}, masterProfile({ status: 'PENDING', categories: ['santexnika'], districtIds: [12] }));
-    renderAt('/usta/ariza');
-    expect(await screen.findByRole('checkbox', { name: /Santexnik/ })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /Elektrik/ })).not.toBeChecked();
-    expect(await screen.findByRole('checkbox', { name: 'Yunusobod' })).toBeChecked();
-    expect(screen.getByLabelText("O'zingiz haqingizda")).toHaveValue('10 yillik tajriba');
+  it('tells a suspended master that the account is stopped', async () => {
+    master({}, masterProfile({ status: 'SUSPENDED' }));
+    renderAt('/usta');
+    expect(
+      await screen.findByRole('heading', { name: "Hisobingiz to'xtatilgan", level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Hisobingiz vaqtincha to'xtatilgan/)).toBeInTheDocument();
   });
 });
 
@@ -243,7 +223,9 @@ describe('new orders for an approved master', () => {
       },
     });
     renderAt('/usta');
-    expect(await screen.findByRole('heading', { name: 'Ariza yuborildi', level: 1 })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Hisobingiz hali tasdiqlanmagan', level: 1 }),
+    ).toBeInTheDocument();
   });
 });
 
@@ -550,8 +532,11 @@ describe('master profile', () => {
     expect(screen.getByText('+998 90 111 22 33')).toBeInTheDocument();
     expect(await screen.findByText('Santexnik')).toBeInTheDocument();
     expect(await screen.findByText('Chilonzor, Yunusobod')).toBeInTheDocument();
-    expect(screen.getByText('Tasdiqlangan')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Arizani tahrirlash' })).toHaveAttribute('href', '/usta/ariza');
+    expect(screen.getByText('Faol')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: "Ish hududini o'zgartirish" })).toHaveAttribute(
+      'href',
+      '/usta/ariza',
+    );
     expect(screen.getByRole('link', { name: 'Profil' })).toHaveAttribute('aria-current', 'page');
   });
 

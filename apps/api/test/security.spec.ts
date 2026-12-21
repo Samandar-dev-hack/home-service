@@ -34,9 +34,7 @@ describe('security fixes', () => {
 
   async function approvedMaster(): Promise<Account> {
     const account = await signedIn(server, masterA);
-    const res = await account.agent
-      .put('/api/master/profile')
-      .send({ categories: ['elektr'], districtIds: [chilonzor], about: '' });
+    const res = await account.agent.put('/api/master/profile').send({ districtIds: [chilonzor], about: '' });
     if (res.status !== 200) throw new Error(`profile failed: ${res.status}`);
     await prisma.masterProfile.update({ where: { userId: account.id }, data: { status: 'APPROVED' } });
     return account;
@@ -83,13 +81,13 @@ describe('security fixes', () => {
     );
   });
 
-  it('an approved master who adds a new category goes back to review', async () => {
+  it('a master cannot give himself a new category through the profile', async () => {
     const master = await approvedMaster();
     const res = await master.agent
       .put('/api/master/profile')
       .send({ categories: ['elektr', 'santexnika'], districtIds: [chilonzor], about: '' });
     expect(res.status).toBe(200);
-    expect(res.body.profile.status).toBe('PENDING');
+    expect(res.body.profile).toMatchObject({ status: 'APPROVED', categories: ['elektr'] });
   });
 
   it('an approved master may change districts and about without losing approval', async () => {
@@ -97,8 +95,8 @@ describe('security fixes', () => {
     const yunusobod = (await prisma.district.findUniqueOrThrow({ where: { slug: 'yunusobod' } })).id;
     const res = await master.agent
       .put('/api/master/profile')
-      .send({ categories: ['elektr'], districtIds: [chilonzor, yunusobod], about: 'Tajriba 5 yil' });
-    expect(res.body.profile.status).toBe('APPROVED');
+      .send({ districtIds: [chilonzor, yunusobod], about: 'Tajriba 5 yil' });
+    expect(res.body.profile).toMatchObject({ status: 'APPROVED', about: 'Tajriba 5 yil' });
   });
 
   it('rejecting a master returns his active orders to other masters', async () => {

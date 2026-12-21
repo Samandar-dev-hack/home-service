@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useInShell, usePanel } from '../panel/mode';
 import { AppHeader } from './AppHeader';
 import { Backdrop } from './Backdrop';
 import { PageTitle } from './PageTitle';
@@ -18,14 +19,27 @@ export function Screen({
   headerLogout?: boolean;
   wide?: boolean;
 }) {
+  const panel = usePanel();
+  const inShell = useInShell();
+  if (inShell) {
+    return (
+      <>
+        {title && <PageTitle>{title}</PageTitle>}
+        <div className={`page-enter mx-auto flex w-full flex-col gap-5 ${wide ? '' : 'max-w-[720px]'}`}>
+          {children}
+        </div>
+      </>
+    );
+  }
+  const width = wide ? 'max-w-[960px] md:px-8' : panel ? 'max-w-[720px]' : 'max-w-[420px]';
   return (
     <>
       {title && <PageTitle>{title}</PageTitle>}
       <Backdrop />
       <main
-        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full flex-col gap-5 px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans text-ink ${
-          wide ? 'max-w-[960px] md:px-8' : 'max-w-[420px]'
-        } ${bar ? 'pb-32' : 'pb-8'}`}
+        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full flex-col gap-5 px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans text-ink ${width} ${
+          bar ? 'pb-32' : 'pb-8'
+        }`}
       >
         <AppHeader withLogout={headerLogout} />
         {children}
@@ -57,16 +71,25 @@ export function MasterScreen({
   children,
   title,
   headerLogout = true,
+  list = false,
 }: {
   children: ReactNode;
   title?: string;
   headerLogout?: boolean;
+  list?: boolean;
 }) {
+  const inShell = useInShell();
   return (
-    <Screen title={title} bar={<MasterTabBar />} headerLogout={headerLogout}>
+    <Screen title={title} bar={<MasterTabBar />} headerLogout={headerLogout} wide={inShell && list}>
       {children}
     </Screen>
   );
+}
+
+export function useCardList(): string {
+  return useInShell()
+    ? 'm-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3'
+    : 'm-0 flex list-none flex-col gap-3 p-0';
 }
 
 export function AdminScreen({ children, title }: { children: ReactNode; title?: string }) {

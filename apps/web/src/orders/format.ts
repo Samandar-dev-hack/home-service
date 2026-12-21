@@ -29,6 +29,15 @@ export function formatDate(iso: string, t: Dictionary): string {
   return `${dayMonth(clock, t)}, ${clock.getUTCFullYear()}, ${two(clock.getUTCHours())}:${two(clock.getUTCMinutes())}`;
 }
 
+export function formatDay(iso: string, t: Dictionary): string {
+  const date = parse(iso);
+  if (!date) {
+    return '';
+  }
+  const clock = tashkentClock(date);
+  return `${dayMonth(clock, t)}, ${clock.getUTCFullYear()}`;
+}
+
 export function formatTime(iso: string): string {
   const date = parse(iso);
   if (!date) {

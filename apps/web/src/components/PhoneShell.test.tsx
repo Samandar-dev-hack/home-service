@@ -1,6 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isPanelHost } from '../panel/host';
 import { PhoneFrameGate, shouldReframe } from './PhoneShell';
+
+vi.mock('../panel/host', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../panel/host')>()),
+  isPanelHost: vi.fn(() => false),
+}));
 
 function stubDevice(width: number, mouse: boolean) {
   vi.stubGlobal(
@@ -36,6 +42,7 @@ describe('phone frame on wide screens', () => {
   });
 
   afterEach(() => {
+    vi.mocked(isPanelHost).mockReturnValue(false);
     vi.restoreAllMocks();
     window.history.replaceState(null, '', '/');
   });
@@ -93,6 +100,16 @@ describe('phone frame on wide screens', () => {
     const { container } = renderGate();
     expect(screen.getByText('real app')).toBeInTheDocument();
     expect(container.querySelector('iframe')).toBeNull();
+  });
+
+  it('never frames anything on the panel host, however wide the window is', () => {
+    vi.mocked(isPanelHost).mockReturnValue(true);
+    stubViewport(true);
+    const { container } = renderGate();
+    expect(screen.getByText('real app')).toBeInTheDocument();
+    expect(container.querySelector('iframe')).toBeNull();
+    expect(shouldReframe('/kirish')).toBe(false);
+    expect(shouldReframe('/usta')).toBe(false);
   });
 
   it('shows the normal app on a narrow window', () => {

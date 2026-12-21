@@ -9,7 +9,6 @@ const ERRORS = {
   DISTRICTS_INVALID: { status: 400, message: 'Kamida bitta tumanni tanlang' },
   ETA_INVALID: { status: 400, message: 'Necha daqiqada yetib borishingizni tanlang' },
   RELEASE_REASON_REQUIRED: { status: 400, message: 'Voz kechish sababini yozing' },
-  DOCUMENT_LIMIT: { status: 409, message: "Ko'pi bilan 3 ta hujjat rasmi" },
   MATERIALS_INVALID: { status: 400, message: "Material summasini to'g'ri yozing" },
   QUOTE_INVALID: {
     status: 400,
@@ -18,6 +17,11 @@ const ERRORS = {
   QUOTE_NOT_ALLOWED: { status: 409, message: "Bu buyurtmaga smeta yuborib bo'lmaydi" },
   QUOTE_REQUIRED: { status: 409, message: 'Avval mijoz smetani tasdiqlashi kerak' },
   WORK_PHOTO_LIMIT: { status: 409, message: "Ko'pi bilan 4 ta ish rasmi" },
+  CHECKS_REQUIRED: { status: 400, message: 'Avval uchta tekshiruvni belgilang' },
+  REASON_INVALID: { status: 400, message: 'Sababni yozing (3–300 belgi)' },
+  MASTER_SUSPENDED: { status: 409, message: "Usta to'xtatilgan. Avval qayta yoqing" },
+  MASTER_NOT_ACTIVE: { status: 409, message: "Faqat faol ustani to'xtatish mumkin" },
+  MASTER_NOT_SUSPENDED: { status: 409, message: "Usta to'xtatilmagan" },
 } as const;
 
 export type MasterErrorCode = keyof typeof ERRORS;

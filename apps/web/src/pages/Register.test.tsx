@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,14 +43,15 @@ async function fillForm(t: Dictionary = uz) {
   await user.type(screen.getByLabelText(t.common.password), 'sirli-parol-1');
 }
 
-function createdUser(role: 'CUSTOMER' | 'MASTER') {
+function createdUser() {
   return json(201, {
     user: {
       id: 1,
       phone: '+998901234567',
       fullName: 'Ali Valiyev',
-      role,
-      masterStatus: role === 'MASTER' ? 'PENDING' : null,
+      role: 'CUSTOMER',
+      masterStatus: null,
+      mustChangePassword: false,
     },
   });
 }
@@ -62,9 +63,8 @@ describe('Register', () => {
   });
 
   it('opens the account in one step and greets the customer on the welcome page', async () => {
-    fetchMock.mockResolvedValueOnce(createdUser('CUSTOMER'));
+    fetchMock.mockResolvedValueOnce(createdUser());
     const { queryClient } = renderPage();
-    expect(screen.getByLabelText('Men mijozman')).toBeChecked();
     await fillForm();
     await user.click(screen.getByRole('button', { name: "Ro'yxatdan o'tish" }));
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -76,7 +76,6 @@ describe('Register', () => {
           phone: '90 123 45 67',
           password: 'sirli-parol-1',
           fullName: 'Ali Valiyev',
-          role: 'CUSTOMER',
         }),
       }),
     );
@@ -88,15 +87,11 @@ describe('Register', () => {
     });
   });
 
-  it('sends role MASTER when "Men ustaman" is chosen and greets the master too', async () => {
-    fetchMock.mockResolvedValueOnce(createdUser('MASTER'));
+  it('offers no role choice: only customers register here', () => {
     renderPage();
-    await user.click(screen.getByLabelText('Men ustaman'));
-    await fillForm();
-    await user.click(screen.getByRole('button', { name: "Ro'yxatdan o'tish" }));
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
-    expect(body.role).toBe('MASTER');
-    expect(await screen.findByText('Salom sahifasi')).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByText(/ustaman/i)).not.toBeInTheDocument();
   });
 
   it('shows that the phone is taken and keeps what was typed', async () => {
@@ -187,14 +182,6 @@ describe('Register', () => {
     expect(names).toEqual(['fullName', 'phone']);
     expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Kod yuborish' })).not.toBeInTheDocument();
-  });
-
-  it('names the role group and keeps both radios inside it', () => {
-    renderPage();
-    const group = screen.getByRole('group', { name: "Kim sifatida ro'yxatdan o'tasiz?" });
-    expect(within(group).getAllByRole('radio')).toHaveLength(2);
-    expect(within(group).getByLabelText('Men mijozman')).toBeInTheDocument();
-    expect(within(group).getByLabelText('Men ustaman')).toBeInTheDocument();
   });
 
   it('links back to the login page', () => {

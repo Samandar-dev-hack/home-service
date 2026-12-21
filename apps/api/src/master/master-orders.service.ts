@@ -2,7 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { MasterStatus, OrderStatus, Prisma, PriceKind } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { distanceKm } from './distance';
-import { ACTIVE_STATUSES, MAX_ACTIVE, MasterAccess, availableWhere, loadMasterAccess } from './master-access';
+import {
+  ACTIVE_STATUSES,
+  MAX_ACTIVE,
+  MasterAccess,
+  RELEASED,
+  availableWhere,
+  loadMasterAccess,
+} from './master-access';
 import {
   Location,
   parseDeclineReason,
@@ -111,7 +118,7 @@ export class MasterOrdersService {
     const reason = parseDeclineReason(body);
     await this.transition(userId, orderId, {
       from: 'ASSIGNED',
-      data: { status: 'NEW', masterId: null, etaMinutes: null, etaSetAt: null },
+      data: RELEASED,
       note: reason,
     });
   }
@@ -195,7 +202,7 @@ export class MasterOrdersService {
     const reason = parseReleaseReason(body);
     await this.transition(userId, orderId, {
       from: 'ACCEPTED',
-      data: { status: 'NEW', masterId: null, etaMinutes: null, etaSetAt: null },
+      data: RELEASED,
       note: reason,
     });
   }

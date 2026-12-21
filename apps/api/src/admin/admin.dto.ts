@@ -1,6 +1,9 @@
-import { OrderStatus, PriceKind } from '@prisma/client';
+import { OrderStatus, PriceKind, ServiceCategory } from '@prisma/client';
+import { parseFullName, parsePhone } from '../auth/auth.dto';
 import { httpError } from '../common/http-errors';
 import { asRecord, isDbId } from '../common/parse';
+import { parseAbout, parseCategories, parseDistrictIds } from '../master/master.dto';
+import { masterError } from '../master/master.errors';
 import { orderError } from '../orders/order.errors';
 
 const ORDER_STATUSES: readonly OrderStatus[] = Object.values(OrderStatus);
@@ -11,6 +14,14 @@ const AMOUNT_STEP = 1000;
 const QUERY_MAX = 50;
 
 export type PriceInput = { priceKind: PriceKind; amount: number | null; active: boolean };
+export type MasterInput = {
+  fullName: string;
+  phone: string;
+  categories: ServiceCategory[];
+  districtIds: number[];
+  about: string;
+};
+export type MasterPatch = { fullName?: string; categories?: ServiceCategory[] };
 
 export function parseOrderStatus(value: unknown): OrderStatus | null {
   if (value === undefined) return null;
@@ -61,4 +72,32 @@ export function parseUserQuery(value: unknown): string {
   const trimmed = value.trim();
   if (trimmed.length > QUERY_MAX) throw httpError('BAD_REQUEST');
   return trimmed;
+}
+
+export function requireChecks(body: unknown): void {
+  const checks = asRecord(asRecord(body).checks);
+  if (checks.passport !== true || checks.skill !== true || checks.contract !== true) {
+    throw masterError('CHECKS_REQUIRED');
+  }
+}
+
+export function parseNewMaster(body: unknown): MasterInput {
+  const raw = asRecord(body);
+  const input = {
+    fullName: parseFullName(raw.fullName),
+    phone: parsePhone(raw.phone),
+    categories: parseCategories(raw.categories),
+    districtIds: parseDistrictIds(raw.districtIds),
+    about: parseAbout(raw.about),
+  };
+  requireChecks(raw);
+  return input;
+}
+
+export function parseMasterPatch(body: unknown): MasterPatch {
+  const raw = asRecord(body);
+  return {
+    ...(raw.fullName === undefined ? {} : { fullName: parseFullName(raw.fullName) }),
+    ...(raw.categories === undefined ? {} : { categories: parseCategories(raw.categories) }),
+  };
 }

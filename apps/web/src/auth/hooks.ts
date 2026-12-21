@@ -1,10 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../api/client';
+import { ME_KEY } from '../api/queryClient';
 import { pause } from '../motion';
 import { markAccountDeleted } from './farewell';
-import type { Role, SessionUser } from './types';
-
-const ME_KEY = ['me'];
+import type { SessionUser } from './types';
 
 export function useMe() {
   return useQuery<SessionUser | null>({
@@ -15,7 +14,7 @@ export function useMe() {
         const { user } = await api<{ user: SessionUser }>('/auth/me');
         return user;
       } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
+        if (error instanceof ApiError && (error.status === 401 || error.code === 'ACCOUNT_SUSPENDED')) {
           return null;
         }
         throw error;
@@ -50,7 +49,6 @@ export type RegisterInput = {
   phone: string;
   password: string;
   fullName: string;
-  role: Extract<Role, 'CUSTOMER' | 'MASTER'>;
 };
 
 export function useRegister({ minMs = 0, beforeSession }: SessionOptions = {}) {
@@ -60,6 +58,21 @@ export function useRegister({ minMs = 0, beforeSession }: SessionOptions = {}) {
       atLeast(api<{ user: SessionUser }>('/auth/register', { method: 'POST', body: input }), minMs),
     onSuccess: async ({ user }) => {
       await beforeSession?.(user);
+      queryClient.setQueryData(ME_KEY, user);
+    },
+  });
+}
+
+export type PasswordChange = { currentPassword: string; newPassword: string };
+
+export function useChangePassword() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    onMutate: () => queryClient.cancelQueries({ queryKey: ME_KEY }),
+    mutationFn: (input: PasswordChange) =>
+      api<{ user: SessionUser }>('/auth/change-password', { method: 'POST', body: input }),
+    onSuccess: ({ user }) => {
       queryClient.setQueryData(ME_KEY, user);
     },
   });

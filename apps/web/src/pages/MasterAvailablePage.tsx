@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
 import { priceText } from '../catalog/pricing';
 import { CategoryIcon } from '../components/CategoryIcon';
-import { MasterScreen } from '../components/CustomerScreen';
+import { MasterScreen, useCardList } from '../components/CustomerScreen';
 import { CheckIcon, PinIcon } from '../components/icons';
 import { LoadError, Loading } from '../components/QueryState';
 import { useLanguage, useT } from '../i18n/LanguageProvider';
@@ -65,6 +65,7 @@ export default function MasterAvailablePage() {
   const notice = (useLocation().state as MasterNotice)?.notice;
   const { supported, status, locate } = location;
   const notApproved = isApiCode(orders.error, 'MASTER_NOT_APPROVED');
+  const cardList = useCardList();
 
   useEffect(() => {
     if (supported && status === 'idle') {
@@ -79,7 +80,7 @@ export default function MasterAvailablePage() {
   }, [notApproved, queryClient]);
 
   return (
-    <MasterScreen title={t.master.available.title}>
+    <MasterScreen title={t.master.available.title} list>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.master.available.title}
       </h1>
@@ -106,7 +107,7 @@ export default function MasterAvailablePage() {
           <p className="m-0 text-base leading-snug text-muted">{t.master.available.emptyHint}</p>
         </section>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        <ul className={cardList}>
           {orders.data.map((order, index) => {
             const place = districtName(order.districtId, districts.data, t);
             return (
@@ -114,7 +115,7 @@ export default function MasterAvailablePage() {
                 <Link
                   to={`/usta/yangi/${order.id}`}
                   style={{ '--i': index } as CSSProperties}
-                  className={`glass press rise box-border flex gap-3 rounded-[22px] p-4 text-ink no-underline ${
+                  className={`glass press rise box-border flex h-full gap-3 rounded-[22px] p-4 text-ink no-underline ${
                     order.urgent ? 'ring-2 ring-error/60' : ''
                   }`}
                 >

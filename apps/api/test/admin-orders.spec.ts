@@ -1,5 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, ServiceCategory } from '@prisma/client';
 import request from 'supertest';
 import { createApp } from '../src/app.factory';
 import { ensureAdmin } from '../src/admin/ensure-admin';
@@ -108,13 +108,16 @@ describe('admin orders', () => {
 
   async function approvedMaster(
     body: typeof masterA,
-    categories: string[] = ['elektr'],
+    categories: ServiceCategory[] = ['elektr'],
     districtIds: number[] = [chilonzor],
   ): Promise<Account> {
     const account = await signedIn(server, body);
-    const res = await account.agent.put('/api/master/profile').send({ categories, districtIds, about: '' });
+    const res = await account.agent.put('/api/master/profile').send({ districtIds, about: '' });
     if (res.status !== 200) throw new Error(`profile failed: ${res.status}`);
-    await prisma.masterProfile.update({ where: { userId: account.id }, data: { status: 'APPROVED' } });
+    await prisma.masterProfile.update({
+      where: { userId: account.id },
+      data: { status: 'APPROVED', categories },
+    });
     return account;
   }
 
@@ -332,9 +335,7 @@ describe('admin orders', () => {
       await approvedMaster(masterC, ['santexnika'], [chilonzor]);
       await approvedMaster(masterD, ['elektr'], [yunusobod]);
       const pending = await signedIn(server, masterE);
-      await pending.agent
-        .put('/api/master/profile')
-        .send({ categories: ['elektr'], districtIds: [chilonzor] });
+      await pending.agent.put('/api/master/profile').send({ districtIds: [chilonzor] });
       const firstJob = await place(other.agent);
       await busyOne.agent.post(`/api/master/orders/${firstJob}/take`);
       const orderId = await place(customer.agent);
@@ -406,9 +407,7 @@ describe('admin orders', () => {
       const otherCategory = await approvedMaster(masterA, ['santexnika'], [chilonzor]);
       const otherDistrict = await approvedMaster(masterB, ['elektr'], [yunusobod]);
       const pending = await signedIn(server, masterC);
-      await pending.agent
-        .put('/api/master/profile')
-        .send({ categories: ['elektr'], districtIds: [chilonzor] });
+      await pending.agent.put('/api/master/profile').send({ districtIds: [chilonzor] });
       const rejected = await approvedMaster(masterD);
       await prisma.masterProfile.update({ where: { userId: rejected.id }, data: { status: 'REJECTED' } });
       const admin = await adminAgent();

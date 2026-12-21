@@ -66,11 +66,8 @@ describe('Dictionary', () => {
     expect(uz.common.password).toBe('Parol');
     expect(uz.register.submit).toBe("Ro'yxatdan o'tish");
     expect(uz.register.loginLink).toBe('Hisobim bor, kirish');
-    expect(uz.register.roleCustomer).toBe('Men mijozman');
-    expect(uz.register.roleMaster).toBe('Men ustaman');
     expect(uz.register.fullName).toBe('Ism va familiya');
     expect(uz.register.passwordHint).toBe('Kamida 8 ta belgi');
-    expect(uz.register.roleLegend).toBe("Kim sifatida ro'yxatdan o'tasiz?");
     expect(uz.errors.PHONE_TAKEN).toBe("Bu raqam ro'yxatdan o'tgan");
     expect(uz.errors.BAD_CREDENTIALS).toBe("Telefon yoki parol noto'g'ri");
   });

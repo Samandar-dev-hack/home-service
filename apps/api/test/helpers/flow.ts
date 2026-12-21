@@ -49,9 +49,7 @@ export async function approvedMaster(
   districtId: number,
 ): Promise<Account> {
   const account = await signedIn(server, body);
-  const res = await account.agent
-    .put('/api/master/profile')
-    .send({ categories: ['elektr'], districtIds: [districtId], about: '' });
+  const res = await account.agent.put('/api/master/profile').send({ districtIds: [districtId], about: '' });
   if (res.status !== 200) throw new Error(`profile failed: ${res.status}`);
   await prisma.masterProfile.update({ where: { userId: account.id }, data: { status: 'APPROVED' } });
   return account;

@@ -2,7 +2,7 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-20** (MVP tayyor va internetda).
+> Oxirgi yangilanish: **2026-12-21** (ustalar paneli: ilovada faqat mijoz ro'yxatdan o'tadi).
 
 ## Qisqacha
 
@@ -17,6 +17,10 @@ vaqti 03:00 da umumiy `project-update@home-service.timer` (server-deploy skill, 
 build `/root/home-service-build.sh`): GitHub `main` da yangi commit bo'lsa zaxira oladi, yangilaydi, `/api/health`
 ni tekshiradi; ishlamasa eski commitga qaytaradi. Jurnal: `/var/log/project-update/home-service.log`. Qo'lda:
 `systemctl start project-update@home-service.service` yoki `bash /root/home-service-update.sh`. Ya'ni `main` ga push qilingan narsa ertasi kuni tongda serverda.
+
+**Ustalar paneli** (2026-12-21): https://panel.homeservice.93-127-160-253.sslip.io — o'sha sayt buildi, manzil `panel.`
+bilan boshlansa panel rejimi. nginx `home-service-panel` bloki (o'sha `/var/www/home-service` va `127.0.0.1:4020`),
+cookie alohida (admin ikki manzilda alohida kiradi). Lokal: `http://panel.localhost:5190`.
 
 ## Hujjatlar
 
@@ -38,7 +42,7 @@ ni tekshiradi; ishlamasa eski commitga qaytaradi. Jurnal: `/var/log/project-upda
 |---|---|
 | `src/main.ts`, `src/app.factory.ts` | `.env` ni o'qish, `createApp()`: `/api` prefiks, cookie, xato filtri |
 | `src/error.filter.ts`, `src/common/http-errors.ts`, `src/body-parse-error.ts` | Hamma xato `{code, message}` (o'zbekcha) |
-| `src/auth/` | Ro'yxatdan o'tish va kirish (telefon + parol), chiqish, `me`, `AuthGuard` (`sessionVersion`), `RolesGuard`, throttle, xato jadvali `auth.errors.ts`, `phone.ts` |
+| `src/auth/` | Ro'yxatdan o'tish (faqat mijoz) va kirish (telefon + parol), parolni o'zgartirish, `mustChangePassword` (parol o'zgarmaguncha `PASSWORD_CHANGE_REQUIRED`), to'xtatilgan ustaga `ACCOUNT_SUSPENDED`, chiqish, `me`, `AuthGuard` (`sessionVersion`), `RolesGuard`, throttle, xato jadvali `auth.errors.ts`, `phone.ts` |
 | `src/admin/` | `GET /api/admin/overview` (buyurtmalar va 15 daqiqadan ko'p kutayotganlar soni bilan), `ensureAdmin` |
 | `src/admin/admin-orders.service.ts` | Admin buyurtmalari: ro'yxat (kutayotganlar tepada), tafsilot, mos ustalar, ustaga belgilash (`ASSIGNED`), bekor qilish |
 | `src/admin/admin-services.service.ts`, `admin-users.service.ts` | Xizmat narxlarini o'zgartirish; foydalanuvchi qidirish va yangi parol berish |
@@ -47,7 +51,7 @@ ni tekshiradi; ishlamasa eski commitga qaytaradi. Jurnal: `/var/log/project-upda
 | `src/orders/` | Buyurtma: yaratish (narxni server hisoblaydi, `clientKey` — ikki marta yaratilmaydi), ro'yxat, ko'rish, bekor qilish, rasmlar (`photo-body.ts` — `express.raw`, 5 MB, JPG/PNG/WEBP), xato jadvali `order.errors.ts` |
 | `src/geo/` | `GET /api/geo/reverse` — joylashuvdan tuman va ko'cha (`.env` da `YANDEX_GEOCODER_KEY` bo'lsa Yandex, bo'lmasa OpenStreetMap Nominatim, server orqali; soniyasiga 1 so'rov, navbat ≤ 5, kesh, foydalanuvchiga daqiqasiga 20) |
 | `src/master/` | Usta: ariza (bo'lim, tumanlar, hujjat rasmlari), yangi buyurtmalar (masofa, manzilsiz), olish (atomar, ≤ 3 faol), yo'lga chiqdim/boshladim/tugatdim, voz kechish (204), xato jadvali `master.errors.ts` |
-| `src/admin/admin-masters.service.ts` | Ustalar arizalari: ro'yxat, tasdiqlash, rad etish, hujjat rasmi |
+| `src/admin/admin-masters.service.ts` | Ustalar: ro'yxat (holat, qidiruv), ro'yxatga olish (parol bir marta), bo'lim/ism o'zgartirish, tasdiqlash (tekshiruv belgilari), rad etish, to'xtatish (sabab, sessiya bekor, faol buyurtmalar `NEW` ga), qayta yoqish |
 | `src/common/parse.ts` | `parseId`, `isText` (NUL belgisi rad etiladi) va boshqa yordamchilar |
 | `src/prisma/`, `prisma/schema.prisma`, `prisma/migrations/` | Baza; qo'llangan migratsiyalar tahrirlanmaydi |
 | `prisma/seed-admin.ts` | `pnpm --filter api seed:admin` — adminni `.env` dan yaratadi |
@@ -75,7 +79,8 @@ ni tekshiradi; ishlamasa eski commitga qaytaradi. Jurnal: `/var/log/project-upda
 | `src/pages/OrderPage.tsx` | Buyurtma berish (bitta sahifa): manzil, aloqa telefoni, vaqt (kun + 2 soatlik oraliq), narx → «Buyurtma berish» |
 | `src/pages/OrdersPage.tsx`, `OrderStatusPage.tsx`, `ProfilePage.tsx`, `UrgentPage.tsx` | Buyurtmalarim, holat (tarix, «~N daqiqa», usta, bekor qilish), profil va manzillar, shoshilinch chaqiruv |
 | `src/master/`, `src/pages/Master*.tsx` | Usta ekranlari: ariza, kutish, yangi buyurtmalar (joylashuv, masofa), buyurtmani olish, mening buyurtmalarim, holat tugmalari, Yandex Xarita va yo'l, manzil bosilsa Yandex Go taksi, profil |
-| `src/pages/AdminMastersPage.tsx`, `src/admin/` | `/admin/ustalar` — arizalarni tasdiqlash yoki rad etish |
+| `src/panel/` | **Ustalar paneli** (`panel.` manzili): `host.ts` (`isPanelHost`, `panelUrl`, `appUrl`), `mode.tsx`, `PanelShell` (yon menyu ≥ 1024 px, tor ekranda pastki menyu), kirish, mijozga «Bu sayt ustalar uchun», admin: `MastersPage` (jadval, qidiruv, filtr), `NewMasterPage` (uchta tekshiruv belgisi, bir martalik parol), `MasterDetailPage` (tahrirlash, yangi parol, to'xtatish, qayta yoqish, tasdiqlash); usta sahifalari shu qobiqda |
+| `src/pages/ChangePasswordPage.tsx`, `src/components/ChangePassword.tsx` | `/yangi-parol` — majburiy (admin bergan paroldan keyin) va ixtiyoriy parol almashtirish |
 | `src/pages/AdminOrdersPage.tsx`, `AdminOrderPage.tsx` | `/admin/buyurtmalar` — filtr, «Kutmoqda» belgisi; tafsilot, ustaga belgilash, bekor qilish |
 | `src/pages/AdminServicesPage.tsx`, `AdminUsersPage.tsx` | `/admin/xizmatlar` narxlar; `/admin/foydalanuvchilar` qidiruv va yangi parol |
 | `src/components/Dialog.tsx` | Umumiy oyna: fon `inert`, fokus ichida, Esc, yopilganda fokus qaytadi |
@@ -95,6 +100,12 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Ustalar paneli** (2026-12-21, Samandar qarori; reja `docs/rejalar/2026-12-21-ustalar-paneli.md`): ilovada faqat
+  mijoz ro'yxatdan o'tadi. Ustalarni jamoa topadi, shaxsan uchrashadi va admin paneldan ro'yxatga oladi (uchta
+  tekshiruv belgisi; pasport raqami va surati saqlanmaydi). Tizim parol yaratib bir marta ko'rsatadi, usta birinchi
+  kirishda o'zinikini qo'yadi. Usta ilovaga ham, panelga ham kiradi; tumanlarini o'zi, bo'limini faqat admin
+  o'zgartiradi. Admin ustani sabab bilan to'xtatadi (kira olmaydi, faol buyurtmalari navbatga qaytadi) va qayta
+  yoqadi. Usta hujjat rasmi yuklash olib tashlandi. Migratsiya `20261221150000_master_panel`.
 - 0-bosqich: kirish, uch rol (mijoz, usta, admin), rol bo'yicha sahifalar, admin hisobi.
 - Mijozda Elektrik va Santexnik bo'limlari va xizmatlar ro'yxati (buyurtma hali yo'q).
 - **Kutib olish va «jonli» dizayn** (Samandar videolari asosida, ranglar o'zgarmadi, 2026-12-16): ochilish ekrani
@@ -191,6 +202,10 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
   borligini oshkor qiladi (Samandar qarori kutilmoqda).
 - Qozoq, qirg'iz, tojik (rus, ingliz) matnlarini ona tili egasi tekshiradi.
 - Admin sahifalari telefon ramkasidan chiqariladi (keng jadvallar).
+- Qolgan admin sahifalarini (buyurtmalar, narxlar, shikoyatlar, hisob-kitob) ham panelga ko'chirish — Samandar
+  hozircha faqat «Ustalar» ni tanladi; admin ikki manzilda ikki marta kiradi.
+- Shaxsiy ma'lumotlar qonuni: O'zbekiston fuqarolari ma'lumotlari mamlakat ichidagi serverda saqlanishi talabi —
+  VPS chet elda bo'lsa huquqshunos bilan tekshirish.
 - **Joylashuvdan manzil:** hozir kalitsiz OpenStreetMap (soniyasiga 1 so'rov). Samandar: Yandex kaliti hozir kerak emas;
   yuk oshsa `YANDEX_GEOCODER_KEY` (kod tayyor, `docs/ishga-tushirish.md`). Yandex tijorat shartlari va tarifini tekshirish; sayt https bilan bo'lishi shart.
 

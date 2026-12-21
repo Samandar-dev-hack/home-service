@@ -24,11 +24,6 @@ import { WorkPhotosService } from './work-photos.service';
 })
 export class MasterModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer
-      .apply(photoBody)
-      .forRoutes(
-        { path: 'master/documents', method: RequestMethod.POST },
-        { path: 'master/orders/:id/photos', method: RequestMethod.POST },
-      );
+    consumer.apply(photoBody).forRoutes({ path: 'master/orders/:id/photos', method: RequestMethod.POST });
   }
 }

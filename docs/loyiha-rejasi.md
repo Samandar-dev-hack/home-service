@@ -55,7 +55,9 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 - 30 kun ichida shu ish bo'yicha kafolat chaqiruvini bepul beradi (muddat — Samandar qarori, 2026-12-16).
 
 **Usta**
-- Ro'yxatdan o'tadi, hujjatlarini va ishlaydigan tumanlarini kiritadi. Admin tasdiqlamaguncha buyurtma olmaydi.
+- O'zi ro'yxatdan o'tmaydi (Samandar qarori, 2026-12-21): jamoa ustani topadi, shaxsan uchrashadi va admin uni
+  ustalar panelidan ro'yxatga oladi. Usta birinchi kirishda o'z parolini qo'yadi; ishlaydigan tumanlarini o'zi,
+  bo'limini faqat admin o'zgartiradi. Ilovaga ham, panelga ham shu telefon va parol bilan kiradi.
 - O'ziga belgilangan buyurtmani qabul qiladi yoki rad etadi.
 - Holatni o'zgartiradi: «Yo'ldaman», «Boshladim», «Tugatdim».
 - Ish hisoboti: oldin va keyin rasm, ishlatilgan material va narxi.
@@ -63,7 +65,8 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 - Bajarilgan ishlari va daromadini ko'radi.
 
 **Admin**
-- Ustalarni tekshiradi, tasdiqlaydi yoki rad etadi.
+- Ustalarni panelda (`panel.` manzili) ro'yxatga oladi: uchta tekshiruv belgisi (pasport ko'rildi, mahorat
+  tekshirildi, shartnoma imzolandi); yangi parol beradi; sabab bilan to'xtatadi va qayta yoqadi.
 - Hech kim olmagan buyurtmani ko'radi va kerak bo'lsa ustaga qo'lda belgilaydi.
 - Xizmatlar va narxlar ro'yxatini boshqaradi.
 - To'lovni belgilaydi, ustalarning platformaga qarzini ko'radi.

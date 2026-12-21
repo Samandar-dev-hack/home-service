@@ -54,6 +54,19 @@ describe('throttling', () => {
     expect(statuses[5]).toBe(429);
   });
 
+  it('throttles password change as well', async () => {
+    const server = app.getHttpServer();
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const res = await request(server)
+        .post('/api/auth/change-password')
+        .send({ currentPassword: 'x', newPassword: 'yangi-parol-1' });
+      statuses.push(res.status);
+    }
+    expect(statuses.slice(0, 5)).toEqual([401, 401, 401, 401, 401]);
+    expect(statuses[5]).toBe(429);
+  });
+
   it('does not throttle health or me', async () => {
     const server = app.getHttpServer();
     for (let i = 0; i < 8; i++) expect((await request(server).get('/api/health')).status).toBe(200);

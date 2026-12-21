@@ -16,7 +16,6 @@ export const MASTER_PROFILE_KEY = ['master', 'profile'];
 const AVAILABLE_KEY = ['master', 'available'];
 const ORDERS_KEY = ['master', 'orders'];
 
-export const MAX_DOCUMENTS = 3;
 export const MAX_WORK_PHOTOS = 4;
 
 export function isApiCode(error: unknown, code: string): boolean {
@@ -38,31 +37,6 @@ export function useSaveMasterProfile() {
     onSuccess: (profile) => {
       queryClient.setQueryData(MASTER_PROFILE_KEY, profile);
       return queryClient.invalidateQueries({ queryKey: AVAILABLE_KEY });
-    },
-  });
-}
-
-export function useUploadDocuments() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (files: File[]) => {
-      for (const file of files) {
-        await apiUpload<{ document: { id: number } }>('/master/documents', file);
-      }
-    },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: MASTER_PROFILE_KEY }),
-  });
-}
-
-export function useDeleteDocument() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => api<void>(`/master/documents/${id}`, { method: 'DELETE' }),
-    onSuccess: (_data, id) => {
-      queryClient.setQueryData<MasterProfile>(MASTER_PROFILE_KEY, (profile) =>
-        profile ? { ...profile, documents: profile.documents.filter((item) => item.id !== id) } : profile,
-      );
-      return queryClient.invalidateQueries({ queryKey: MASTER_PROFILE_KEY });
     },
   });
 }

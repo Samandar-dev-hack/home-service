@@ -145,7 +145,19 @@ describe('admin users', () => {
         .post('/api/auth/login')
         .send({ phone: body.phone, password: res.body.password });
       expect(login.status).toBe(200);
-      expect((await fresh.get('/api/auth/me')).status).toBe(200);
+      expect(login.body.user.mustChangePassword).toBe(true);
+      expect((await fresh.get('/api/auth/me')).body.user.mustChangePassword).toBe(true);
+      const held = await fresh.get(body.role === 'MASTER' ? '/api/master/profile' : '/api/orders');
+      expect(held.status).toBe(403);
+      expect(held.body).toEqual({ code: 'PASSWORD_CHANGE_REQUIRED', message: "Avval yangi parol o'rnating" });
+      const changed = await fresh
+        .post('/api/auth/change-password')
+        .send({ currentPassword: res.body.password, newPassword: 'ozimning-parolim' });
+      expect(changed.status).toBe(200);
+      expect(changed.body.user.mustChangePassword).toBe(false);
+      expect((await fresh.get(body.role === 'MASTER' ? '/api/master/profile' : '/api/orders')).status).toBe(
+        200,
+      );
     }
     const first = await agent.post(`/api/admin/users/${customer.id}/password`);
     const second = await agent.post(`/api/admin/users/${customer.id}/password`);

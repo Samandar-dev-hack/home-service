@@ -4,7 +4,7 @@ import { isServiceKey, useDistricts } from '../catalog/hooks';
 import { formatAmount } from '../catalog/categories';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { CheckIcon } from '../components/icons';
-import { MasterScreen } from '../components/CustomerScreen';
+import { MasterScreen, useCardList } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
 import { StatusChip } from '../components/StatusChip';
 import { WarrantyBadge } from '../components/Warranty';
@@ -19,8 +19,9 @@ export default function MasterOrdersPage() {
   const orders = useMasterOrders();
   const districts = useDistricts();
   const declined = (useLocation().state as OrdersNotice)?.declined;
+  const cardList = useCardList();
   return (
-    <MasterScreen title={t.master.orders.title}>
+    <MasterScreen title={t.master.orders.title} list>
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
         {t.master.orders.title}
       </h1>
@@ -48,13 +49,13 @@ export default function MasterOrdersPage() {
           </Link>
         </section>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        <ul className={cardList}>
           {orders.data.map((order, index) => (
             <li key={order.id}>
               <Link
                 to={`/usta/buyurtmalar/${order.id}`}
                 style={{ '--i': index } as CSSProperties}
-                className={`glass press rise box-border flex gap-3 rounded-[22px] p-4 text-ink no-underline ${
+                className={`glass press rise box-border flex h-full gap-3 rounded-[22px] p-4 text-ink no-underline ${
                   order.status === 'ASSIGNED' ? 'ring-2 ring-accent' : ''
                 }`}
               >

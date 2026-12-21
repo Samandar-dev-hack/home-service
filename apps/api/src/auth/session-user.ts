@@ -6,6 +6,7 @@ export type SessionUser = {
   fullName: string;
   role: Role;
   masterStatus: MasterStatus | null;
+  mustChangePassword: boolean;
 };
 
 export function toSessionUser(user: User & { masterProfile: MasterProfile | null }): SessionUser {
@@ -15,6 +16,7 @@ export function toSessionUser(user: User & { masterProfile: MasterProfile | null
     fullName: user.fullName,
     role: user.role,
     masterStatus: user.masterProfile?.status ?? null,
+    mustChangePassword: user.mustChangePassword,
   };
 }
 

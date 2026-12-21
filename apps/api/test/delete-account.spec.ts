@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
 import { createApp } from '../src/app.factory';
@@ -152,16 +152,13 @@ describe('delete account', () => {
   it('deletes a master: profile, districts and document files go, past orders stay', async () => {
     const customer = await signedIn(server, { ...customerA, phone: '+998935550011' });
     const master = await approvedMaster(server, prisma, masterA, chilonzor);
-    await prisma.masterProfile.update({ where: { userId: master.id }, data: { status: 'PENDING' } });
-    const upload = await master.agent
-      .post('/api/master/documents')
-      .set('Content-Type', 'image/jpeg')
-      .send(JPEG);
-    expect(upload.status).toBe(201);
-    await prisma.masterProfile.update({ where: { userId: master.id }, data: { status: 'APPROVED' } });
     const profileId = (await prisma.masterProfile.findUniqueOrThrow({ where: { userId: master.id } })).id;
     const folder = join(UPLOAD_DIR, 'masters', String(profileId));
-    expect(existsSync(folder)).toBe(true);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'pasport.jpg'), JPEG);
+    await prisma.masterDocument.create({
+      data: { masterProfileId: profileId, fileName: 'pasport.jpg', mime: 'image/jpeg', size: JPEG.length },
+    });
     const orderId = await confirmedOrder(master, customer, chilonzor);
     await prisma.order.update({ where: { id: orderId }, data: { feePaidAt: new Date() } });
 

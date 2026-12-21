@@ -1,11 +1,13 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { Outlet, type RouteObject } from 'react-router';
 import { AppProviders } from './AppProviders';
+import { PASSWORD_PATH } from './auth/home-path';
 import { HomeRedirect, RedirectIfLoggedIn, RequireRole, RequireSession } from './auth/RequireRole';
 import { Loading } from './components/QueryState';
 import { RouteFocus } from './components/RouteFocus';
 import GuestHome from './pages/GuestHome';
 import Login from './pages/Login';
+import { PanelMode } from './panel/mode';
 import NotFound from './pages/NotFound';
 import Register from './pages/Register';
 import Welcome from './pages/Welcome';
@@ -15,6 +17,7 @@ function lazyFrom<M extends Record<string, ComponentType<any>>>(load: () => Prom
 }
 
 const HelpPage = lazy(() => import('./pages/HelpPage'));
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
 const legal = lazyFrom(() => import('./pages/LegalPages'));
 const PrivacyPage = legal('PrivacyPage');
 const TermsPage = legal('TermsPage');
@@ -23,6 +26,7 @@ const DeletionPage = legal('DeletionPage');
 const customer = lazyFrom(() => import('./areas/customer'));
 const master = lazyFrom(() => import('./areas/master'));
 const admin = lazyFrom(() => import('./areas/admin'));
+const panel = lazyFrom(() => import('./areas/panel'));
 
 const CategoryPage = customer('CategoryPage');
 const CustomerHome = customer('CustomerHome');
@@ -44,12 +48,19 @@ const MasterProfilePage = master('MasterProfilePage');
 
 const AdminComplaintsPage = admin('AdminComplaintsPage');
 const AdminHome = admin('AdminHome');
-const AdminMastersPage = admin('AdminMastersPage');
 const AdminOrderPage = admin('AdminOrderPage');
 const AdminOrdersPage = admin('AdminOrdersPage');
 const AdminPaymentsPage = admin('AdminPaymentsPage');
 const AdminServicesPage = admin('AdminServicesPage');
 const AdminUsersPage = admin('AdminUsersPage');
+
+const MasterDetailPage = panel('MasterDetailPage');
+const MastersPage = panel('MastersPage');
+const NewMasterPage = panel('NewMasterPage');
+const PanelChangePasswordPage = panel('PanelChangePasswordPage');
+const PanelHome = panel('PanelHome');
+const PanelLogin = panel('PanelLogin');
+const PanelShell = panel('PanelShell');
 
 function PageLoading() {
   return (
@@ -58,6 +69,23 @@ function PageLoading() {
     </main>
   );
 }
+
+const masterPages: RouteObject[] = [
+  { index: true, element: <MasterHome /> },
+  { path: 'ariza', element: <MasterApplicationPage /> },
+  {
+    path: 'yangi/:id',
+    element: (
+      <RequireApproved>
+        <MasterAvailableOrderPage />
+      </RequireApproved>
+    ),
+  },
+  { path: 'buyurtmalar', element: <MasterOrdersPage /> },
+  { path: 'buyurtmalar/:id', element: <MasterOrderPage /> },
+  { path: 'daromad', element: <MasterEarningsPage /> },
+  { path: 'profil', element: <MasterProfilePage /> },
+];
 
 export const appRoutes: RouteObject[] = [
   {
@@ -96,6 +124,14 @@ export const appRoutes: RouteObject[] = [
         element: (
           <RequireSession>
             <Welcome />
+          </RequireSession>
+        ),
+      },
+      {
+        path: PASSWORD_PATH,
+        element: (
+          <RequireSession forced={false}>
+            <ChangePasswordPage />
           </RequireSession>
         ),
       },
@@ -164,36 +200,13 @@ export const appRoutes: RouteObject[] = [
             </MasterLocationProvider>
           </RequireRole>
         ),
-        children: [
-          { index: true, element: <MasterHome /> },
-          { path: 'ariza', element: <MasterApplicationPage /> },
-          {
-            path: 'yangi/:id',
-            element: (
-              <RequireApproved>
-                <MasterAvailableOrderPage />
-              </RequireApproved>
-            ),
-          },
-          { path: 'buyurtmalar', element: <MasterOrdersPage /> },
-          { path: 'buyurtmalar/:id', element: <MasterOrderPage /> },
-          { path: 'daromad', element: <MasterEarningsPage /> },
-          { path: 'profil', element: <MasterProfilePage /> },
-        ],
+        children: masterPages,
       },
       {
         path: '/admin',
         element: (
           <RequireRole role="ADMIN">
             <AdminHome />
-          </RequireRole>
-        ),
-      },
-      {
-        path: '/admin/ustalar',
-        element: (
-          <RequireRole role="ADMIN">
-            <AdminMastersPage />
           </RequireRole>
         ),
       },
@@ -244,6 +257,80 @@ export const appRoutes: RouteObject[] = [
             <AdminUsersPage />
           </RequireRole>
         ),
+      },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+];
+
+export const panelRoutes: RouteObject[] = [
+  {
+    element: (
+      <PanelMode>
+        <AppProviders>
+          <RouteFocus />
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
+        </AppProviders>
+      </PanelMode>
+    ),
+    children: [
+      {
+        path: '/',
+        element: (
+          <RequireSession>
+            <PanelHome />
+          </RequireSession>
+        ),
+      },
+      { path: '/yordam', element: <HelpPage /> },
+      { path: '/maxfiylik', element: <PrivacyPage /> },
+      { path: '/shartlar', element: <TermsPage /> },
+      { path: '/hisobni-ochirish', element: <DeletionPage /> },
+      {
+        path: '/kirish',
+        element: (
+          <RedirectIfLoggedIn>
+            <PanelLogin />
+          </RedirectIfLoggedIn>
+        ),
+      },
+      {
+        path: PASSWORD_PATH,
+        element: (
+          <RequireSession forced={false}>
+            <PanelChangePasswordPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: '/usta',
+        element: (
+          <RequireRole role="MASTER">
+            <PanelShell>
+              <MasterLocationProvider>
+                <Outlet />
+              </MasterLocationProvider>
+            </PanelShell>
+          </RequireRole>
+        ),
+        children: masterPages,
+      },
+      {
+        path: '/admin/ustalar',
+        element: (
+          <RequireRole role="ADMIN">
+            <PanelShell>
+              <Outlet />
+            </PanelShell>
+          </RequireRole>
+        ),
+        children: [
+          { index: true, element: <MastersPage /> },
+          { path: 'yangi', element: <NewMasterPage /> },
+          { path: ':id', element: <MasterDetailPage /> },
+        ],
       },
       { path: '*', element: <NotFound /> },
     ],

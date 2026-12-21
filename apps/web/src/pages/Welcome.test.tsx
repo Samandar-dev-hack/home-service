@@ -42,6 +42,7 @@ const customer: SessionUser = {
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
   masterStatus: null,
+  mustChangePassword: false,
 };
 
 const master: SessionUser = {
@@ -50,6 +51,7 @@ const master: SessionUser = {
   fullName: 'Vali Usta',
   role: 'MASTER',
   masterStatus: 'PENDING',
+  mustChangePassword: false,
 };
 
 describe('Welcome page', () => {

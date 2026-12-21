@@ -65,6 +65,7 @@ const customer: SessionUser = {
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
   masterStatus: null,
+  mustChangePassword: false,
 };
 
 describe('role routing', () => {
@@ -101,9 +102,10 @@ describe('role routing', () => {
       fullName: 'Usta',
       role: 'MASTER',
       masterStatus: 'PENDING',
+      mustChangePassword: false,
     });
     renderAt('/');
-    expect(await screen.findByText(/Hujjatlaringiz tekshirilmoqda/)).toBeInTheDocument();
+    expect(await screen.findByText(/Ustalarni admin shaxsan uchrashib ro'yxatga oladi/)).toBeInTheDocument();
   });
 
   it('returns to the login page after logout', async () => {
@@ -188,6 +190,7 @@ describe('role routing', () => {
       fullName: 'Admin',
       role: 'ADMIN',
       masterStatus: null,
+      mustChangePassword: false,
     });
     fetchMock.mockImplementation(async (url: string) =>
       url === '/api/auth/me'

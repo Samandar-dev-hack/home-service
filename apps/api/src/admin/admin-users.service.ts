@@ -11,14 +11,14 @@ const MANAGED_ROLES: Role[] = ['CUSTOMER', 'MASTER'];
 
 export type AdminUser = { id: number; fullName: string; phone: string; role: Role; createdAt: string };
 
-function generatePassword(): string {
+export function generatePassword(): string {
   return Array.from(
     { length: PASSWORD_LENGTH },
     () => PASSWORD_ALPHABET[randomInt(PASSWORD_ALPHABET.length)],
   ).join('');
 }
 
-function searchWhere(query: string): Prisma.UserWhereInput {
+export function searchWhere(query: string): Prisma.UserWhereInput {
   if (query === '') return {};
   const digits = query.replace(/\D/g, '');
   const name: Prisma.UserWhereInput = { fullName: { contains: query, mode: 'insensitive' } };
@@ -46,7 +46,7 @@ export class AdminUsersService {
     const passwordHash = await bcrypt.hash(password, this.cost);
     const { count } = await this.prisma.user.updateMany({
       where: { id, role: { in: MANAGED_ROLES }, deletedAt: null },
-      data: { passwordHash, sessionVersion: { increment: 1 } },
+      data: { passwordHash, mustChangePassword: true, sessionVersion: { increment: 1 } },
     });
     if (count === 0) throw new NotFoundException();
     return password;

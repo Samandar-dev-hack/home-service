@@ -4,6 +4,14 @@
 
 ## 2026-12-21
 
+- Samandar: ilovada faqat mijoz ro'yxatdan o'tsin, ustalarni admin kompyuterdagi alohida saytdan ro'yxatga olsin.
+  Qarorlar (savol-javob bilan): usta ilovaga ham kiradi; panelga faqat «Ustalar» ko'chadi; alohida `panel.` manzili;
+  parolni tizim yaratadi; ilovada ariza yo'q; tekshiruv belgilari; bo'lim — admin, tuman — usta; to'xtatish sabab
+  bilan. Reja `docs/rejalar/2026-12-21-ustalar-paneli.md`.
+- Ikki agent parallel (TDD): server (migratsiya, auth, admin ustalar, to'xtatish) va sayt (panel rejimi, qobiq,
+  ustalar jadvali, yangi usta, parol sahifasi, 6 til). Men: shartnoma, brauzerda haqiqiy server bilan to'liq yo'l
+  (ro'yxatga olish → bir martalik parol → majburiy yangi parol → to'xtatish → kira olmaydi), hujjatlar, nginx.
+  Testlar: server 342, sayt 484.
 - Samandar: Play Market'ga chiqish uchun nimalar yetishmasa, hammasini qil. Qarorlar: saytni ilovaga o'rash (TWA),
   hozircha sslip.io manzili, Java/Android SDK o'rnatilmaydi (faqat loyiha), support email keyin (`VITE_SUPPORT_EMAIL`).
 - Agent (TDD): maxfiylik, shartlar, hisobni o'chirish (server + ilova + veb sahifa), maskable ikonka, offline sahifa.

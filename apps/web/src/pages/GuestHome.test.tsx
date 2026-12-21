@@ -131,7 +131,7 @@ describe('guest home', () => {
     await register();
     await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtma'));
     expect(router.state.location.search).toBe('?xizmat=elektrSocket');
-    expect(bodyOf(calls(fetchMock, 'POST', '/auth/register')[0])).toMatchObject({ role: 'CUSTOMER' });
+    expect(bodyOf(calls(fetchMock, 'POST', '/auth/register')[0])).not.toHaveProperty('role');
     expect(sessionStorage.getItem('hs.welcome')).toBeNull();
   });
 

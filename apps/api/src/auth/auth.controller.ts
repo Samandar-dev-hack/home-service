@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { parseDeleteAccount, parseLogin, parseRegister } from './auth.dto';
-import { AuthGuard, SESSION_COOKIE } from './auth.guard';
+import { parseChangePassword, parseDeleteAccount, parseLogin, parseRegister } from './auth.dto';
+import { AuthGuard, PasswordChangeExempt, SESSION_COOKIE } from './auth.guard';
 import { AuthService, Session } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
 import { SessionUser } from './session-user';
@@ -24,6 +24,7 @@ function openSession(res: Response, { user, token }: Session): { user: SessionUs
 }
 
 @Controller('auth')
+@PasswordChangeExempt()
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
@@ -51,6 +52,17 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
     await this.auth.logout(req.cookies?.[SESSION_COOKIE]);
     res.clearCookie(SESSION_COOKIE, cookieOptions());
+  }
+
+  @Post('change-password')
+  @HttpCode(200)
+  @UseGuards(AuthThrottlerGuard, AuthGuard)
+  async changePassword(
+    @CurrentUser() user: SessionUser,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ user: SessionUser }> {
+    return openSession(res, await this.auth.changePassword(user.id, parseChangePassword(body)));
   }
 
   @Post('delete-account')

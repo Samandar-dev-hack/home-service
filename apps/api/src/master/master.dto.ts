@@ -9,7 +9,7 @@ import {
   isText,
   parseQueryCoordinate,
 } from '../common/parse';
-import { masterError } from './master.errors';
+import { MasterErrorCode, masterError } from './master.errors';
 
 export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika'];
 const DISTRICTS_MAX = 12;
@@ -26,7 +26,7 @@ const QUOTE_STEP = 1_000;
 const QUOTE_NOTE_MIN = 3;
 const QUOTE_NOTE_MAX = 300;
 
-export type ProfileInput = { categories: ServiceCategory[]; districtIds: number[]; about: string };
+export type ProfileInput = { districtIds: number[]; about: string };
 export type Location = { latitude: number; longitude: number } | null;
 export type FinishInput = { note: string | null; materialsAmount: number | null };
 export type QuoteInput = { amount: number; note: string };
@@ -35,7 +35,7 @@ function isCategory(value: unknown): value is ServiceCategory {
   return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
 }
 
-function parseCategories(value: unknown): ServiceCategory[] {
+export function parseCategories(value: unknown): ServiceCategory[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > CATEGORIES.length) {
     throw masterError('CATEGORY_INVALID');
   }
@@ -43,7 +43,7 @@ function parseCategories(value: unknown): ServiceCategory[] {
   return CATEGORIES.filter((category) => value.includes(category));
 }
 
-function parseDistrictIds(value: unknown): number[] {
+export function parseDistrictIds(value: unknown): number[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > DISTRICTS_MAX) {
     throw masterError('DISTRICTS_INVALID');
   }
@@ -51,7 +51,7 @@ function parseDistrictIds(value: unknown): number[] {
   return [...value].sort((a, b) => a - b);
 }
 
-function parseAbout(value: unknown): string {
+export function parseAbout(value: unknown): string {
   if (!isPresent(value)) return '';
   if (!isText(value)) throw httpError('BAD_REQUEST');
   const trimmed = value.trim();
@@ -61,11 +61,7 @@ function parseAbout(value: unknown): string {
 
 export function parseProfile(body: unknown): ProfileInput {
   const raw = asRecord(body);
-  return {
-    categories: parseCategories(raw.categories),
-    districtIds: parseDistrictIds(raw.districtIds),
-    about: parseAbout(raw.about),
-  };
+  return { districtIds: parseDistrictIds(raw.districtIds), about: parseAbout(raw.about) };
 }
 
 function isBlank(value: unknown): boolean {
@@ -118,12 +114,19 @@ export function parseDeclineReason(body: unknown): string | null {
   return trimmed === '' ? null : trimmed;
 }
 
-export function parseReleaseReason(body: unknown): string {
+function parseReason(body: unknown, code: MasterErrorCode): string {
   const reason = asRecord(body).reason;
   const trimmed = isText(reason) ? reason.trim() : '';
-  if (trimmed.length < REASON_MIN || trimmed.length > REASON_MAX)
-    throw masterError('RELEASE_REASON_REQUIRED');
+  if (trimmed.length < REASON_MIN || trimmed.length > REASON_MAX) throw masterError(code);
   return trimmed;
+}
+
+export function parseReleaseReason(body: unknown): string {
+  return parseReason(body, 'RELEASE_REASON_REQUIRED');
+}
+
+export function parseSuspendReason(body: unknown): string {
+  return parseReason(body, 'REASON_INVALID');
 }
 
 export function parseQuote(body: unknown): QuoteInput {

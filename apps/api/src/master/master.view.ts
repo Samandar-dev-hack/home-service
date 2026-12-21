@@ -57,7 +57,16 @@ export function toRating(average: number | null, count: number): Rating {
   return { average: average === null ? null : Math.round(average * 10) / 10, count };
 }
 
-export type AdminMasterView = MasterProfileView & { userId: number; fullName: string; phone: string };
+export type AdminMasterView = MasterProfileView & {
+  userId: number;
+  fullName: string;
+  phone: string;
+  verifiedAt: string | null;
+  suspendedAt: string | null;
+  suspendReason: string | null;
+  activeOrders: number;
+  createdAt: string;
+};
 
 export type AvailableOrder = {
   id: number;
@@ -122,12 +131,21 @@ export function toProfile(profile: ProfileRow, rating: Rating = NO_RATING): Mast
   };
 }
 
-export function toAdminMaster(profile: AdminMasterRow, rating: Rating = NO_RATING): AdminMasterView {
+export function toAdminMaster(
+  profile: AdminMasterRow,
+  rating: Rating,
+  activeOrders: number,
+): AdminMasterView {
   return {
     userId: profile.userId,
     fullName: profile.user.fullName,
     phone: profile.user.phone,
     ...toProfile(profile, rating),
+    verifiedAt: profile.verifiedAt ? profile.verifiedAt.toISOString() : null,
+    suspendedAt: profile.suspendedAt ? profile.suspendedAt.toISOString() : null,
+    suspendReason: profile.suspendReason,
+    activeOrders,
+    createdAt: profile.createdAt.toISOString(),
   };
 }
 

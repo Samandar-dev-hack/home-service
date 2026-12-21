@@ -4,6 +4,7 @@ import { ru } from '../i18n/ru';
 import { uz } from '../i18n/uz';
 import {
   formatDate,
+  formatDay,
   formatTime,
   shortDate,
   tashkentDay,
@@ -25,6 +26,12 @@ describe('order dates', () => {
     expect(formatDate(iso, uz)).toBe('16-dek, 2026, 14:05');
     expect(formatDate(iso, ru)).toBe('16 дек, 2026, 14:05');
     expect(formatDate(iso, en)).toBe('Dec 16, 2026, 14:05');
+  });
+
+  it('writes the Tashkent day without the time', () => {
+    expect(formatDay(iso, uz)).toBe('16-dek, 2026');
+    expect(formatDay('2026-12-16T20:30:00.000Z', en)).toBe('Dec 17, 2026');
+    expect(formatDay('nonsense', uz)).toBe('');
   });
 
   it('writes the Tashkent time on a 24-hour clock', () => {

@@ -7,7 +7,7 @@ import { Button } from '../components/Button';
 import { MasterScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { DeleteAccountSection } from '../components/DeleteAccount';
-import { HelpLink } from '../components/HelpLink';
+import { HelpLink, PasswordLink } from '../components/HelpLink';
 import { LegalLinks } from '../components/LegalLinks';
 import { MasterSummary } from '../components/MasterSummary';
 import { LoadError, Loading } from '../components/QueryState';
@@ -21,6 +21,7 @@ const statusTones = {
   PENDING: 'bg-brand-tint text-brand-ink',
   APPROVED: 'bg-ok/15 text-ok',
   REJECTED: 'bg-error/12 text-error',
+  SUSPENDED: 'bg-error/12 text-error',
 };
 
 export default function MasterProfilePage() {
@@ -93,12 +94,13 @@ export default function MasterProfilePage() {
               to="/usta/ariza"
               className="press box-border flex h-12 w-full items-center justify-center rounded-[14px] border-[1.5px] border-brand-ink bg-surface px-5 text-base font-semibold text-brand-ink no-underline"
             >
-              {t.master.editApplication}
+              {t.master.area.edit}
             </Link>
           </section>
         </>
       )}
 
+      <PasswordLink />
       <HelpLink />
       <LegalLinks />
       <AccentPicker />

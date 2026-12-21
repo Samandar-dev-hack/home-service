@@ -42,6 +42,7 @@ const customer: SessionUser = {
   fullName: 'Ali Valiyev',
   role: 'CUSTOMER',
   masterStatus: null,
+  mustChangePassword: false,
 };
 
 async function openSwitcher(name = "Til: O'zbekcha") {

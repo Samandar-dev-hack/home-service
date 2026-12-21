@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Header,
   HttpCode,
@@ -20,7 +19,6 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
 import { parseId } from '../common/parse';
-import { MasterDocumentsService } from './master-documents.service';
 import { Earnings, MasterEarningsService } from './master-earnings.service';
 import { MasterOrdersService } from './master-orders.service';
 import { MasterProfileService } from './master-profile.service';
@@ -34,7 +32,6 @@ import { WorkPhotosService } from './work-photos.service';
 export class MasterController {
   constructor(
     private readonly profiles: MasterProfileService,
-    private readonly documents: MasterDocumentsService,
     private readonly orders: MasterOrdersService,
     private readonly workPhotos: WorkPhotosService,
     private readonly earnings: MasterEarningsService,
@@ -51,20 +48,6 @@ export class MasterController {
     @Body() body: unknown,
   ): Promise<{ profile: MasterProfileView }> {
     return { profile: await this.profiles.update(user.id, parseProfile(body)) };
-  }
-
-  @Post('documents')
-  async addDocument(
-    @CurrentUser() user: SessionUser,
-    @Req() req: Request,
-  ): Promise<{ document: { id: number } }> {
-    return { document: await this.documents.add(user.id, req.body) };
-  }
-
-  @Delete('documents/:id')
-  @HttpCode(204)
-  async removeDocument(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<void> {
-    await this.documents.remove(user.id, parseId(id));
   }
 
   @Get('earnings')

@@ -18,6 +18,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
 import { parseId } from '../common/parse';
 import { MasterDocumentsService } from '../master/master-documents.service';
+import { parseSuspendReason } from '../master/master.dto';
 import { WorkPhotosService } from '../master/work-photos.service';
 import { AdminMasterView } from '../master/master.view';
 import { PrismaService } from '../prisma/prisma.service';
@@ -34,7 +35,16 @@ import {
 } from './admin-payments.service';
 import { AdminService, AdminServicesService } from './admin-services.service';
 import { AdminUser, AdminUsersService } from './admin-users.service';
-import { parseMasterId, parseOrderStatus, parsePrice, parseUserQuery, parseWaiting } from './admin.dto';
+import {
+  parseMasterId,
+  parseMasterPatch,
+  parseNewMaster,
+  parseOrderStatus,
+  parsePrice,
+  parseUserQuery,
+  parseWaiting,
+  requireChecks,
+} from './admin.dto';
 
 export type AdminOverview = {
   customers: number;
@@ -173,20 +183,62 @@ export class AdminController {
   }
 
   @Get('masters')
-  async listMasters(@Query('status') status: unknown): Promise<{ masters: AdminMasterView[] }> {
-    return { masters: await this.masters.list(parseMasterStatus(status)) };
+  async listMasters(
+    @Query('status') status: unknown,
+    @Query('q') q: unknown,
+  ): Promise<{ masters: AdminMasterView[] }> {
+    return { masters: await this.masters.list(parseMasterStatus(status), parseUserQuery(q)) };
+  }
+
+  @Post('masters')
+  createMaster(@Body() body: unknown): Promise<{ master: AdminMasterView; password: string }> {
+    return this.masters.create(parseNewMaster(body));
+  }
+
+  @Get('masters/:userId')
+  async master(@Param('userId') userId: string): Promise<{ master: AdminMasterView }> {
+    return { master: await this.masters.get(parseId(userId)) };
+  }
+
+  @Patch('masters/:userId')
+  async updateMaster(
+    @Param('userId') userId: string,
+    @Body() body: unknown,
+  ): Promise<{ master: AdminMasterView }> {
+    return { master: await this.masters.update(parseId(userId), parseMasterPatch(body)) };
   }
 
   @Post('masters/:userId/approve')
   @HttpCode(200)
-  async approve(@Param('userId') userId: string): Promise<{ master: AdminMasterView }> {
-    return { master: await this.masters.decide(parseId(userId), 'APPROVED') };
+  async approve(
+    @Param('userId') userId: string,
+    @Body() body: unknown,
+  ): Promise<{ master: AdminMasterView }> {
+    const id = parseId(userId);
+    requireChecks(body);
+    return { master: await this.masters.approve(id) };
   }
 
   @Post('masters/:userId/reject')
   @HttpCode(200)
   async reject(@Param('userId') userId: string): Promise<{ master: AdminMasterView }> {
-    return { master: await this.masters.decide(parseId(userId), 'REJECTED') };
+    return { master: await this.masters.reject(parseId(userId)) };
+  }
+
+  @Post('masters/:userId/suspend')
+  @HttpCode(200)
+  async suspend(
+    @Param('userId') userId: string,
+    @Body() body: unknown,
+  ): Promise<{ master: AdminMasterView }> {
+    const id = parseId(userId);
+    return { master: await this.masters.suspend(id, parseSuspendReason(body)) };
+  }
+
+  @Post('masters/:userId/resume')
+  @HttpCode(200)
+  async resume(@Param('userId') userId: string): Promise<{ master: AdminMasterView }> {
+    return { master: await this.masters.resume(parseId(userId)) };
   }
 
   @Get('masters/:userId/documents/:documentId')

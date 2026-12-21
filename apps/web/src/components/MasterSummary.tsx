@@ -19,14 +19,12 @@ export function MasterSummary({
   categories,
   districtIds,
   about,
-  documents,
   appliedAt,
   districts,
 }: {
   categories: CategorySlug[];
   districtIds: number[];
   about: string;
-  documents?: number;
   appliedAt: string | null;
   districts: District[] | undefined;
 }) {
@@ -51,12 +49,6 @@ export function MasterSummary({
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.master.summary.about}</dt>
             <dd className="m-0 text-base break-words whitespace-pre-line">{about}</dd>
-          </div>
-        )}
-        {documents !== undefined && (
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-sm text-muted">{t.master.summary.documents}</dt>
-            <dd className="m-0 text-base">{t.master.summary.documentsCount(String(documents))}</dd>
           </div>
         )}
       </dl>

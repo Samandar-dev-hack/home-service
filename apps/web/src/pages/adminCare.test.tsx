@@ -11,6 +11,7 @@ import {
   json,
   mockApi,
   renderAt,
+  renderPanel,
   stubFetch,
   type Handler,
 } from '../testing';
@@ -190,18 +191,21 @@ describe('ratings and warranty on the admin pages', () => {
 
   it("shows each master's average and count", async () => {
     admin({
-      'GET /admin/masters?status=PENDING': {
+      'GET /admin/masters': {
         masters: [
           adminMaster({ rating: { average: 4.5, count: 8 } }),
           adminMaster({ userId: 3, fullName: 'Bobur Aliyev' }),
         ],
       },
+      'GET /admin/masters/2': { master: adminMaster({ rating: { average: 4.5, count: 8 } }) },
     });
-    renderAt('/admin/ustalar');
+    renderPanel('/admin/ustalar');
     const cards = await screen.findAllByRole('article');
-    expect(within(cards[0]).getByRole('img', { name: 'Baho: 4,5 / 5' })).toBeInTheDocument();
-    expect(cards[0]).toHaveTextContent('8 ta baho');
+    expect(cards[0]).toHaveTextContent('4,5 · 8 ta baho');
     expect(cards[1]).toHaveTextContent("Hali baho yo'q");
+    await user.click(within(cards[0]).getByRole('link', { name: 'Jasur Karimov' }));
+    expect(await screen.findByRole('img', { name: 'Baho: 4,5 / 5' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: "Ma'lumot" })).toHaveTextContent('8 ta baho');
   });
 
   it('marks warranty orders in the list as free', async () => {

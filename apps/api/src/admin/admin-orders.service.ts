@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus, Prisma } from '@prisma/client';
-import { ACTIVE_STATUSES, MAX_ACTIVE, eligibleMasterWhere } from '../master/master-access';
+import { ACTIVE_STATUSES, MAX_ACTIVE, activeCounts, eligibleMasterWhere } from '../master/master-access';
 import { masterError } from '../master/master.errors';
 import { parseCancelReason } from '../orders/order.dto';
 import { orderError } from '../orders/order.errors';
@@ -62,13 +62,10 @@ export class AdminOrdersService {
       where: eligibleMasterWhere(order),
       select: { user: { select: { id: true, fullName: true, phone: true } } },
     });
-    const ids = profiles.map((profile) => profile.user.id);
-    const counts = await this.prisma.order.groupBy({
-      by: ['masterId'],
-      where: { masterId: { in: ids }, status: { in: [...ACTIVE_STATUSES] } },
-      _count: { _all: true },
-    });
-    const active = new Map(counts.map((row) => [row.masterId, row._count._all]));
+    const active = await activeCounts(
+      this.prisma,
+      profiles.map((profile) => profile.user.id),
+    );
     return profiles
       .map(({ user }) => ({ ...user, active: active.get(user.id) ?? 0 }))
       .filter((master) => master.active < MAX_ACTIVE)

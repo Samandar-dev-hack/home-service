@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { savedLanguage, useDictionary } from '../i18n/LanguageProvider';
 import type { LanguageCode } from '../i18n/languages';
+import { isPanelHost } from '../panel/host';
 import { readSetting } from '../storage';
 
 const WIDE_QUERY = '(min-width: 600px) and (hover: hover) and (pointer: fine)';
@@ -25,7 +26,7 @@ function isTopLevel(): boolean {
 }
 
 export function shouldReframe(pathname: string): boolean {
-  return isTopLevel() && isWide() && !isFullWidthPath(pathname);
+  return !isPanelHost() && isTopLevel() && isWide() && !isFullWidthPath(pathname);
 }
 
 function useWide(): boolean {
@@ -166,7 +167,7 @@ export function PhoneShell({ onLeave }: { onLeave?: () => void }) {
 
 export function PhoneFrameGate({ children }: { children: ReactNode }) {
   const wide = useWide();
-  const [framed, setFramed] = useState(() => !isFullWidthPath(window.location.pathname));
+  const [framed, setFramed] = useState(() => !isPanelHost() && !isFullWidthPath(window.location.pathname));
   if (wide && framed && isTopLevel()) {
     return <PhoneShell onLeave={() => setFramed(false)} />;
   }

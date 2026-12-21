@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     port: 5190,
     strictPort: true,
+    allowedHosts: ['.localhost'],
     proxy: { '/api': 'http://localhost:4020' },
   },
   test: {

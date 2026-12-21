@@ -41,7 +41,7 @@ function Check() {
   );
 }
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ placement = 'down' }: { placement?: 'down' | 'up' }) {
   const { language, setLanguage, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -107,7 +107,9 @@ export function LanguageSwitcher() {
         <ul
           id={listId}
           role="list"
-          className="absolute top-full right-0 z-10 mt-2 box-border flex w-52 max-w-full list-none flex-col gap-0.5 rounded-[16px] border border-line bg-surface p-1.5 shadow-lg"
+          className={`absolute z-10 box-border flex w-52 max-w-full list-none flex-col gap-0.5 rounded-[16px] border border-line bg-surface p-1.5 shadow-lg ${
+            placement === 'up' ? 'bottom-full left-0 mb-2' : 'top-full right-0 mt-2'
+          }`}
         >
           {languages.map((item) => {
             const selected = item.code === language;

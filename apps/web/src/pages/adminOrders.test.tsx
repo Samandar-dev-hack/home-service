@@ -48,7 +48,10 @@ describe('admin home', () => {
     const orders = screen.getByRole('link', { name: /^Buyurtmalar/ });
     expect(orders).toHaveAttribute('href', '/admin/buyurtmalar');
     expect(orders).toHaveTextContent('2');
-    expect(screen.getByRole('link', { name: /Ustalar arizalari/ })).toHaveAttribute('href', '/admin/ustalar');
+    expect(screen.getByRole('link', { name: /Ustalar paneli/ })).toHaveAttribute(
+      'href',
+      'http://panel.localhost:3000/admin/ustalar',
+    );
     expect(screen.getByRole('link', { name: 'Xizmatlar va narxlar' })).toHaveAttribute(
       'href',
       '/admin/xizmatlar',

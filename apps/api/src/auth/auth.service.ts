@@ -8,7 +8,13 @@ import { UNPAID_FEE_WHERE } from '../admin/admin-payments.service';
 import { masterDir } from '../master/master-documents.service';
 import { FINAL_STATUSES } from '../orders/order.rules';
 import { PrismaService } from '../prisma/prisma.service';
-import { DeleteAccountInput, LoginInput, MAX_PASSWORD_BYTES, RegisterInput } from './auth.dto';
+import {
+  ChangePasswordInput,
+  DeleteAccountInput,
+  LoginInput,
+  MAX_PASSWORD_BYTES,
+  RegisterInput,
+} from './auth.dto';
 import { authError } from './auth.errors';
 import { SessionUser, toSessionUser } from './session-user';
 
@@ -47,8 +53,7 @@ export class AuthService {
           phone: input.phone,
           passwordHash,
           fullName: input.fullName,
-          role: input.role,
-          ...(input.role === 'MASTER' ? { masterProfile: { create: {} } } : {}),
+          role: 'CUSTOMER',
         },
         include: { masterProfile: true },
       });
@@ -64,21 +69,35 @@ export class AuthService {
     const found = input.phone
       ? await this.prisma.user.findUnique({ where: { phone: input.phone }, include: { masterProfile: true } })
       : null;
-    const password = input.password ?? '';
-    const matches = await bcrypt.compare(password, found?.passwordHash ?? this.dummyHash);
-    const withinLimit = Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
-    if (!found || !matches || !withinLimit || input.password === null) throw authError('BAD_CREDENTIALS');
+    const matches = await this.matches(input.password, found?.passwordHash ?? this.dummyHash);
+    if (!found || !matches) throw authError('BAD_CREDENTIALS');
+    if (found.masterProfile?.status === 'SUSPENDED') throw authError('ACCOUNT_SUSPENDED');
     return { user: toSessionUser(found), token: await this.sign(found) };
+  }
+
+  async changePassword(userId: number, input: ChangePasswordInput): Promise<Session> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw authError('UNAUTHENTICATED');
+    if (!(await this.matches(input.currentPassword, user.passwordHash))) throw authError('PASSWORD_WRONG');
+    if (input.newPassword === input.currentPassword) throw authError('PASSWORD_SAME');
+    const passwordHash = await bcrypt.hash(input.newPassword, this.cost);
+    const { count } = await this.prisma.user.updateMany({
+      where: { id: userId, sessionVersion: user.sessionVersion, deletedAt: null },
+      data: { passwordHash, mustChangePassword: false, sessionVersion: { increment: 1 } },
+    });
+    if (count === 0) throw authError('UNAUTHENTICATED');
+    const updated = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: { masterProfile: true },
+    });
+    return { user: toSessionUser(updated), token: await this.sign(updated) };
   }
 
   async deleteAccount(userId: number, input: DeleteAccountInput): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw authError('UNAUTHENTICATED');
     if (user.role === 'ADMIN') throw authError('FORBIDDEN');
-    const password = input.password ?? '';
-    const matches = await bcrypt.compare(password, user.passwordHash);
-    const withinLimit = Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
-    if (!matches || !withinLimit || input.password === null) throw authError('BAD_CREDENTIALS');
+    if (!(await this.matches(input.password, user.passwordHash))) throw authError('BAD_CREDENTIALS');
     const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), this.cost);
     const master = user.role === 'MASTER';
     const active: Prisma.OrderWhereInput = master
@@ -121,6 +140,11 @@ export class AuthService {
       where: { id: payload.sub, sessionVersion: payload.sv },
       data: { sessionVersion: { increment: 1 } },
     });
+  }
+
+  private async matches(password: string | null, hash: string): Promise<boolean> {
+    const matches = await bcrypt.compare(password ?? '', hash);
+    return matches && password !== null && Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
   }
 
   private sign(user: Pick<User, 'id' | 'role' | 'sessionVersion'>): Promise<string> {

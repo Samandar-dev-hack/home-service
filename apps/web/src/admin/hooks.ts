@@ -97,6 +97,11 @@ export type AdminMaster = {
   documents: Array<{ id: number }>;
   appliedAt: string | null;
   rating: Rating;
+  verifiedAt: string | null;
+  suspendedAt: string | null;
+  suspendReason: string | null;
+  activeOrders: number;
+  createdAt: string;
 };
 
 export type ComplaintKind = 'TEXT' | 'LOW_RATING';
@@ -127,10 +132,7 @@ export type PaymentOrder = {
 
 export type MasterPayments = { master: Person; unpaidTotal: number; orders: PaymentOrder[] };
 
-export type MasterDecision = 'approve' | 'reject';
-
-const OVERVIEW_KEY = ['admin-overview'];
-const MASTERS_KEY = ['admin-masters'];
+export const OVERVIEW_KEY = ['admin-overview'];
 const ORDERS_KEY = ['admin-orders'];
 const ORDER_LISTS_KEY = [...ORDERS_KEY, 'list'];
 const SERVICES_KEY = ['admin-services'];
@@ -171,31 +173,6 @@ export function useAdminOverview() {
     retry: false,
     queryFn: () => api<Overview>('/admin/overview'),
   });
-}
-
-export function useAdminMasters(status: MasterStatus) {
-  return useQuery({
-    queryKey: [...MASTERS_KEY, status],
-    queryFn: async () =>
-      (await api<{ masters: AdminMaster[] }>(`/admin/masters?${new URLSearchParams({ status })}`)).masters,
-  });
-}
-
-export function useDecideMaster() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ userId, decision }: { userId: number; decision: MasterDecision }) =>
-      (await api<{ master: AdminMaster }>(`/admin/masters/${userId}/${decision}`, { method: 'POST' })).master,
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: MASTERS_KEY }),
-        queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY }),
-      ]),
-  });
-}
-
-export function masterDocumentUrl(userId: number, documentId: number): string {
-  return `/api/admin/masters/${userId}/documents/${documentId}`;
 }
 
 function ordersPath(filter: OrderFilter): string {
@@ -356,6 +333,7 @@ export function useAdminUsers(query: string) {
 
 export function useResetPassword() {
   return useMutation({
+    gcTime: 0,
     mutationFn: async (userId: number) =>
       (await api<{ password: string }>(`/admin/users/${userId}/password`, { method: 'POST' })).password,
   });

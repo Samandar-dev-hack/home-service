@@ -4,7 +4,7 @@ import request from 'supertest';
 import { createApp } from '../src/app.factory';
 import { ensureAdmin } from '../src/admin/ensure-admin';
 import { resetDb } from './helpers/db';
-import { registerUser } from './helpers/auth';
+import { createMaster, registerUser, signedIn } from './helpers/auth';
 
 const validCustomer = {
   phone: '+998901234567',
@@ -59,8 +59,7 @@ describe('admin', () => {
   });
 
   it('refuses a master', async () => {
-    const master = request.agent(server);
-    await registerUser(master, validMaster);
+    const master = (await signedIn(server, validMaster)).agent;
     const res = await master.get('/api/admin/overview');
     expect(res.status).toBe(403);
     expect(res.body).toMatchObject({ code: 'FORBIDDEN', message: FORBIDDEN_MESSAGE });
@@ -68,8 +67,8 @@ describe('admin', () => {
 
   it('counts customers, masters and pending masters for the admin', async () => {
     await registerUser(request(server), validCustomer);
-    await registerUser(request(server), validMaster);
-    await registerUser(request(server), secondMaster);
+    await createMaster(validMaster);
+    await createMaster(secondMaster);
     await prisma.masterProfile.updateMany({
       where: { user: { phone: secondMaster.phone } },
       data: { status: 'APPROVED' },

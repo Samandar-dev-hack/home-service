@@ -15,7 +15,7 @@ import { Button } from '../components/Button';
 import { CustomerScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { DeleteAccountSection } from '../components/DeleteAccount';
-import { HelpLink } from '../components/HelpLink';
+import { HelpLink, PasswordLink } from '../components/HelpLink';
 import { LegalLinks } from '../components/LegalLinks';
 import { CheckIcon } from '../components/icons';
 import { LoadError, Loading } from '../components/QueryState';
@@ -153,6 +153,7 @@ export default function ProfilePage() {
         )}
       </section>
 
+      <PasswordLink />
       <HelpLink />
       <LegalLinks />
       <AccentPicker />
