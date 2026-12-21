@@ -4,9 +4,9 @@
 > nginx orqali turibdi: nginx + PM2, manzil https://homeservice.93-127-160-253.sslip.io, yangilash
 > `bash /root/home-service-update.sh`, zaxira `/root/home-service-backup.sh` (har kecha 01:10). API `.env` da
 > `HOST=127.0.0.1`, `TRUST_PROXY=1`, `UPLOAD_DIR=/var/lib/home-service/uploads`. Har kuni Toshkent vaqti 03:00 da
-> `home-service-update.timer` GitHub `main` dagi yangi commitni o'zi joylaydi (oldin zaxira, ishlamasa eski versiyaga
-> qaytadi; jurnal `/root/backups/home-service/auto-update.log`). Darhol kerak bo'lsa: `systemctl start
-> home-service-update.service`. Quyidagi Docker yo'li — bo'sh,
+> `project-update@home-service.timer` GitHub `main` dagi yangi commitni o'zi joylaydi (oldin zaxira, ishlamasa eski
+> versiyaga qaytadi; jurnal `/var/log/project-update/home-service.log`). Darhol kerak bo'lsa: `systemctl start
+> project-update@home-service.service`. Bu umumiy tizim server-deploy skillida — boshqa loyihalarni ham ulash mumkin. Quyidagi Docker yo'li — bo'sh,
 > faqat shu sayt turadigan yangi server uchun.
 
 Sayt Docker Compose bilan ishlaydi: `db` (PostgreSQL 17), `api` (NestJS), `web` (Caddy — saytni beradi, `/api` ni
