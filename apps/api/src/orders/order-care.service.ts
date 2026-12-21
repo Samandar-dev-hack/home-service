@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { MasterStatus, Prisma } from '@prisma/client';
-import { ACTIVE_STATUSES, MAX_ACTIVE } from '../master/master-access';
+import { Order, Prisma } from '@prisma/client';
+import { ACTIVE_STATUSES, MAX_ACTIVE, eligibleMasterWhere } from '../master/master-access';
 import { PrismaService } from '../prisma/prisma.service';
 import { parseComplaint, parseReview, parseWarranty } from './order.dto';
 import { orderError } from './order.errors';
@@ -77,7 +77,7 @@ export class OrderCareService {
       });
       if (open > 0) throw orderError('WARRANTY_EXISTS');
       const masterId =
-        original.masterId !== null && (await this.masterFree(tx, original.masterId))
+        original.masterId !== null && (await this.masterFree(tx, original.masterId, original))
           ? original.masterId
           : null;
       const created = await tx.order.create({
@@ -119,10 +119,16 @@ export class OrderCareService {
     await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${id} FOR UPDATE`;
   }
 
-  private async masterFree(tx: Tx, masterId: number): Promise<boolean> {
-    const [locked] = await tx.$queryRaw<{ status: MasterStatus }[]>`
-      SELECT "status" FROM "MasterProfile" WHERE "userId" = ${masterId} FOR UPDATE`;
-    if (locked?.status !== 'APPROVED') return false;
+  private async masterFree(
+    tx: Tx,
+    masterId: number,
+    order: Pick<Order, 'category' | 'districtId'>,
+  ): Promise<boolean> {
+    await tx.$queryRaw`SELECT "id" FROM "MasterProfile" WHERE "userId" = ${masterId} FOR UPDATE`;
+    const eligible = await tx.masterProfile.count({
+      where: { userId: masterId, ...eligibleMasterWhere(order) },
+    });
+    if (eligible === 0) return false;
     const active = await tx.order.count({ where: { masterId, status: { in: [...ACTIVE_STATUSES] } } });
     return active < MAX_ACTIVE;
   }

@@ -8,6 +8,7 @@ import {
   toQuote,
   toReview,
 } from '../orders/order.view';
+import { PERSON_SELECT, livePhone } from '../common/person';
 import { ACTIVE_STATUSES } from './master-access';
 
 export const PROFILE_INCLUDE = {
@@ -29,7 +30,7 @@ export const MASTER_ORDER_INCLUDE = {
   photos: { orderBy: { id: 'asc' }, select: { id: true } },
   ...WORK_PHOTOS_INCLUDE,
   ...AFTER_CARE_INCLUDE,
-  customer: { select: { fullName: true, phone: true, deletedAt: true } },
+  customer: { select: PERSON_SELECT },
 } satisfies Prisma.OrderInclude;
 
 type ProfileRow = Prisma.MasterProfileGetPayload<{ include: typeof PROFILE_INCLUDE }>;
@@ -177,7 +178,8 @@ export function toMasterOrder(order: MasterOrderRow): MasterOrder {
     longitude: hidden ? null : order.longitude,
     customer: {
       fullName: order.customer.fullName,
-      phone: hidden || order.customer.deletedAt ? null : (order.contactPhone ?? order.customer.phone),
+      phone:
+        hidden || livePhone(order.customer) === null ? null : (order.contactPhone ?? order.customer.phone),
     },
     photos: order.photos.map((photo) => ({ id: photo.id })),
     workPhotos: order.workPhotos.map((photo) => ({ id: photo.id })),

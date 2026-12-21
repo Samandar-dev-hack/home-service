@@ -27,7 +27,7 @@ import { AdminOrdersService, Candidate } from './admin-orders.service';
 import { AdminOrderDetail, AdminOrderSummary, waitCutoff } from './admin-orders.view';
 import {
   AdminPaymentsService,
-  FEE_WHERE,
+  UNPAID_FEE_WHERE,
   FeeMark,
   MasterPayments,
   parseUnpaid,
@@ -74,7 +74,7 @@ export class AdminController {
         this.prisma.order.count({ where: { status: 'NEW', createdAt: { lt: cutoff } } }),
         this.prisma.complaint.count({ where: { resolvedAt: null } }),
         this.prisma.order.aggregate({
-          where: { ...FEE_WHERE, feePaidAt: null },
+          where: UNPAID_FEE_WHERE,
           _sum: { platformFee: true },
         }),
       ]);

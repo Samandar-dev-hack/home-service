@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus, Prisma } from '@prisma/client';
-import { ACTIVE_STATUSES, MAX_ACTIVE } from '../master/master-access';
+import { ACTIVE_STATUSES, MAX_ACTIVE, eligibleMasterWhere } from '../master/master-access';
 import { masterError } from '../master/master.errors';
 import { parseCancelReason } from '../orders/order.dto';
 import { orderError } from '../orders/order.errors';
@@ -59,7 +59,7 @@ export class AdminOrdersService {
     const order = await this.findOrder(id);
     if (order.status !== 'NEW' || order.masterId !== null) return [];
     const profiles = await this.prisma.masterProfile.findMany({
-      where: this.eligibleWhere(order),
+      where: eligibleMasterWhere(order),
       select: { user: { select: { id: true, fullName: true, phone: true } } },
     });
     const ids = profiles.map((profile) => profile.user.id);
@@ -80,7 +80,7 @@ export class AdminOrdersService {
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "MasterProfile" WHERE "userId" = ${masterId} FOR UPDATE`;
       const eligible = await tx.masterProfile.count({
-        where: { userId: masterId, ...this.eligibleWhere(order) },
+        where: { userId: masterId, ...eligibleMasterWhere(order) },
       });
       if (eligible === 0) throw orderError('MASTER_NOT_ELIGIBLE');
       const active = await tx.order.count({ where: { masterId, status: { in: [...ACTIVE_STATUSES] } } });
@@ -119,14 +119,5 @@ export class AdminOrdersService {
     });
     if (!order) throw new NotFoundException();
     return order;
-  }
-
-  private eligibleWhere(order: Prisma.OrderGetPayload<{ select: { category: true; districtId: true } }>) {
-    return {
-      status: 'APPROVED',
-      user: { role: 'MASTER' },
-      categories: { has: order.category },
-      districts: { some: { districtId: order.districtId } },
-    } satisfies Prisma.MasterProfileWhereInput;
   }
 }

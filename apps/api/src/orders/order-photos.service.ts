@@ -4,17 +4,13 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SessionUser } from '../auth/session-user';
-import { uploadDir } from '../common/uploads';
+import { orderDir } from '../common/uploads';
 import { loadMasterAccess, masterPhotoWhere } from '../master/master-access';
 import { PrismaService } from '../prisma/prisma.service';
 import { orderError } from './order.errors';
 import { PHOTO_EXTENSIONS, detectPhoto } from './photo-body';
 
 const MAX_PHOTOS = 3;
-
-function orderDir(orderId: number): string {
-  return uploadDir('orders', String(orderId));
-}
 
 export type StoredPhoto = { mime: string; data: Buffer };
 

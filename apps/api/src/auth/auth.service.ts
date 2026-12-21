@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Prisma, User } from '@prisma/client';
+import { OrderStatus, Prisma, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { rm } from 'node:fs/promises';
-import { ACTIVE_STATUSES } from '../master/master-access';
+import { UNPAID_FEE_WHERE } from '../admin/admin-payments.service';
 import { masterDir } from '../master/master-documents.service';
 import { FINAL_STATUSES } from '../orders/order.rules';
 import { PrismaService } from '../prisma/prisma.service';
@@ -15,6 +15,14 @@ import { SessionUser, toSessionUser } from './session-user';
 export type Session = { user: SessionUser; token: string };
 
 export const DELETED_NAME = "O'chirilgan foydalanuvchi";
+
+const MASTER_OPEN_STATUSES: readonly OrderStatus[] = [
+  'ASSIGNED',
+  'ACCEPTED',
+  'ON_THE_WAY',
+  'IN_PROGRESS',
+  'DONE_BY_MASTER',
+];
 
 @Injectable()
 export class AuthService {
@@ -72,13 +80,16 @@ export class AuthService {
     const withinLimit = Buffer.byteLength(password, 'utf8') <= MAX_PASSWORD_BYTES;
     if (!matches || !withinLimit || input.password === null) throw authError('BAD_CREDENTIALS');
     const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), this.cost);
-    const active: Prisma.OrderWhereInput =
-      user.role === 'MASTER'
-        ? { masterId: userId, status: { in: [...ACTIVE_STATUSES] } }
-        : { customerId: userId, status: { notIn: [...FINAL_STATUSES] } };
+    const master = user.role === 'MASTER';
+    const active: Prisma.OrderWhereInput = master
+      ? { masterId: userId, status: { in: [...MASTER_OPEN_STATUSES] } }
+      : { customerId: userId, status: { notIn: [...FINAL_STATUSES] } };
     const profileId = await this.prisma.$transaction(async (tx) => {
+      if (master) await tx.$queryRaw`SELECT "id" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
       if ((await tx.order.count({ where: active })) > 0) throw authError('ACCOUNT_HAS_ACTIVE_ORDERS');
+      if (master && (await tx.order.count({ where: { ...UNPAID_FEE_WHERE, masterId: userId } })) > 0)
+        throw authError('ACCOUNT_HAS_UNPAID_FEES');
       await tx.address.deleteMany({ where: { userId } });
       const profile = await tx.masterProfile.findUnique({ where: { userId }, select: { id: true } });
       if (profile) await tx.masterProfile.delete({ where: { id: profile.id } });

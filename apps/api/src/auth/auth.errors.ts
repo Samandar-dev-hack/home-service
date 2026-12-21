@@ -12,6 +12,7 @@ const ERRORS = {
   FORBIDDEN: { status: 403, message: "Bu sahifaga ruxsatingiz yo'q" },
   TOO_MANY_ATTEMPTS: { status: 429, message: "Juda ko'p urinish. Bir daqiqadan keyin qayta urinib ko'ring" },
   ACCOUNT_HAS_ACTIVE_ORDERS: { status: 409, message: 'Avval faol buyurtmalarni yakunlang yoki bekor qiling' },
+  ACCOUNT_HAS_UNPAID_FEES: { status: 409, message: "Avval platforma ulushini to'lang" },
 } as const;
 
 export type AuthErrorCode = keyof typeof ERRORS;

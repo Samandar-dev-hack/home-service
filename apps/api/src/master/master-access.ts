@@ -34,6 +34,15 @@ export function availableWhere(access: MasterAccess): Prisma.OrderWhereInput {
   };
 }
 
+export function eligibleMasterWhere(order: { category: ServiceCategory; districtId: number }) {
+  return {
+    status: 'APPROVED',
+    user: { role: 'MASTER' },
+    categories: { has: order.category },
+    districts: { some: { districtId: order.districtId } },
+  } satisfies Prisma.MasterProfileWhereInput;
+}
+
 export function masterPhotoWhere(userId: number, access: MasterAccess | null): Prisma.OrderWhereInput {
   const own: Prisma.OrderWhereInput = { masterId: userId };
   if (access?.status !== 'APPROVED') return own;

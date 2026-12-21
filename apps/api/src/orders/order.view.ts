@@ -1,4 +1,5 @@
 import { OrderStatus, Prisma, PriceKind, QuoteStatus, ServiceCategory, TimeSlot } from '@prisma/client';
+import { PERSON_SELECT, livePhone } from '../common/person';
 import { FINAL_STATUSES, complaintAllowed, reviewOpen, warrantyUntil } from './order.rules';
 
 export const CANCELLABLE: readonly OrderStatus[] = ['NEW', 'ASSIGNED', 'ACCEPTED'];
@@ -24,7 +25,7 @@ export const ORDER_DETAIL_INCLUDE = {
   photos: { orderBy: { id: 'asc' }, select: { id: true } },
   ...WORK_PHOTOS_INCLUDE,
   ...AFTER_CARE_INCLUDE,
-  master: { select: { fullName: true, phone: true, deletedAt: true } },
+  master: { select: PERSON_SELECT },
   complaints: { where: { kind: 'TEXT', resolvedAt: null }, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -147,7 +148,7 @@ export function toDetail(order: OrderDetailRow, now = new Date()): OrderDetail {
     master: order.master
       ? {
           fullName: order.master.fullName,
-          phone: showPhone && !order.master.deletedAt ? order.master.phone : null,
+          phone: showPhone ? livePhone(order.master) : null,
         }
       : null,
     etaMinutes: order.etaMinutes,

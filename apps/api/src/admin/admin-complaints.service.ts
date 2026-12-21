@@ -2,18 +2,17 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { ComplaintKind, Prisma } from '@prisma/client';
 import { httpError } from '../common/http-errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { Person } from './admin-orders.view';
+import { PERSON_SELECT, Person, toPerson } from '../common/person';
 
 const LIST_LIMIT = 200;
-const PERSON = { select: { id: true, fullName: true, phone: true } } as const;
 
 const COMPLAINT_INCLUDE = {
   order: {
     select: {
       id: true,
       serviceKey: true,
-      customer: PERSON,
-      master: PERSON,
+      customer: { select: PERSON_SELECT },
+      master: { select: PERSON_SELECT },
       review: { select: { stars: true, comment: true } },
     },
   },
@@ -49,8 +48,8 @@ function toAdminComplaint(row: ComplaintRow): AdminComplaint {
     kind: row.kind,
     orderId: row.order.id,
     serviceKey: row.order.serviceKey,
-    customer: row.order.customer,
-    master: row.order.master,
+    customer: toPerson(row.order.customer),
+    master: row.order.master ? toPerson(row.order.master) : null,
     text: lowRating ? (row.order.review?.comment ?? null) : row.text,
     stars: lowRating ? (row.order.review?.stars ?? null) : null,
     createdAt: row.createdAt.toISOString(),

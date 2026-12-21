@@ -8,15 +8,14 @@ import {
   toQuote,
   toReview,
 } from '../orders/order.view';
+import { PERSON_SELECT, Person, toPerson } from '../common/person';
 
 export const WAIT_MINUTES = 15;
 const MINUTE = 60_000;
 
-const PERSON = { select: { id: true, fullName: true, phone: true } } as const;
-
 export const ADMIN_SUMMARY_INCLUDE = {
-  customer: PERSON,
-  master: PERSON,
+  customer: { select: PERSON_SELECT },
+  master: { select: PERSON_SELECT },
 } satisfies Prisma.OrderInclude;
 
 export const ADMIN_DETAIL_INCLUDE = {
@@ -31,8 +30,6 @@ export const ADMIN_DETAIL_INCLUDE = {
 
 type SummaryRow = Prisma.OrderGetPayload<{ include: typeof ADMIN_SUMMARY_INCLUDE }>;
 type DetailRow = Prisma.OrderGetPayload<{ include: typeof ADMIN_DETAIL_INCLUDE }>;
-
-export type Person = { id: number; fullName: string; phone: string };
 
 export type AdminOrderSummary = {
   id: number;
@@ -92,8 +89,8 @@ export function toAdminSummary(order: SummaryRow, now: Date): AdminOrderSummary 
     createdAt: order.createdAt.toISOString(),
     waitingMinutes:
       order.status === 'NEW' ? Math.floor((now.getTime() - order.createdAt.getTime()) / MINUTE) : null,
-    customer: order.customer,
-    master: order.master,
+    customer: toPerson(order.customer),
+    master: order.master ? toPerson(order.master) : null,
     quote: toQuote(order),
     warrantyOf: order.warrantyOfId,
   };

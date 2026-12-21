@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
 import { createApp } from '../src/app.factory';
+import { orderDir } from '../src/common/uploads';
 import { resetDb } from './helpers/db';
 import { customerA, customerB, masterA, signedIn } from './helpers/auth';
 
@@ -63,6 +64,10 @@ describe('order photos', () => {
     rmSync(UPLOAD_DIR, { recursive: true, force: true });
     await app.close();
     await prisma.$disconnect();
+  });
+
+  it('keeps the photos of an order in one folder under the upload dir', () => {
+    expect(orderDir(7)).toBe(join(UPLOAD_DIR, 'orders', '7'));
   });
 
   it('stores a JPEG, PNG and WEBP under a random name and lists them on the order', async () => {

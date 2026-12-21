@@ -3,17 +3,13 @@ import { OrderStatus, Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { uploadDir } from '../common/uploads';
+import { orderDir } from '../common/uploads';
 import { orderError } from '../orders/order.errors';
 import { PHOTO_EXTENSIONS, detectPhoto } from '../orders/photo-body';
 import { PrismaService } from '../prisma/prisma.service';
 import { masterError } from './master.errors';
 
 const MAX_WORK_PHOTOS = 4;
-
-function orderDir(orderId: number): string {
-  return uploadDir('orders', String(orderId));
-}
 
 export type StoredWorkPhoto = { mime: string; data: Buffer };
 

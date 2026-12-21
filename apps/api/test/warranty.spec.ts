@@ -151,6 +151,30 @@ describe('warranty', () => {
     expect(events.map((event) => event.status)).toEqual(['NEW']);
   });
 
+  it('leaves the order new for the admin when the master no longer serves the category or district', async () => {
+    const customer = await signedIn(server, customerA);
+    const master = await approvedMaster(server, prisma, masterA, chilonzor);
+    const categoryOriginal = await confirmedOrder(master, customer, chilonzor);
+    const districtOriginal = await confirmedOrder(master, customer, chilonzor);
+    await prisma.masterProfile.update({ where: { userId: master.id }, data: { categories: ['santexnika'] } });
+    const category = await callWarranty(customer.agent, categoryOriginal, 'Yana buzildi');
+    expect(category.status).toBe(201);
+    expect(category.body.order).toMatchObject({ status: 'NEW', master: null, warrantyOf: categoryOriginal });
+
+    const profile = await prisma.masterProfile.update({
+      where: { userId: master.id },
+      data: { categories: ['elektr'] },
+    });
+    const other = await prisma.district.findFirstOrThrow({ where: { id: { not: chilonzor } } });
+    await prisma.masterDistrict.deleteMany({ where: { masterProfileId: profile.id } });
+    await prisma.masterDistrict.create({ data: { masterProfileId: profile.id, districtId: other.id } });
+    const district = await callWarranty(customer.agent, districtOriginal, 'Yana buzildi');
+    expect(district.status).toBe(201);
+    expect(district.body.order).toMatchObject({ status: 'NEW', master: null, warrantyOf: districtOriginal });
+    const events = await prisma.orderEvent.findMany({ where: { orderId: district.body.order.id } });
+    expect(events.map((event) => event.status)).toEqual(['NEW']);
+  });
+
   it('returns the order to new when the master declines it', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(server, prisma, masterA, chilonzor);

@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { httpError } from '../common/http-errors';
 import { orderError } from '../orders/order.errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { Person } from './admin-orders.view';
+import { PERSON_SELECT, Person, toPerson } from '../common/person';
 
 export type PaymentOrder = {
   id: number;
@@ -24,6 +24,8 @@ export const FEE_WHERE = {
   masterId: { not: null },
 } satisfies Prisma.OrderWhereInput;
 
+export const UNPAID_FEE_WHERE = { ...FEE_WHERE, feePaidAt: null } satisfies Prisma.OrderWhereInput;
+
 export function parseUnpaid(value: unknown): boolean {
   if (value === undefined) return false;
   if (value === '1') return true;
@@ -36,7 +38,7 @@ export class AdminPaymentsService {
 
   async list(unpaidOnly: boolean): Promise<MasterPayments[]> {
     const rows = await this.prisma.order.findMany({
-      where: { ...FEE_WHERE, ...(unpaidOnly ? { feePaidAt: null } : {}) },
+      where: unpaidOnly ? UNPAID_FEE_WHERE : FEE_WHERE,
       orderBy: [{ confirmedAt: 'desc' }, { id: 'desc' }],
       select: {
         id: true,
@@ -46,13 +48,17 @@ export class AdminPaymentsService {
         surcharge: true,
         platformFee: true,
         feePaidAt: true,
-        master: { select: { id: true, fullName: true, phone: true } },
+        master: { select: PERSON_SELECT },
       },
     });
     const byMaster = new Map<number, MasterPayments>();
     for (const row of rows) {
       if (!row.master) continue;
-      const entry = byMaster.get(row.master.id) ?? { master: row.master, unpaidTotal: 0, orders: [] };
+      const entry = byMaster.get(row.master.id) ?? {
+        master: toPerson(row.master),
+        unpaidTotal: 0,
+        orders: [],
+      };
       const platformFee = row.platformFee ?? 0;
       entry.orders.push({
         id: row.id,
