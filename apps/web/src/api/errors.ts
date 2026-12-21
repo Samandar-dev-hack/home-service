@@ -58,6 +58,7 @@ export const errorCodes = [
   'WARRANTY_EXISTS',
   'FEE_NOT_APPLICABLE',
   'ACCOUNT_HAS_ACTIVE_ORDERS',
+  'ACCOUNT_HAS_UNPAID_FEES',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

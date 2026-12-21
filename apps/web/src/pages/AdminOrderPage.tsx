@@ -17,7 +17,8 @@ import { priceText, shownPriceKind } from '../catalog/pricing';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
-import { CheckIcon, MapIcon, PhoneIcon } from '../components/icons';
+import { CheckIcon, MapIcon } from '../components/icons';
+import { PersonPhone } from '../components/PersonPhone';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { QuoteSummary } from '../components/QuoteSummary';
 import { LoadError, Loading } from '../components/QueryState';
@@ -29,21 +30,9 @@ import { FreeWarrantyPrice, WarrantyBadge, WarrantyLinks } from '../components/W
 import { WorkPhotosSection } from '../components/WorkPhotos';
 import { WorkReport } from '../components/WorkReport';
 import { useT } from '../i18n/LanguageProvider';
-import { districtName, formatDate, formatPhone, mapLink, visitLabel } from '../orders/format';
+import { districtName, formatDate, mapLink, visitLabel } from '../orders/format';
 
 const card = 'glass box-border flex flex-col gap-3 rounded-[22px] p-4';
-
-function PhoneLink({ phone }: { phone: string }) {
-  return (
-    <a
-      href={`tel:${phone}`}
-      className="flex min-h-11 items-center gap-2 self-start text-base font-semibold text-brand-ink tabular-nums no-underline"
-    >
-      <PhoneIcon />
-      {formatPhone(phone)}
-    </a>
-  );
-}
 
 function PersonLine({ label, person, empty }: { label: string; person: Person | null; empty?: string }) {
   return (
@@ -53,7 +42,7 @@ function PersonLine({ label, person, empty }: { label: string; person: Person | 
         {person ? (
           <>
             <span className="text-base font-semibold">{person.fullName}</span>
-            <PhoneLink phone={person.phone} />
+            <PersonPhone phone={person.phone} />
           </>
         ) : (
           <span className="text-base">{empty}</span>
@@ -75,7 +64,7 @@ function People({ order }: { order: AdminOrderDetail }) {
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.admin.orders.contactPhone}</dt>
             <dd className="m-0">
-              <PhoneLink phone={extraPhone} />
+              <PersonPhone phone={extraPhone} />
             </dd>
           </div>
         )}
@@ -211,7 +200,7 @@ function AssignSection({
                   <span id={nameId} className="text-base font-semibold">
                     {master.fullName}
                   </span>
-                  <PhoneLink phone={master.phone} />
+                  <PersonPhone phone={master.phone} />
                   <span className="text-sm text-muted">{t.admin.orders.active(String(master.active))}</span>
                 </span>
                 <button
@@ -422,7 +411,9 @@ export default function AdminOrderPage() {
               title={t.orders.price}
             />
           )}
-          {data.platformFee !== null && <PlatformShare fee={data.platformFee} paid={data.feePaidAt !== null} />}
+          {data.platformFee !== null && (
+            <PlatformShare fee={data.platformFee} paid={data.feePaidAt !== null} />
+          )}
           {data.quote && <QuoteSummary quote={data.quote} />}
           {data.review && (
             <ReviewCard title={t.review.customerTitle} review={data.review} author={data.customer.fullName} />

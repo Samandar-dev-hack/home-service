@@ -17,7 +17,9 @@ export type Overview = {
   unpaidFees: number;
 };
 
-export type Person = { id: number; fullName: string; phone: string };
+export type Person = { id: number; fullName: string; phone: string | null };
+
+export type Contact = { id: number; fullName: string; phone: string };
 
 export type AdminOrderSummary = {
   id: number;
@@ -67,7 +69,7 @@ export type AdminOrderDetail = AdminOrderSummary & {
   events: AdminOrderEvent[];
 };
 
-export type Candidate = Person & { active: number };
+export type Candidate = Contact & { active: number };
 
 export type OrderFilter = 'ALL' | 'WAITING' | OrderStatus;
 
@@ -82,7 +84,7 @@ export type AdminService = {
 
 export type ServiceInput = { priceKind: PriceKind; amount: number | null; active: boolean };
 
-export type AdminUser = Person & { role: 'CUSTOMER' | 'MASTER'; createdAt: string };
+export type AdminUser = Contact & { role: 'CUSTOMER' | 'MASTER'; createdAt: string };
 
 export type AdminMaster = {
   userId: number;

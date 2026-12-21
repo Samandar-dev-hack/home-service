@@ -199,6 +199,26 @@ describe('admin order detail', () => {
     expect(calls(fetchMock, 'GET', '/admin/orders/9/candidates')).toHaveLength(0);
   });
 
+  it('shows a deleted customer and master without a phone link', async () => {
+    const deleted = (id: number) => ({ id, fullName: "O'chirilgan foydalanuvchi", phone: null });
+    admin({
+      'GET /admin/orders/9': {
+        order: adminOrderDetail({
+          status: 'CONFIRMED',
+          customer: deleted(1),
+          master: deleted(2),
+          contactPhone: null,
+        }),
+      },
+    });
+    renderAt('/admin/buyurtmalar/9');
+    expect(await screen.findByRole('heading', { name: 'Buyurtma №9', level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByText("O'chirilgan foydalanuvchi")).toHaveLength(2);
+    expect(screen.getAllByText("Hisob o'chirilgan")).toHaveLength(2);
+    const links = screen.queryAllByRole('link').map((link) => link.getAttribute('href') ?? '');
+    expect(links.filter((href) => href.startsWith('tel:'))).toEqual([]);
+  });
+
   it('assigns a new order to a suitable master', async () => {
     admin({
       'GET /admin/orders/9': { order: adminOrderDetail() },
@@ -314,7 +334,7 @@ describe('admin order detail', () => {
     expect(screen.queryByText('master-rejected')).not.toBeInTheDocument();
   });
 
-  it("shows the platform share of a confirmed order and whether it is paid", async () => {
+  it('shows the platform share of a confirmed order and whether it is paid', async () => {
     admin({
       'GET /admin/orders/9': {
         order: adminOrderDetail({ status: 'CONFIRMED', master: jasur, platformFee: 12000, feePaidAt: null }),

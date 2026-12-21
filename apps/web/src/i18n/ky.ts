@@ -199,6 +199,7 @@ export const ky: Dictionary = {
     },
   },
   admin: {
+    deletedAccount: 'Аккаунт өчүрүлгөн',
     customers: 'Кардарлар',
     masters: 'Усталар',
     pendingMasters: 'Ырастоону күткөн усталар',
@@ -894,5 +895,6 @@ export const ky: Dictionary = {
     WARRANTY_EXISTS: 'Бул буйрутма боюнча ачык кепилдик чакыруусу бар',
     FEE_NOT_APPLICABLE: 'Бул буйрутмада платформанын үлүшү жок',
     ACCOUNT_HAS_ACTIVE_ORDERS: 'Адегенде активдүү буйрутмаларды аяктаңыз же жокко чыгарыңыз',
+    ACCOUNT_HAS_UNPAID_FEES: 'Адегенде платформанын үлүшүн төлөңүз',
   },
 };

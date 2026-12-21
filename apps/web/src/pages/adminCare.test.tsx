@@ -167,6 +167,15 @@ describe('admin payments page', () => {
     expect(await screen.findByText("№12 ulushi to'landi deb belgilandi")).toBeInTheDocument();
   });
 
+  it('shows a deleted master without a phone link', async () => {
+    const gone = { id: 2, fullName: "O'chirilgan foydalanuvchi", phone: null };
+    admin({ 'GET /admin/payments?unpaid=1': { masters: [{ ...debts[0], master: gone }] } });
+    renderAt('/admin/hisob-kitob');
+    const card = await screen.findByRole('article', { name: "O'chirilgan foydalanuvchi" });
+    expect(within(card).getByText("Hisob o'chirilgan")).toBeInTheDocument();
+    expect(within(card).queryAllByRole('link')).toEqual([]);
+  });
+
   it('says when no master owes a fee', async () => {
     admin({ 'GET /admin/payments?unpaid=1': { masters: [] } });
     renderAt('/admin/hisob-kitob');

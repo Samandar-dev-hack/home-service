@@ -197,6 +197,7 @@ export const uz = {
     },
   },
   admin: {
+    deletedAccount: "Hisob o'chirilgan",
     customers: 'Mijozlar',
     masters: 'Ustalar',
     pendingMasters: 'Tasdiq kutayotgan ustalar',
@@ -890,5 +891,6 @@ export const uz = {
     WARRANTY_EXISTS: "Bu buyurtma bo'yicha kafolat chaqiruvi ochiq",
     FEE_NOT_APPLICABLE: "Bu buyurtmada platforma ulushi yo'q",
     ACCOUNT_HAS_ACTIVE_ORDERS: 'Avval faol buyurtmalarni yakunlang yoki bekor qiling',
+    ACCOUNT_HAS_UNPAID_FEES: "Avval platforma ulushini to'lang",
   },
 };

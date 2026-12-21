@@ -199,6 +199,7 @@ export const tg: Dictionary = {
     },
   },
   admin: {
+    deletedAccount: 'Ҳисоб нест карда шудааст',
     customers: 'Мизоҷон',
     masters: 'Устоҳо',
     pendingMasters: 'Устоҳои мунтазири тасдиқ',
@@ -894,5 +895,6 @@ export const tg: Dictionary = {
     WARRANTY_EXISTS: 'Аз рӯи ин фармоиш даъвати кафолатии кушода ҳаст',
     FEE_NOT_APPLICABLE: 'Дар ин фармоиш ҳиссаи платформа нест',
     ACCOUNT_HAS_ACTIVE_ORDERS: 'Аввал фармоишҳои фаъолро анҷом диҳед ё бекор кунед',
+    ACCOUNT_HAS_UNPAID_FEES: 'Аввал ҳиссаи платформаро пардохт кунед',
   },
 };

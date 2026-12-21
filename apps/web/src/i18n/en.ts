@@ -199,6 +199,7 @@ export const en: Dictionary = {
     },
   },
   admin: {
+    deletedAccount: 'Account deleted',
     customers: 'Customers',
     masters: 'Specialists',
     pendingMasters: 'Specialists awaiting approval',
@@ -895,5 +896,6 @@ export const en: Dictionary = {
     WARRANTY_EXISTS: 'This order already has an open warranty call',
     FEE_NOT_APPLICABLE: 'This order has no platform share',
     ACCOUNT_HAS_ACTIVE_ORDERS: 'Finish or cancel your active orders first',
+    ACCOUNT_HAS_UNPAID_FEES: 'Pay the platform share first',
   },
 };

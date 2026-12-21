@@ -11,6 +11,11 @@
   6 skrinshot), yo'riqnoma; serverda nginx `/.well-known/` qoidasi (avval `index.html` qaytarardi).
 - Samandar qoidasi: savol bo'lsa to'xtab qolma, boshqa ishlarni davom ettir (svetofor). Testlar: server 309, sayt 392.
 - Video: `instagram  vedio mantaj/output/home-service-4-kun-mvp.mp4` (bugungi ishlar, 33,6 s).
+- Tungi avtomatik yangilash (03:00 Toshkent) — server-deploy skillidagi umumiy `project-update`, faqat Home Service.
+- `security-review` va `code-review` skill'lari bilan 3e8a2fe..HEAD tekshirildi: xavfsizlik — jiddiy topilma yo'q;
+  kod — 6 ta, hammasi tuzatildi (usta qarz yoki tugatilgan buyurtma bilan hisobni o'chira olmaydi, admin
+  sahifalarida o'chirilgan odam telefoni yashirin — umumiy `common/person.ts`, kafolat faqat tumani va bo'limi
+  mos ustaga, `orderDir` bitta). Testlar: server 314, sayt 394.
 
 ## 2026-12-20
 

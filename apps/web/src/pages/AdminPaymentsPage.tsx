@@ -6,10 +6,11 @@ import { errorText } from '../api/errors';
 import { formatAmount } from '../catalog/categories';
 import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
-import { CheckIcon, Chevron, PhoneIcon } from '../components/icons';
+import { CheckIcon, Chevron } from '../components/icons';
+import { PersonPhone } from '../components/PersonPhone';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
-import { formatDate, formatPhone } from '../orders/format';
+import { formatDate } from '../orders/format';
 
 function MasterDebt({ row, pay }: { row: MasterPayments; pay: ReturnType<typeof useMarkFeePaid> }) {
   const t = useT();
@@ -24,13 +25,7 @@ function MasterDebt({ row, pay }: { row: MasterPayments; pay: ReturnType<typeof 
           <h2 id={id} className="m-0 font-display text-lg leading-snug font-semibold">
             {row.master.fullName}
           </h2>
-          <a
-            href={`tel:${row.master.phone}`}
-            className="flex min-h-11 items-center gap-2 self-start text-base font-semibold text-brand-ink tabular-nums no-underline"
-          >
-            <PhoneIcon />
-            {formatPhone(row.master.phone)}
-          </a>
+          <PersonPhone phone={row.master.phone} />
         </div>
         <p className="m-0 font-display text-xl font-bold text-error tabular-nums">
           {t.care.debt(formatAmount(row.unpaidTotal))}

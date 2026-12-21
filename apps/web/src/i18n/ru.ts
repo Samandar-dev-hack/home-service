@@ -199,6 +199,7 @@ export const ru: Dictionary = {
     },
   },
   admin: {
+    deletedAccount: 'Аккаунт удалён',
     customers: 'Клиенты',
     masters: 'Мастера',
     pendingMasters: 'Мастера на проверке',
@@ -893,5 +894,6 @@ export const ru: Dictionary = {
     WARRANTY_EXISTS: 'По этому заказу уже есть открытый гарантийный вызов',
     FEE_NOT_APPLICABLE: 'У этого заказа нет доли платформы',
     ACCOUNT_HAS_ACTIVE_ORDERS: 'Сначала завершите или отмените активные заказы',
+    ACCOUNT_HAS_UNPAID_FEES: 'Сначала оплатите долю платформы',
   },
 };

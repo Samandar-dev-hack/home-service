@@ -199,6 +199,7 @@ export const kk: Dictionary = {
     },
   },
   admin: {
+    deletedAccount: 'Аккаунт жойылған',
     customers: 'Клиенттер',
     masters: 'Шеберлер',
     pendingMasters: 'Растауды күтіп тұрған шеберлер',
@@ -893,5 +894,6 @@ export const kk: Dictionary = {
     WARRANTY_EXISTS: 'Бұл тапсырыс бойынша ашық кепілдік шақыруы бар',
     FEE_NOT_APPLICABLE: 'Бұл тапсырыста платформа үлесі жоқ',
     ACCOUNT_HAS_ACTIVE_ORDERS: 'Алдымен белсенді тапсырыстарды аяқтаңыз немесе бас тартыңыз',
+    ACCOUNT_HAS_UNPAID_FEES: 'Алдымен платформа үлесін төлеңіз',
   },
 };
