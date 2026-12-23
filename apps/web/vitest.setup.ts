@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
 Object.defineProperty(window, 'matchMedia', {
@@ -20,6 +20,7 @@ Object.defineProperty(window, 'matchMedia', {
 const phoneWidth = document.createElement('style');
 phoneWidth.textContent = '.hidden { display: none; }';
 document.head.appendChild(phoneWidth);
+configure({ defaultIgnore: 'script, style, .hidden, .hidden *' });
 
 afterEach(() => {
   cleanup();

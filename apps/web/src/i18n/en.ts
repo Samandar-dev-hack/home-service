@@ -53,14 +53,185 @@ export const en: Dictionary = {
       about: 'About us',
       how: 'How it works',
       order: 'How to order',
-      masters: 'For masters',
+      masters: 'For technicians',
       warranty: 'Warranty',
       help: 'Help',
-      call: 'Call a master',
+      call: 'Call a technician',
       login: 'Log in',
       logout: 'Log out',
       footerLabel: 'Site footer',
       city: 'Across Tashkent',
+    },
+    home: {
+      headline: 'Lights out? Tap leaking?',
+      lead: 'A vetted electrician or plumber comes at the time you choose, anywhere in Tashkent. You see the price up front.',
+      customerLead: 'Who do you need? Pick a service to see the price and free times.',
+      searchService: 'What needs doing',
+      searchPlaceholder: 'Pick a service',
+      searchSubmit: 'Call a technician',
+      searchMissing: 'Pick a service first',
+      factPrice: 'Price up front, materials extra',
+      factUrgent: 'Emergency call: +30%',
+      aboutTitle: 'About us',
+      aboutText:
+        'Home Service sends an electrician or plumber to your home in Tashkent. We meet every technician in person, show the price up front and follow each job through to the end.',
+      servicesTitle: 'Services and prices',
+      stepsTitle: 'Four steps',
+      mastersTitle: 'For technicians',
+      mastersText:
+        'Are you an experienced electrician or plumber? Meet us — once you pass the check, you get orders from your district in the app.',
+      orderTitle: 'Your first order',
+      orderText:
+        'Signing up takes a minute. Price types, emergency calls, materials and payment — all on one page.',
+      warrantyTitle: '30-day warranty',
+      warrantyText:
+        'If a job ordered through the app fails, the technician comes back for free within 30 days.',
+      more: 'Learn more',
+    },
+  },
+  info: {
+    about: {
+      title: 'About us',
+      lead: 'Home Service sends an electrician or plumber to your home in Tashkent. We connect customers with vetted technicians and follow each job through to the end.',
+      whatTitle: 'What we do',
+      what: [
+        'We take your order and show it to technicians who work in your district',
+        'We show the price of every service before you order',
+        'We show the job status in the app: accepted, on the way, done',
+        'We handle warranty calls and complaints',
+      ],
+      whoTitle: 'Who does the work',
+      who: 'The work is done by an independent technician, who is responsible for its quality. We choose and vet the technicians and keep track of how the work is done.',
+      areaTitle: 'Where we work',
+      area: 'All over Tashkent. When you order, you enter your address — a technician who works in that district comes to you.',
+      principlesTitle: 'Our principles',
+      principles: {
+        price: {
+          title: 'Price up front',
+          text: "Every service shows its price before you order. The price is the technician's labour; materials are extra.",
+        },
+        checked: {
+          title: 'Technicians vetted in person',
+          text: 'We meet every technician: we check the passport and the skill and sign a contract.',
+        },
+        warranty: {
+          title: '30-day warranty',
+          text: 'A confirmed job has a 30-day warranty: if the same problem comes back, the technician comes for free.',
+        },
+        care: {
+          title: 'Complaints are reviewed',
+          text: "If you are not happy with the technician's work, write a complaint on the order page — an admin reviews it.",
+        },
+      },
+      contactTitle: 'Contact us',
+    },
+    how: {
+      title: 'How it works',
+      lead: 'From order to payment, everything happens in the app: you see the status at every step.',
+      steps: [
+        {
+          title: 'You pick a service',
+          text: 'Pick an electrician or plumber service and see its price.',
+        },
+        {
+          title: 'Address and time',
+          text: 'Enter your address and pick the soonest time or a 2-hour window.',
+        },
+        {
+          title: 'A technician accepts',
+          text: 'A vetted technician from your district takes the order. You see their name and phone.',
+        },
+        { title: 'The technician comes', text: 'The app shows you when the technician is on the way.' },
+        {
+          title: 'The price is agreed',
+          text: 'For services priced “from” and for “Something else”, the technician inspects on site and sends a quote. Once you approve it, the work starts.',
+        },
+        {
+          title: 'The job is done',
+          text: 'When finished, the technician writes a report: what was done and the cost of materials.',
+        },
+        {
+          title: 'You confirm and pay',
+          text: 'You confirm the job in the app and pay the technician in cash.',
+        },
+        {
+          title: 'You rate the job',
+          text: 'Rate the technician within 14 days. If the problem comes back, there is a 30-day warranty.',
+        },
+      ],
+    },
+    orderGuide: {
+      title: 'How to order',
+      lead: 'Ordering for the first time? Everything you need to know is here.',
+      accountTitle: 'Signing up',
+      account: 'Name, phone number and password — one minute, nothing else is asked.',
+      pricesTitle: 'Price types',
+      prices: [
+        'Exact price — you pay that amount.',
+        '“from” — the starting price: the technician looks on site and tells you the exact labour cost, and you approve it.',
+        '“Something else” — the technician comes to look; the inspection is 50 000 UZS. If you go ahead with the job, the inspection is not charged separately.',
+      ],
+      urgentTitle: 'Emergency call',
+      urgent:
+        'For sparks, a burning smell or flooding, make an emergency call: the technician comes first in line and +30% is added to the price.',
+      materialTitle: 'Materials',
+      material:
+        "The price is the technician's labour. Materials are paid separately: the technician writes their cost in the report.",
+      paymentTitle: 'Payment',
+      payment:
+        'There is no online payment. When the job is done, you confirm it in the app and pay the technician in cash.',
+      cancelTitle: 'Cancelling',
+      cancel:
+        'You can cancel the order in the app until the technician sets off. After that, contact an admin.',
+    },
+    masters: {
+      title: 'For technicians',
+      lead: 'We invite experienced electricians and plumbers in Tashkent to join our team.',
+      whoTitle: 'Who we are looking for',
+      who: 'Electricians and plumbers who work in Tashkent and know their trade well.',
+      stepsTitle: 'How to become a technician',
+      steps: [
+        'You contact us',
+        'We meet in person',
+        'We check your passport and skills',
+        'We sign a contract',
+        'An admin opens your account and you log in to the app',
+      ],
+      workTitle: 'How work comes in',
+      work: 'In the app you see new orders in your districts and take the ones that suit you. The address, time and service price are shown up front.',
+      rulesTitle: 'Useful rules',
+      rules: [
+        'Arrive within the chosen time window and mark in the app that you are on the way',
+        'For jobs priced “from”, inspect on site, send a quote and start once the customer approves it',
+        'When the job is done, write a report: what was done and the cost of materials',
+        'If a warranty call comes in, come back for free and fix it',
+        'The customer rates every job',
+      ],
+      panelTitle: 'Technicians panel',
+      panelText: 'Once your account is open, you can also manage your orders on a computer.',
+      panelLink: 'Open the technicians panel',
+      contactTitle: 'Want to become a technician? Get in touch',
+    },
+    warranty: {
+      title: 'Warranty',
+      lead: 'A job ordered through the app and confirmed has a 30-day warranty.',
+      coversTitle: 'What it covers',
+      covers:
+        "If the same problem with the technician's work comes back within 30 days, the same technician comes back for free and fixes it.",
+      howTitle: 'How to call',
+      how: [
+        'Open that order in “Orders”',
+        'Tap “Call under warranty” and describe the problem that came back',
+        'The technician comes for free: the warranty call shows up as a separate order',
+      ],
+      notTitle: 'Not covered',
+      not: [
+        'Work agreed directly with the technician outside the app',
+        'A different fault — that is a new order',
+        'After 30 days',
+      ],
+      careTitle: 'Complaints and ratings',
+      care: "If you are not happy with the technician's work, write a complaint on the order page within 30 days — an admin reviews it. After you confirm the job, you can rate the technician within 14 days.",
     },
   },
   customer: {

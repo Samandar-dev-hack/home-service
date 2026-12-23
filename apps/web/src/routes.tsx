@@ -23,6 +23,12 @@ const legal = lazyFrom(() => import('./pages/LegalPages'));
 const PrivacyPage = legal('PrivacyPage');
 const TermsPage = legal('TermsPage');
 const DeletionPage = legal('DeletionPage');
+const info = lazyFrom(() => import('./pages/InfoPages'));
+const AboutPage = info('AboutPage');
+const HowPage = info('HowPage');
+const OrderGuidePage = info('OrderGuidePage');
+const MastersInfoPage = info('MastersInfoPage');
+const WarrantyPage = info('WarrantyPage');
 
 const customer = lazyFrom(() => import('./areas/customer'));
 const master = lazyFrom(() => import('./areas/master'));
@@ -104,6 +110,11 @@ export const appRoutes: RouteObject[] = [
         children: [
           { path: '/', element: <HomeRedirect guest={<GuestHome />} /> },
           { path: '/yordam', element: <HelpPage /> },
+          { path: '/biz-haqimizda', element: <AboutPage /> },
+          { path: '/qanday-ishlaydi', element: <HowPage /> },
+          { path: '/buyurtma-berish', element: <OrderGuidePage /> },
+          { path: '/ustalar-uchun', element: <MastersInfoPage /> },
+          { path: '/kafolat', element: <WarrantyPage /> },
           { path: '/maxfiylik', element: <PrivacyPage /> },
           { path: '/shartlar', element: <TermsPage /> },
           { path: '/hisobni-ochirish', element: <DeletionPage /> },

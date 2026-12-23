@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, type Mock } from 'vitest';
 import type { SessionUser } from '../auth/types';
+import { uz } from '../i18n/uz';
 import { bodyOf, calls, customer, json, masterUser, mockApi, renderAt, stubFetch } from '../testing';
 
 let fetchMock: Mock;
@@ -101,8 +102,12 @@ describe('guest home', () => {
     expect(within(how).getAllByRole('listitem')).toHaveLength(4);
     expect(how).toHaveTextContent('Usta tanlangan 2 soatlik oraliqda keladi');
     expect(how).toHaveTextContent("Ish tugagach tasdiqlaysiz va ustaga to'laysiz");
-    expect(screen.getByText('30 kun kafolat')).toBeInTheDocument();
-    expect(screen.getByText('Shoshilinch chaqiruv: +30%')).toBeInTheDocument();
+    expect(
+      screen.getByText('30 kun kafolat', { ignore: '[data-desktop-home] *, script, style' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Shoshilinch chaqiruv: +30%', { ignore: '[data-desktop-home] *, script, style' }),
+    ).toBeInTheDocument();
   });
 
   it('offers a retry when the price list does not load', async () => {
@@ -168,5 +173,44 @@ describe('guest home', () => {
     await user.type(screen.getByLabelText('Parol'), 'parol-12345');
     await user.click(screen.getByRole('button', { name: 'Kirish' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/salom'));
+  });
+});
+
+describe('guest home on a computer', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+    mockApi(fetchMock, { 'GET /auth/me': anonymous });
+  });
+
+  it('opens as a website with the six sections in order and their pages', async () => {
+    renderAt('/');
+    const hero = await screen.findByRole('heading', { level: 1, name: uz.site.home.headline, hidden: true });
+    const desktop = hero.closest('[data-desktop-home]') as HTMLElement;
+    expect(desktop.className).toContain('hidden');
+    expect(desktop.className).toContain('lg:block');
+    const headings = within(desktop)
+      .getAllByRole('heading', { level: 2, hidden: true })
+      .map((heading) => heading.textContent);
+    expect(headings).toEqual([
+      uz.site.home.aboutTitle,
+      uz.site.home.servicesTitle,
+      uz.site.home.stepsTitle,
+      uz.site.home.mastersTitle,
+      uz.site.home.orderTitle,
+      uz.site.home.warrantyTitle,
+    ]);
+    const hrefs = within(desktop)
+      .getAllByRole('link', { name: uz.site.home.more, hidden: true })
+      .map((link) => link.getAttribute('href'));
+    expect(hrefs).toEqual([
+      '/biz-haqimizda',
+      '/qanday-ishlaydi',
+      '/ustalar-uchun',
+      '/buyurtma-berish',
+      '/kafolat',
+    ]);
+    expect(
+      within(desktop).getByRole('combobox', { name: uz.site.home.searchService, hidden: true }),
+    ).toBeInTheDocument();
   });
 });
