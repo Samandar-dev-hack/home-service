@@ -389,3 +389,23 @@ describe('order page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("Xizmat topilmadi. Ro'yxatdan qayta tanlang");
   });
 });
+
+describe('order page on a computer', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  it('keeps one submit button inside the price summary beside the form', async () => {
+    mockApi(fetchMock, { 'GET /addresses': { addresses: [savedAddress] } });
+    renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
+    await placeStep();
+    const buttons = screen.getAllByRole('button', { name: 'Buyurtma berish' });
+    expect(buttons).toHaveLength(1);
+    const summary = screen.getByRole('complementary', { name: 'Narx' });
+    expect(summary).toContainElement(buttons[0]);
+    expect(
+      within(summary).getByText('Rozetka yoki kalit almashtirish', { ignore: 'script, style' }),
+    ).toBeInTheDocument();
+    expect(summary.className).toContain('lg:sticky');
+  });
+});

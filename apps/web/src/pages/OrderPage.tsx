@@ -246,230 +246,239 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
         >
           <CategoryIcon slug={service.category} />
         </span>
-        <h1 className="m-0 font-display text-[24px] leading-tight font-bold tracking-tight">{serviceName}</h1>
+        <h1 className="m-0 font-display text-[24px] leading-tight font-bold tracking-tight lg:text-[40px]">
+          {serviceName}
+        </h1>
       </div>
       <Steps />
 
-      <section className="flex flex-col gap-4">
-        <h2 className="m-0 font-display text-xl leading-snug font-semibold">{t.order.steps.place}</h2>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
+        <section className="flex flex-col gap-4">
+          <h2 className="m-0 font-display text-xl leading-snug font-semibold">{t.order.steps.place}</h2>
 
-        {onSite && (
-          <div className="flex flex-col gap-1 rounded-[18px] border border-accent/70 bg-accent/15 p-3.5 text-ink">
-            <p className="m-0 text-base font-semibold">{t.order.feeTitle(formatAmount(price.total))}</p>
-            <p className="m-0 text-sm text-ink">{t.order.feeNote}</p>
-          </div>
-        )}
+          {onSite && (
+            <div className="flex flex-col gap-1 rounded-[18px] border border-accent/70 bg-accent/15 p-3.5 text-ink">
+              <p className="m-0 text-base font-semibold">{t.order.feeTitle(formatAmount(price.total))}</p>
+              <p className="m-0 text-sm text-ink">{t.order.feeNote}</p>
+            </div>
+          )}
 
-        {service.category === 'elektr' && (
-          <p className="m-0 flex items-start gap-2.5 rounded-[18px] border border-error/30 bg-error/10 p-3.5 text-sm leading-snug font-medium text-error">
-            <WarningIcon size={20} />
-            {t.order.danger}
-          </p>
-        )}
-
-        <label className="glass box-border flex min-h-16 cursor-pointer items-center gap-3 rounded-[18px] p-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-base font-semibold">{t.order.urgent}</span>
-            <span className="text-sm text-muted">{t.order.urgentHint}</span>
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={urgent}
-            onChange={(event) => toggleUrgent(event.target.checked)}
-            className="sr-only"
-          />
-          <span
-            aria-hidden="true"
-            className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-300 ${
-              urgent ? 'bg-[#dc2626]' : 'bg-line-strong'
-            }`}
-          >
-            <span
-              className={`absolute top-1 left-1 size-6 rounded-full bg-white shadow transition-transform duration-300 ${
-                urgent ? 'translate-x-6' : ''
-              }`}
-            />
-          </span>
-        </label>
-
-        <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-          <legend className="mb-2 p-0 text-base font-semibold">{t.order.address}</legend>
-          {addresses.isPending && <Loading />}
-          {addresses.isError && <LoadError error={addresses.error} onRetry={() => addresses.refetch()} />}
-          {saved.length > 0 &&
-            addressOptions.map((option) => (
-              <label
-                key={option.value}
-                className={`box-border flex min-h-14 cursor-pointer items-center gap-3 rounded-[16px] border px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
-                  selected === option.value ? 'border-brand-ink bg-brand-tint' : 'glass'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name={`${ids}-address`}
-                  checked={selected === option.value}
-                  onChange={() => {
-                    setChoice(option.value);
-                    setProblem(null);
-                  }}
-                  className="size-5 shrink-0 accent-brand"
-                />
-                <span className="min-w-0 text-base">{option.text}</span>
-              </label>
-            ))}
-        </fieldset>
-
-        {selected === 'new' && !addresses.isPending && (
-          <Card>
-            <AddressFields
-              value={draft}
-              onChange={(value) => {
-                setDraft(value);
-                if (problem && !addressProblem(value)) {
-                  setProblem(null);
-                }
-              }}
-              districts={districts.data}
-              problem={problem}
-            />
-            {canSave && (
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
-                <input
-                  type="checkbox"
-                  checked={saveAddress}
-                  onChange={(event) => setSaveAddress(event.target.checked)}
-                  className="size-5 shrink-0 accent-brand"
-                />
-                {t.order.saveAddress}
-              </label>
-            )}
-          </Card>
-        )}
-
-        <div className="flex flex-col gap-1.5">
-          <Field
-            label={t.common.phone}
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            inputMode="tel"
-            value={phone}
-            onChange={(event) => {
-              setPhone(event.target.value);
-              if (phoneMissing && event.target.value.trim()) {
-                setPhoneMissing(false);
-              }
-            }}
-            aria-invalid={phoneMissing || phoneRejected || undefined}
-            describedBy={phoneMissing || phoneRejected ? phoneErrorId : undefined}
-            hint={t.order.contactHint}
-          />
-          {phoneMissing && (
-            <p id={phoneErrorId} role="alert" className="m-0 text-sm font-medium text-error">
-              {t.errors.PHONE_INVALID}
+          {service.category === 'elektr' && (
+            <p className="m-0 flex items-start gap-2.5 rounded-[18px] border border-error/30 bg-error/10 p-3.5 text-sm leading-snug font-medium text-error">
+              <WarningIcon size={20} />
+              {t.order.danger}
             </p>
           )}
-        </div>
 
-        <div className="flex flex-col gap-2">
-          <p id={`${ids}-day`} className="m-0 text-base font-semibold">
-            {t.order.time}
-          </p>
-          <div role="radiogroup" aria-labelledby={`${ids}-day`} className="grid grid-cols-4 gap-2">
-            {shownDays.map((option) => {
-              const chosen = day === option.value;
-              const soft = chosen ? 'text-on-brand/80' : 'text-muted';
-              return (
+          <label className="glass box-border flex min-h-16 cursor-pointer items-center gap-3 rounded-[18px] p-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-base font-semibold">{t.order.urgent}</span>
+              <span className="text-sm text-muted">{t.order.urgentHint}</span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={urgent}
+              onChange={(event) => toggleUrgent(event.target.checked)}
+              className="sr-only"
+            />
+            <span
+              aria-hidden="true"
+              className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-300 ${
+                urgent ? 'bg-[#dc2626]' : 'bg-line-strong'
+              }`}
+            >
+              <span
+                className={`absolute top-1 left-1 size-6 rounded-full bg-white shadow transition-transform duration-300 ${
+                  urgent ? 'translate-x-6' : ''
+                }`}
+              />
+            </span>
+          </label>
+
+          <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+            <legend className="mb-2 p-0 text-base font-semibold">{t.order.address}</legend>
+            {addresses.isPending && <Loading />}
+            {addresses.isError && <LoadError error={addresses.error} onRetry={() => addresses.refetch()} />}
+            {saved.length > 0 &&
+              addressOptions.map((option) => (
                 <label
                   key={option.value}
-                  className={`${chipBase} min-h-[4.75rem] flex-col gap-1 rounded-[18px] px-1 py-2 leading-none ${chipTone(chosen)}`}
+                  className={`box-border flex min-h-14 cursor-pointer items-center gap-3 rounded-[16px] border px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
+                    selected === option.value ? 'border-brand-ink bg-brand-tint' : 'glass'
+                  }`}
                 >
                   <input
                     type="radio"
-                    name={`${ids}-day`}
-                    value={String(option.value)}
-                    checked={chosen}
-                    aria-label={option.name}
-                    onChange={() => chooseDay(option.value)}
-                    className="sr-only"
+                    name={`${ids}-address`}
+                    checked={selected === option.value}
+                    onChange={() => {
+                      setChoice(option.value);
+                      setProblem(null);
+                    }}
+                    className="size-5 shrink-0 accent-brand"
                   />
-                  {option.value === 'ASAP' ? (
-                    <>
-                      <span
-                        className={`grid size-8 place-items-center rounded-full ${chosen ? 'bg-on-brand/15 text-accent' : 'bg-accent text-on-accent'}`}
-                      >
-                        <BoltIcon size={18} />
-                      </span>
-                      <span className="text-sm">{option.name}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className={`max-w-full truncate text-xs font-semibold ${soft}`}>
-                        {option.top}
-                      </span>
-                      <span className="text-2xl font-bold tabular-nums">{option.number}</span>
-                      <span className={`text-xs font-medium ${soft}`}>{option.month}</span>
-                    </>
-                  )}
+                  <span className="min-w-0 text-base">{option.text}</span>
                 </label>
-              );
-            })}
-          </div>
-          {urgent && <p className="m-0 text-sm text-muted">{t.order.urgentAsap}</p>}
-        </div>
+              ))}
+          </fieldset>
 
-        {day !== 'ASAP' && (
+          {selected === 'new' && !addresses.isPending && (
+            <Card>
+              <AddressFields
+                value={draft}
+                onChange={(value) => {
+                  setDraft(value);
+                  if (problem && !addressProblem(value)) {
+                    setProblem(null);
+                  }
+                }}
+                districts={districts.data}
+                problem={problem}
+              />
+              {canSave && (
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+                  <input
+                    type="checkbox"
+                    checked={saveAddress}
+                    onChange={(event) => setSaveAddress(event.target.checked)}
+                    className="size-5 shrink-0 accent-brand"
+                  />
+                  {t.order.saveAddress}
+                </label>
+              )}
+            </Card>
+          )}
+
+          <div className="flex flex-col gap-1.5">
+            <Field
+              label={t.common.phone}
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(event) => {
+                setPhone(event.target.value);
+                if (phoneMissing && event.target.value.trim()) {
+                  setPhoneMissing(false);
+                }
+              }}
+              aria-invalid={phoneMissing || phoneRejected || undefined}
+              describedBy={phoneMissing || phoneRejected ? phoneErrorId : undefined}
+              hint={t.order.contactHint}
+            />
+            {phoneMissing && (
+              <p id={phoneErrorId} role="alert" className="m-0 text-sm font-medium text-error">
+                {t.errors.PHONE_INVALID}
+              </p>
+            )}
+          </div>
+
           <div className="flex flex-col gap-2">
-            <p id={`${ids}-window`} className="m-0 text-base font-semibold">
-              {t.order.window}
+            <p id={`${ids}-day`} className="m-0 text-base font-semibold">
+              {t.order.time}
             </p>
-            <div
-              role="radiogroup"
-              aria-labelledby={`${ids}-window`}
-              aria-describedby={timeMissing ? timeErrorId : undefined}
-              aria-invalid={timeMissing || undefined}
-              className="grid grid-cols-3 gap-2"
-            >
-              {windows.map((hour) => {
-                const chosen = startHour === hour;
+            <div role="radiogroup" aria-labelledby={`${ids}-day`} className="grid grid-cols-4 gap-2">
+              {shownDays.map((option) => {
+                const chosen = day === option.value;
+                const soft = chosen ? 'text-on-brand/80' : 'text-muted';
                 return (
                   <label
-                    key={hour}
-                    className={`${chipBase} rounded-[14px] px-1 text-center text-sm tabular-nums ${chipTone(chosen)}`}
+                    key={option.value}
+                    className={`${chipBase} min-h-[4.75rem] flex-col gap-1 rounded-[18px] px-1 py-2 leading-none ${chipTone(chosen)}`}
                   >
                     <input
                       type="radio"
-                      name={`${ids}-window`}
-                      value={String(hour)}
+                      name={`${ids}-day`}
+                      value={String(option.value)}
                       checked={chosen}
-                      onChange={() => {
-                        setStartHour(hour);
-                        setTimeMissing(false);
-                      }}
+                      aria-label={option.name}
+                      onChange={() => chooseDay(option.value)}
                       className="sr-only"
                     />
-                    {windowText(hour)}
+                    {option.value === 'ASAP' ? (
+                      <>
+                        <span
+                          className={`grid size-8 place-items-center rounded-full ${chosen ? 'bg-on-brand/15 text-accent' : 'bg-accent text-on-accent'}`}
+                        >
+                          <BoltIcon size={18} />
+                        </span>
+                        <span className="text-sm">{option.name}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className={`max-w-full truncate text-xs font-semibold ${soft}`}>
+                          {option.top}
+                        </span>
+                        <span className="text-2xl font-bold tabular-nums">{option.number}</span>
+                        <span className={`text-xs font-medium ${soft}`}>{option.month}</span>
+                      </>
+                    )}
                   </label>
                 );
               })}
             </div>
-            {timeMissing && (
-              <p id={timeErrorId} role="alert" className="m-0 text-sm font-medium text-error">
-                {t.errors.TIME_INVALID}
-              </p>
-            )}
+            {urgent && <p className="m-0 text-sm text-muted">{t.order.urgentAsap}</p>}
           </div>
-        )}
 
-        <PriceBreakdown price={price} title={t.order.summary} />
+          {day !== 'ASAP' && (
+            <div className="flex flex-col gap-2">
+              <p id={`${ids}-window`} className="m-0 text-base font-semibold">
+                {t.order.window}
+              </p>
+              <div
+                role="radiogroup"
+                aria-labelledby={`${ids}-window`}
+                aria-describedby={timeMissing ? timeErrorId : undefined}
+                aria-invalid={timeMissing || undefined}
+                className="grid grid-cols-3 gap-2"
+              >
+                {windows.map((hour) => {
+                  const chosen = startHour === hour;
+                  return (
+                    <label
+                      key={hour}
+                      className={`${chipBase} rounded-[14px] px-1 text-center text-sm tabular-nums ${chipTone(chosen)}`}
+                    >
+                      <input
+                        type="radio"
+                        name={`${ids}-window`}
+                        value={String(hour)}
+                        checked={chosen}
+                        onChange={() => {
+                          setStartHour(hour);
+                          setTimeMissing(false);
+                        }}
+                        className="sr-only"
+                      />
+                      {windowText(hour)}
+                    </label>
+                  );
+                })}
+              </div>
+              {timeMissing && (
+                <p id={timeErrorId} role="alert" className="m-0 text-sm font-medium text-error">
+                  {t.errors.TIME_INVALID}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+        <aside
+          aria-label={t.order.summary}
+          className="flex flex-col gap-4 lg:sticky lg:top-6 lg:rounded-[28px] lg:border lg:border-line lg:bg-surface lg:p-7 lg:shadow-[0_24px_48px_-32px_rgb(11_27_63/0.45)]"
+        >
+          <p className="m-0 hidden font-display text-xl leading-snug font-semibold lg:block">{serviceName}</p>
+          <PriceBreakdown price={price} title={t.order.summary} />
 
-        <FormError message={create.error ? errorText(create.error, t) : undefined} />
+          <FormError message={create.error ? errorText(create.error, t) : undefined} />
 
-        <Button variant="primary" onClick={submit} busy={create.isPending} disabled={create.isPending}>
-          {create.isPending ? t.order.sending : t.order.submit}
-        </Button>
-      </section>
+          <Button variant="primary" onClick={submit} busy={create.isPending} disabled={create.isPending}>
+            {create.isPending ? t.order.sending : t.order.submit}
+          </Button>
+        </aside>
+      </div>
     </CustomerScreen>
   );
 }
