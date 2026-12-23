@@ -31,24 +31,9 @@ describe('site menu', () => {
     ]);
   });
 
-  it('shows a master the same pages as the master tab bar', () => {
-    expect(siteNavItems('MASTER', uz)).toEqual([
-      { to: '/usta', label: uz.master.nav.available },
-      { to: '/usta/buyurtmalar', label: uz.master.nav.orders },
-      { to: '/usta/daromad', label: uz.earnings.nav },
-      { to: '/usta/profil', label: uz.master.nav.profile },
-    ]);
-  });
-
-  it('shows an admin the admin sections', () => {
-    expect(siteNavItems('ADMIN', uz)).toEqual([
-      { to: '/admin', label: uz.admin.back },
-      { to: '/admin/buyurtmalar', label: uz.admin.ordersLink },
-      { to: '/admin/shikoyatlar', label: uz.care.complaintsLink },
-      { to: '/admin/hisob-kitob', label: uz.care.paymentsLink },
-      { to: '/admin/xizmatlar', label: uz.admin.servicesLink },
-      { to: '/admin/foydalanuvchilar', label: uz.admin.usersLink },
-    ]);
+  it('leaves masters and admins to the side menu', () => {
+    expect(siteNavItems('MASTER', uz)).toEqual([]);
+    expect(siteNavItems('ADMIN', uz)).toEqual([]);
   });
 
   it('offers the call button only to guests and customers', () => {

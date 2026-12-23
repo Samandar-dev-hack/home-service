@@ -1,5 +1,4 @@
 import type { Role } from '../auth/types';
-import { masterLinks } from '../components/TabBar';
 import type { Dictionary } from '../i18n';
 
 export type SiteLink = { to: string; label: string };
@@ -13,18 +12,8 @@ export function siteNavItems(role: Role | undefined, t: Dictionary): SiteLink[] 
       { to: '/yordam', label: t.help.title },
     ];
   }
-  if (role === 'MASTER') {
-    return masterLinks(t);
-  }
-  if (role === 'ADMIN') {
-    return [
-      { to: '/admin', label: t.admin.back },
-      { to: '/admin/buyurtmalar', label: t.admin.ordersLink },
-      { to: '/admin/shikoyatlar', label: t.care.complaintsLink },
-      { to: '/admin/hisob-kitob', label: t.care.paymentsLink },
-      { to: '/admin/xizmatlar', label: t.admin.servicesLink },
-      { to: '/admin/foydalanuvchilar', label: t.admin.usersLink },
-    ];
+  if (role === 'MASTER' || role === 'ADMIN') {
+    return [];
   }
   return [
     { to: '/biz-haqimizda', label: t.site.nav.about },

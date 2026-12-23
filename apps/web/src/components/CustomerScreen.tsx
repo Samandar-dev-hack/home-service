@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { homePathFor } from '../auth/home-path';
+import { useMe } from '../auth/hooks';
+import { useT } from '../i18n/LanguageProvider';
 import { useInShell, usePanel } from '../panel/mode';
 import { AppHeader } from './AppHeader';
 import { Backdrop } from './Backdrop';
 import { PageTitle } from './PageTitle';
+import { SideMenu } from './SideMenu';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { MasterTabBar, TabBar } from './TabBar';
+import { workItems } from '../site/side';
 
 export function Screen({
   children,
@@ -23,6 +28,9 @@ export function Screen({
 }) {
   const panel = usePanel();
   const inShell = useInShell();
+  const t = useT();
+  const me = useMe();
+  const { pathname } = useLocation();
   if (inShell) {
     return (
       <>
@@ -34,6 +42,8 @@ export function Screen({
     );
   }
   const site = !panel;
+  const role = me.data?.role;
+  const work = site && (role === 'ADMIN' || role === 'MASTER') ? role : null;
   const width = panel
     ? wide
       ? 'max-w-[960px] md:px-8'
@@ -41,32 +51,47 @@ export function Screen({
     : wide
       ? 'max-w-[960px] md:px-8 lg:max-w-[1200px] lg:px-10'
       : 'max-w-[420px] lg:max-w-[1200px] lg:px-10';
-  const desktop = site ? 'lg:min-h-[calc(100vh-76px)] lg:pt-10 lg:pb-16' : '';
+  const desktop = work ? 'lg:pt-8 lg:pb-12' : site ? 'lg:min-h-[calc(100vh-76px)] lg:pt-10 lg:pb-16' : '';
+  const content = (
+    <main
+      className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full flex-col gap-5 px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans text-ink ${width} ${
+        bar ? 'pb-32' : 'pb-8'
+      } ${desktop}`}
+    >
+      {site ? (
+        <div className="lg:hidden">
+          <AppHeader withLogout={headerLogout} />
+        </div>
+      ) : (
+        <AppHeader withLogout={headerLogout} />
+      )}
+      {children}
+    </main>
+  );
   return (
     <>
       {title && <PageTitle>{title}</PageTitle>}
       <Backdrop />
-      {site && (
+      {work ? (
         <div className="hidden lg:block">
-          <SiteHeader withLogout={headerLogout} />
+          <SideMenu
+            items={workItems(work, t, pathname)}
+            label={work === 'ADMIN' ? t.panel.nav.label : t.master.nav.label}
+            subtitle={t.panel.roles[work]}
+            home={homePathFor(work)}
+            withLogout={headerLogout}
+          />
         </div>
-      )}
-      <main
-        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full flex-col gap-5 px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans text-ink ${width} ${
-          bar ? 'pb-32' : 'pb-8'
-        } ${desktop}`}
-      >
-        {site ? (
-          <div className="lg:hidden">
-            <AppHeader withLogout={headerLogout} />
+      ) : (
+        site && (
+          <div className="hidden lg:block">
+            <SiteHeader withLogout={headerLogout} />
           </div>
-        ) : (
-          <AppHeader withLogout={headerLogout} />
-        )}
-        {children}
-      </main>
+        )
+      )}
+      <div className={work ? 'lg:pl-[272px]' : undefined}>{content}</div>
       {bar && (site ? <div className="lg:hidden">{bar}</div> : bar)}
-      {site && (
+      {site && !work && (
         <div className="hidden lg:block">
           <SiteFooter />
         </div>
