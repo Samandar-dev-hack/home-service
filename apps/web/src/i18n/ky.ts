@@ -41,7 +41,12 @@ export const ky: Dictionary = {
     logout: 'Чыгуу',
   },
   loading: 'Жүктөлүүдө…',
-  phoneView: 'Телефон көрүнүшү',
+  routeError: {
+    title: 'Барак ачылган жок',
+    text: 'Сайт жаңыртылган болушу мүмкүн. Баракты кайра жүктөңүз.',
+    reload: 'Кайра жүктөө',
+    home: 'Башкы бет',
+  },
   customer: {
     greeting: (name: string) => `Саламатсызбы, ${name}`,
     title: 'Кандай жардам керек?',

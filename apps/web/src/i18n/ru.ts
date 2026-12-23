@@ -41,7 +41,12 @@ export const ru: Dictionary = {
     logout: 'Выйти',
   },
   loading: 'Загрузка…',
-  phoneView: 'Вид телефона',
+  routeError: {
+    title: 'Страница не открылась',
+    text: 'Возможно, сайт обновился. Перезагрузите страницу.',
+    reload: 'Перезагрузить',
+    home: 'На главную',
+  },
   customer: {
     greeting: (name: string) => `Здравствуйте, ${name}`,
     title: 'Чем вам помочь?',

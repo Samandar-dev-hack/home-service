@@ -41,7 +41,12 @@ export const kk: Dictionary = {
     logout: 'Шығу',
   },
   loading: 'Жүктелуде…',
-  phoneView: 'Телефон көрінісі',
+  routeError: {
+    title: 'Бет ашылмады',
+    text: 'Сайт жаңартылған болуы мүмкін. Бетті қайта жүктеңіз.',
+    reload: 'Қайта жүктеу',
+    home: 'Басты бет',
+  },
   customer: {
     greeting: (name: string) => `Сәлеметсіз бе, ${name}`,
     title: 'Қандай көмек керек?',

@@ -41,7 +41,12 @@ export const en: Dictionary = {
     logout: 'Log out',
   },
   loading: 'Loading…',
-  phoneView: 'Phone view',
+  routeError: {
+    title: 'The page did not open',
+    text: 'The site may have been updated. Reload the page.',
+    reload: 'Reload',
+    home: 'Home',
+  },
   customer: {
     greeting: (name: string) => `Hello, ${name}`,
     title: 'What do you need help with?',

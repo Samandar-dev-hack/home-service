@@ -39,7 +39,12 @@ export const uz = {
     logout: 'Chiqish',
   },
   loading: 'Yuklanmoqda…',
-  phoneView: "Telefon ko'rinishi",
+  routeError: {
+    title: 'Sahifa ochilmadi',
+    text: "Sayt yangilangan bo'lishi mumkin. Sahifani qayta yuklang.",
+    reload: 'Qayta yuklash',
+    home: 'Bosh sahifa',
+  },
   customer: {
     greeting: (name: string) => `Assalomu alaykum, ${name}`,
     title: 'Qanday yordam kerak?',

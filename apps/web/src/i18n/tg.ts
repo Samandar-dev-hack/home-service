@@ -41,7 +41,12 @@ export const tg: Dictionary = {
     logout: 'Баромадан',
   },
   loading: 'Боргирӣ…',
-  phoneView: 'Намуди телефон',
+  routeError: {
+    title: 'Саҳифа кушода нашуд',
+    text: 'Шояд сайт навсозӣ шуда бошад. Саҳифаро аз нав бор кунед.',
+    reload: 'Аз нав бор кардан',
+    home: 'Саҳифаи асосӣ',
+  },
   customer: {
     greeting: (name: string) => `Ассалому алайкум, ${name}`,
     title: 'Чӣ гуна кӯмак лозим аст?',
