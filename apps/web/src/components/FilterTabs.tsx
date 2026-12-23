@@ -12,7 +12,7 @@ export function FilterTabs<K extends string>({
   onChange: (key: K) => void;
 }) {
   return (
-    <div className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+    <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0">
       <div role="group" aria-label={label} className="flex min-w-max gap-1 border-b border-line">
         {items.map((item) => {
           const on = item.key === value;

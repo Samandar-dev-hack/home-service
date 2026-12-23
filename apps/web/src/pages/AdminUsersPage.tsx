@@ -104,7 +104,7 @@ function PasswordDialog({ person, onClose }: { person: AdminUser; onClose: () =>
   );
 }
 
-const columns = 'lg:grid-cols-[minmax(0,2fr)_110px_minmax(0,1.4fr)_minmax(0,1.2fr)_auto]';
+const columns = 'lg:grid-cols-[minmax(0,2fr)_110px_minmax(0,1.4fr)_minmax(0,1.2fr)_150px]';
 
 const roleTabs: UserRoleTab[] = ['all', 'CUSTOMER', 'MASTER'];
 
@@ -143,7 +143,7 @@ function UserCard({ person, onReset }: { person: AdminUser; onReset: (opener: HT
         </div>
         <a
           href={`tel:${person.phone}`}
-          className="flex min-h-11 items-center gap-2 self-start text-base font-semibold text-brand-ink tabular-nums no-underline lg:self-auto"
+          className="flex min-h-11 items-center gap-2 self-start text-base font-semibold whitespace-nowrap text-brand-ink tabular-nums no-underline lg:self-auto"
         >
           <span className="lg:hidden">
             <PhoneIcon />

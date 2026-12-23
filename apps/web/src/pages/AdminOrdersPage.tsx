@@ -26,7 +26,7 @@ type Tab = OrderGroup | 'all';
 const tabs: Tab[] = [...orderGroups, 'all'];
 
 const columns =
-  'lg:grid-cols-[72px_minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_130px_170px]';
+  'lg:grid-cols-[72px_minmax(0,2.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.1fr)_120px_160px]';
 
 function tabLabel(tab: Tab, t: Dictionary): string {
   if (tab === 'all') {
@@ -113,13 +113,13 @@ function OrderRow({
       <span className={`hidden min-w-0 flex-1 items-center gap-4 px-6 py-3.5 text-[15px] lg:grid ${columns}`}>
         <span className="font-semibold text-muted tabular-nums">№{order.id}</span>
         <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="truncate font-semibold">{serviceTitle(order.serviceKey, t)}</span>
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate font-semibold">{serviceTitle(order.serviceKey, t)}</span>
+            <span className="truncate text-[13px] text-muted">
+              {t.categories.titles[order.category]} · {order.customer.fullName}
+            </span>
             {order.urgent && <UrgentBadge />}
             {order.warrantyOf !== null && <WarrantyBadge />}
-          </span>
-          <span className="truncate text-[13px] text-muted">
-            {t.categories.titles[order.category]} · {order.customer.fullName}
           </span>
         </span>
         <span className="truncate">{place}</span>
