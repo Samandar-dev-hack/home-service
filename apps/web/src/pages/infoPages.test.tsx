@@ -72,3 +72,24 @@ describe('information pages', () => {
     ).toBeNull();
   });
 });
+
+describe('information page facts', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+    mockApi(fetchMock, guest);
+  });
+
+  it('tells first-time customers that declining an estimate still costs the inspection fee', async () => {
+    renderAt('/buyurtma-berish');
+    await screen.findByRole('heading', { level: 1, name: uz.info.orderGuide.title });
+    expect(screen.getByRole('main').textContent).toContain("Rad etsangiz, faqat ko'rik haqi");
+  });
+
+  it('does not tell masters that every job gets a rating', async () => {
+    renderAt('/ustalar-uchun');
+    await screen.findByRole('heading', { level: 1, name: uz.info.masters.title });
+    const text = screen.getByRole('main').textContent ?? '';
+    expect(text).not.toContain('Har ishdan keyin mijoz baho beradi');
+    expect(text).toContain('14 kun');
+  });
+});

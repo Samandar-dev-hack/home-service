@@ -141,7 +141,7 @@ export const uz = {
         { title: 'Usta keladi', text: "Usta yo'lga chiqqanini ilovada ko'rasiz." },
         {
           title: 'Narx kelishiladi',
-          text: "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, smeta yuboradi. Tasdiqlasangiz, ish boshlanadi.",
+          text: "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, smeta yuboradi. Tasdiqlasangiz, ish boshlanadi. Rad etsangiz, faqat ko'rik haqi to'lanadi.",
         },
         {
           title: 'Ish bajariladi',
@@ -159,7 +159,7 @@ export const uz = {
       pricesTitle: 'Narx turlari',
       prices: [
         "Aniq narx — shu summani to'laysiz.",
-        "«…dan» — eng kam narx: usta joyida ko'rib, aniq ish haqini aytadi, siz tasdiqlaysiz.",
+        "«…dan» — eng kam narx: usta joyida ko'rib, aniq ish haqini aytadi, siz tasdiqlaysiz. Rad etsangiz, faqat ko'rik haqi — 50 000 so'm (shoshilinchda +30%) — to'lanadi.",
         "«Boshqa muammo» — usta kelib ko'radi, ko'rik 50 000 so'm. Ishni qildirsangiz, ko'rik haqi alohida olinmaydi.",
       ],
       urgentTitle: 'Shoshilinch chaqiruv',
@@ -192,10 +192,10 @@ export const uz = {
       rulesTitle: 'Foydali qoidalar',
       rules: [
         "Tanlangan vaqt oralig'ida keling va yo'lga chiqqaningizni ilovada belgilang",
-        "«…dan» narxli ishda joyida ko'rib, smeta yuboring va mijoz tasdiqlagach boshlang",
+        "«…dan» narxli ishda va «Boshqa muammo»da joyida ko'rib, smeta yuboring va mijoz tasdiqlagach boshlang",
         'Ish tugagach hisobot yozing: nima qilingani va material summasi',
         'Kafolat chaqiruvi kelsa, bepul qaytib keling va tuzating',
-        'Har ishdan keyin mijoz baho beradi',
+        'Mijoz ish tasdiqlangach 14 kun ichida baho berishi mumkin',
       ],
       panelTitle: 'Ustalar paneli',
       panelText: 'Hisobingiz ochilgach, buyurtmalaringizni kompyuterda ham boshqarasiz.',

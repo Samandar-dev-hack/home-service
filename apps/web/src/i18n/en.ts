@@ -144,7 +144,7 @@ export const en: Dictionary = {
         { title: 'The technician comes', text: 'The app shows you when the technician is on the way.' },
         {
           title: 'The price is agreed',
-          text: 'For services priced “from” and for “Something else”, the technician inspects on site and sends a quote. Once you approve it, the work starts.',
+          text: 'For services priced “from” and for “Something else”, the technician inspects on site and sends a quote. Once you approve it, the work starts. If you decline, you pay only the inspection fee.',
         },
         {
           title: 'The job is done',
@@ -168,7 +168,7 @@ export const en: Dictionary = {
       pricesTitle: 'Price types',
       prices: [
         'Exact price — you pay that amount.',
-        '“from” — the starting price: the technician looks on site and tells you the exact labour cost, and you approve it.',
+        '“from” — the starting price: the technician looks on site and tells you the exact labour cost, and you approve it. If you decline, you pay only the inspection fee — 50 000 UZS (+30% for an urgent call).',
         '“Something else” — the technician comes to look; the inspection is 50 000 UZS. If you go ahead with the job, the inspection is not charged separately.',
       ],
       urgentTitle: 'Emergency call',
@@ -202,10 +202,10 @@ export const en: Dictionary = {
       rulesTitle: 'Useful rules',
       rules: [
         'Arrive within the chosen time window and mark in the app that you are on the way',
-        'For jobs priced “from”, inspect on site, send a quote and start once the customer approves it',
+        'For jobs priced “from” and for “Something else”, inspect on site, send a quote and start once the customer approves it',
         'When the job is done, write a report: what was done and the cost of materials',
         'If a warranty call comes in, come back for free and fix it',
-        'The customer rates every job',
+        'The customer can rate the job within 14 days of confirming it',
       ],
       panelTitle: 'Technicians panel',
       panelText: 'Once your account is open, you can also manage your orders on a computer.',
