@@ -214,7 +214,7 @@ describe('calling the master back under warranty', () => {
       },
     });
     renderAt('/mijoz/buyurtmalar/15');
-    expect(await screen.findByText('Kafolat')).toBeInTheDocument();
+    expect(await screen.findByText('Kafolat', { ignore: 'footer *, script, style' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Asl buyurtma №9' })).toHaveAttribute(
       'href',
       '/mijoz/buyurtmalar/9',

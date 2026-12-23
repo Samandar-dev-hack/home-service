@@ -47,6 +47,22 @@ export const en: Dictionary = {
     reload: 'Reload',
     home: 'Home',
   },
+  site: {
+    nav: {
+      label: 'Site menu',
+      about: 'About us',
+      how: 'How it works',
+      order: 'How to order',
+      masters: 'For masters',
+      warranty: 'Warranty',
+      help: 'Help',
+      call: 'Call a master',
+      login: 'Log in',
+      logout: 'Log out',
+      footerLabel: 'Site footer',
+      city: 'Across Tashkent',
+    },
+  },
   customer: {
     greeting: (name: string) => `Hello, ${name}`,
     title: 'What do you need help with?',

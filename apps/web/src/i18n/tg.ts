@@ -47,6 +47,22 @@ export const tg: Dictionary = {
     reload: 'Аз нав бор кардан',
     home: 'Саҳифаи асосӣ',
   },
+  site: {
+    nav: {
+      label: 'Менюи сайт',
+      about: 'Дар бораи мо',
+      how: 'Чӣ тавр кор мекунад',
+      order: 'Фармоиш додан',
+      masters: 'Барои устоҳо',
+      warranty: 'Кафолат',
+      help: 'Ёрӣ',
+      call: 'Даъвати усто',
+      login: 'Ворид шудан',
+      logout: 'Баромадан',
+      footerLabel: 'Поёни сайт',
+      city: 'Дар саросари Тошкент',
+    },
+  },
   customer: {
     greeting: (name: string) => `Ассалому алайкум, ${name}`,
     title: 'Чӣ гуна кӯмак лозим аст?',

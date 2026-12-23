@@ -47,6 +47,22 @@ export const kk: Dictionary = {
     reload: 'Қайта жүктеу',
     home: 'Басты бет',
   },
+  site: {
+    nav: {
+      label: 'Сайт мәзірі',
+      about: 'Біз туралы',
+      how: 'Қалай жұмыс істейді',
+      order: 'Тапсырыс беру',
+      masters: 'Шеберлерге',
+      warranty: 'Кепілдік',
+      help: 'Көмек',
+      call: 'Шебер шақыру',
+      login: 'Кіру',
+      logout: 'Шығу',
+      footerLabel: 'Сайт төменгі бөлігі',
+      city: 'Ташкент бойынша',
+    },
+  },
   customer: {
     greeting: (name: string) => `Сәлеметсіз бе, ${name}`,
     title: 'Қандай көмек керек?',

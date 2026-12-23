@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
+import type { Dictionary } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 
 type Tab = {
@@ -148,16 +149,25 @@ const masterIcons: Record<MasterKey, ReactNode> = {
 
 const masterKeys: MasterKey[] = ['home', 'orders', 'earnings', 'profile'];
 
-export function MasterTabBar() {
-  const t = useT();
-  const { pathname } = useLocation();
-  const current = masterTab(pathname);
-  const labels: Record<MasterKey, string> = {
+function masterLabels(t: Dictionary): Record<MasterKey, string> {
+  return {
     home: t.master.nav.available,
     orders: t.master.nav.orders,
     earnings: t.earnings.nav,
     profile: t.master.nav.profile,
   };
+}
+
+export function masterLinks(t: Dictionary): { to: string; label: string }[] {
+  const labels = masterLabels(t);
+  return masterKeys.map((key) => ({ to: masterPaths[key], label: labels[key] }));
+}
+
+export function MasterTabBar() {
+  const t = useT();
+  const { pathname } = useLocation();
+  const current = masterTab(pathname);
+  const labels = masterLabels(t);
   return (
     <TabNav
       label={t.master.nav.label}

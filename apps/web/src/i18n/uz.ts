@@ -45,6 +45,22 @@ export const uz = {
     reload: 'Qayta yuklash',
     home: 'Bosh sahifa',
   },
+  site: {
+    nav: {
+      label: 'Sayt menyusi',
+      about: 'Biz haqimizda',
+      how: 'Qanday ishlaydi',
+      order: 'Buyurtma berish',
+      masters: 'Ustalar uchun',
+      warranty: 'Kafolat',
+      help: 'Yordam',
+      call: 'Usta chaqirish',
+      login: 'Kirish',
+      logout: 'Chiqish',
+      footerLabel: 'Sayt yakuni',
+      city: "Toshkent bo'ylab",
+    },
+  },
   customer: {
     greeting: (name: string) => `Assalomu alaykum, ${name}`,
     title: 'Qanday yordam kerak?',

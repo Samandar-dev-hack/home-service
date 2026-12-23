@@ -47,6 +47,22 @@ export const ru: Dictionary = {
     reload: 'Перезагрузить',
     home: 'На главную',
   },
+  site: {
+    nav: {
+      label: 'Меню сайта',
+      about: 'О нас',
+      how: 'Как это работает',
+      order: 'Как заказать',
+      masters: 'Мастерам',
+      warranty: 'Гарантия',
+      help: 'Помощь',
+      call: 'Вызвать мастера',
+      login: 'Войти',
+      logout: 'Выйти',
+      footerLabel: 'Подвал сайта',
+      city: 'По всему Ташкенту',
+    },
+  },
   customer: {
     greeting: (name: string) => `Здравствуйте, ${name}`,
     title: 'Чем вам помочь?',

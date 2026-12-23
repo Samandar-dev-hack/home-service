@@ -17,6 +17,10 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+const phoneWidth = document.createElement('style');
+phoneWidth.textContent = '.hidden { display: none; }';
+document.head.appendChild(phoneWidth);
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

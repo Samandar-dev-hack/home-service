@@ -78,7 +78,7 @@ describe('warranty orders for the master', () => {
     master({ 'GET /master/orders/15': { order: warranty } });
     renderAt('/usta/buyurtmalar/15');
     expect(await screen.findByText('Bepul — kafolat')).toBeInTheDocument();
-    expect(screen.getByText('Kafolat')).toBeInTheDocument();
+    expect(screen.getByText('Kafolat', { ignore: 'footer *, script, style' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Narx' })).not.toBeInTheDocument();
   });
 });

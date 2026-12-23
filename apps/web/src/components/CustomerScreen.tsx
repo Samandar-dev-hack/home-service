@@ -4,6 +4,8 @@ import { useInShell, usePanel } from '../panel/mode';
 import { AppHeader } from './AppHeader';
 import { Backdrop } from './Backdrop';
 import { PageTitle } from './PageTitle';
+import { SiteFooter } from './SiteFooter';
+import { SiteHeader } from './SiteHeader';
 import { MasterTabBar, TabBar } from './TabBar';
 
 export function Screen({
@@ -31,20 +33,44 @@ export function Screen({
       </>
     );
   }
-  const width = wide ? 'max-w-[960px] md:px-8' : panel ? 'max-w-[720px]' : 'max-w-[420px]';
+  const site = !panel;
+  const width = panel
+    ? wide
+      ? 'max-w-[960px] md:px-8'
+      : 'max-w-[720px]'
+    : wide
+      ? 'max-w-[960px] md:px-8 lg:max-w-[1200px] lg:px-10'
+      : 'max-w-[420px] lg:max-w-[1200px] lg:px-10';
+  const desktop = site ? 'lg:min-h-[calc(100vh-76px)] lg:pt-10 lg:pb-16' : '';
   return (
     <>
       {title && <PageTitle>{title}</PageTitle>}
       <Backdrop />
+      {site && (
+        <div className="hidden lg:block">
+          <SiteHeader withLogout={headerLogout} />
+        </div>
+      )}
       <main
         className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full flex-col gap-5 px-5 pt-[max(20px,env(safe-area-inset-top))] font-sans text-ink ${width} ${
           bar ? 'pb-32' : 'pb-8'
-        }`}
+        } ${desktop}`}
       >
-        <AppHeader withLogout={headerLogout} />
+        {site ? (
+          <div className="lg:hidden">
+            <AppHeader withLogout={headerLogout} />
+          </div>
+        ) : (
+          <AppHeader withLogout={headerLogout} />
+        )}
         {children}
       </main>
-      {bar}
+      {bar && (site ? <div className="lg:hidden">{bar}</div> : bar)}
+      {site && (
+        <div className="hidden lg:block">
+          <SiteFooter />
+        </div>
+      )}
     </>
   );
 }
@@ -87,9 +113,14 @@ export function MasterScreen({
 }
 
 export function useCardList(): string {
-  return useInShell()
-    ? 'm-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3'
-    : 'm-0 flex list-none flex-col gap-3 p-0';
+  const inShell = useInShell();
+  const panel = usePanel();
+  if (inShell) {
+    return 'm-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3';
+  }
+  return panel
+    ? 'm-0 flex list-none flex-col gap-3 p-0'
+    : 'm-0 flex list-none flex-col gap-3 p-0 lg:grid lg:grid-cols-2';
 }
 
 export function AdminScreen({ children, title }: { children: ReactNode; title?: string }) {
