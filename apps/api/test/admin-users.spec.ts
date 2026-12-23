@@ -72,7 +72,27 @@ describe('admin users', () => {
           createdAt: '2026-12-01T00:00:00.000Z',
         },
       ],
+      counts: { all: 3, CUSTOMER: 2, MASTER: 1 },
     });
+  });
+
+  it('filters by role and counts the roles of the search result', async () => {
+    const a = await signedIn(server, customerA);
+    const m = await signedIn(server, masterA);
+    const b = await signedIn(server, customerB);
+    await prisma.user.update({ where: { id: a.id }, data: { createdAt: new Date('2026-12-01T00:00:00Z') } });
+    const agent = await adminAgent();
+    const masters = await agent.get('/api/admin/users').query({ role: 'MASTER' });
+    expect(masters.body.users.map((u: { id: number }) => u.id)).toEqual([m.id]);
+    expect(masters.body.counts).toEqual({ all: 3, CUSTOMER: 2, MASTER: 1 });
+    const customers = await agent.get('/api/admin/users').query({ role: 'CUSTOMER', q: 'ali' });
+    expect(customers.body.users.map((u: { id: number }) => u.id)).toEqual([b.id, a.id]);
+    expect(customers.body.counts).toEqual({ all: 2, CUSTOMER: 2, MASTER: 0 });
+    for (const role of ['ADMIN', 'master', '']) {
+      const bad = await agent.get('/api/admin/users').query({ role });
+      expect(bad.status).toBe(400);
+      expect(bad.body).toMatchObject({ code: 'BAD_REQUEST' });
+    }
   });
 
   it('finds users by phone digits or by name', async () => {

@@ -30,6 +30,24 @@ export function parseOrderStatus(value: unknown): OrderStatus | null {
   return value as OrderStatus;
 }
 
+export const ORDER_GROUPS = ['waiting', 'new', 'active', 'done', 'cancelled'] as const;
+export type OrderGroup = (typeof ORDER_GROUPS)[number];
+
+export function parseOrderGroup(value: unknown): OrderGroup | null {
+  if (value === undefined) return null;
+  if (typeof value !== 'string' || !(ORDER_GROUPS as readonly string[]).includes(value))
+    throw httpError('BAD_REQUEST');
+  return value as OrderGroup;
+}
+
+export type ListedRole = 'CUSTOMER' | 'MASTER';
+
+export function parseUserRole(value: unknown): ListedRole | null {
+  if (value === undefined) return null;
+  if (value !== 'CUSTOMER' && value !== 'MASTER') throw httpError('BAD_REQUEST');
+  return value;
+}
+
 export function parseWaiting(value: unknown): boolean {
   if (value === undefined) return false;
   if (value === '1') return true;

@@ -3,6 +3,7 @@ import { Prisma, Role } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { randomInt } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import type { ListedRole } from './admin.dto';
 
 const LIST_LIMIT = 50;
 const PASSWORD_LENGTH = 10;
@@ -10,6 +11,7 @@ const PASSWORD_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 const MANAGED_ROLES: Role[] = ['CUSTOMER', 'MASTER'];
 
 export type AdminUser = { id: number; fullName: string; phone: string; role: Role; createdAt: string };
+export type UserCounts = { all: number; CUSTOMER: number; MASTER: number };
 
 export function generatePassword(): string {
   return Array.from(
@@ -31,9 +33,19 @@ export class AdminUsersService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(query: string): Promise<AdminUser[]> {
-    const users = await this.prisma.user.findMany({
+  async counts(query: string): Promise<UserCounts> {
+    const rows = await this.prisma.user.groupBy({
+      by: ['role'],
       where: { role: { in: MANAGED_ROLES }, deletedAt: null, ...searchWhere(query) },
+      _count: { _all: true },
+    });
+    const of = (role: Role) => rows.find((row) => row.role === role)?._count._all ?? 0;
+    return { all: of('CUSTOMER') + of('MASTER'), CUSTOMER: of('CUSTOMER'), MASTER: of('MASTER') };
+  }
+
+  async list(query: string, role: ListedRole | null = null): Promise<AdminUser[]> {
+    const users = await this.prisma.user.findMany({
+      where: { role: role ? role : { in: MANAGED_ROLES }, deletedAt: null, ...searchWhere(query) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: LIST_LIMIT,
       select: { id: true, fullName: true, phone: true, role: true, createdAt: true },

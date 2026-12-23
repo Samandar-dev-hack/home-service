@@ -6,6 +6,7 @@ import { masterError } from '../master/master.errors';
 import { parseCancelReason } from '../orders/order.dto';
 import { orderError } from '../orders/order.errors';
 import { PrismaService } from '../prisma/prisma.service';
+import type { OrderGroup } from './admin.dto';
 import {
   ADMIN_DETAIL_INCLUDE,
   ADMIN_SUMMARY_INCLUDE,
@@ -18,6 +19,14 @@ import {
 
 const LIST_LIMIT = 100;
 const FINAL: readonly OrderStatus[] = ['CONFIRMED', 'CANCELLED'];
+const GROUP_STATUSES: Record<Exclude<OrderGroup, 'waiting'>, readonly OrderStatus[]> = {
+  new: ['NEW'],
+  active: ['ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER'],
+  done: ['CONFIRMED'],
+  cancelled: ['CANCELLED'],
+};
+
+export type OrderCounts = Record<OrderGroup | 'all', number>;
 
 export type Candidate = {
   id: number;
@@ -31,12 +40,40 @@ export type Candidate = {
 export class AdminOrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(status: OrderStatus | null, waitingOnly: boolean): Promise<AdminOrderSummary[]> {
+  async listGroup(group: OrderGroup | null): Promise<AdminOrderSummary[]> {
+    if (group === null) return this.list(null, false);
+    if (group === 'waiting') return this.list(null, true);
+    return this.list(GROUP_STATUSES[group], false);
+  }
+
+  async counts(): Promise<OrderCounts> {
+    const cutoff = waitCutoff(new Date());
+    const [rows, waiting] = await Promise.all([
+      this.prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
+      this.prisma.order.count({ where: { status: 'NEW', createdAt: { lt: cutoff } } }),
+    ]);
+    const of = (statuses: readonly OrderStatus[]) =>
+      rows.filter((row) => statuses.includes(row.status)).reduce((sum, row) => sum + row._count._all, 0);
+    return {
+      waiting,
+      new: of(GROUP_STATUSES.new),
+      active: of(GROUP_STATUSES.active),
+      done: of(GROUP_STATUSES.done),
+      cancelled: of(GROUP_STATUSES.cancelled),
+      all: rows.reduce((sum, row) => sum + row._count._all, 0),
+    };
+  }
+
+  async list(
+    status: OrderStatus | readonly OrderStatus[] | null,
+    waitingOnly: boolean,
+  ): Promise<AdminOrderSummary[]> {
     const now = new Date();
     const cutoff = waitCutoff(now);
-    const filter: Prisma.OrderWhereInput = status ? { status } : {};
+    const statuses = status === null ? null : typeof status === 'string' ? [status] : status;
+    const filter: Prisma.OrderWhereInput = statuses ? { status: { in: [...statuses] } } : {};
     const waiting =
-      status === null || status === 'NEW'
+      statuses === null || statuses.includes('NEW')
         ? await this.prisma.order.findMany({
             where: { status: 'NEW', createdAt: { lt: cutoff } },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],

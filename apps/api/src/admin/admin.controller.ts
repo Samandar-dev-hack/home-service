@@ -24,7 +24,7 @@ import { AdminMasterView } from '../master/master.view';
 import { PrismaService } from '../prisma/prisma.service';
 import { AdminComplaint, AdminComplaintsService, parseComplaintFilter } from './admin-complaints.service';
 import { AdminMastersService, parseMasterStatus } from './admin-masters.service';
-import { AdminOrdersService, Candidate } from './admin-orders.service';
+import { AdminOrdersService, Candidate, OrderCounts } from './admin-orders.service';
 import { AdminOrderDetail, AdminOrderSummary, waitCutoff } from './admin-orders.view';
 import {
   AdminPaymentsService,
@@ -34,14 +34,16 @@ import {
   parseUnpaid,
 } from './admin-payments.service';
 import { AdminService, AdminServicesService } from './admin-services.service';
-import { AdminUser, AdminUsersService } from './admin-users.service';
+import { AdminUser, AdminUsersService, UserCounts } from './admin-users.service';
 import {
   parseMasterId,
   parseMasterPatch,
   parseNewMaster,
+  parseOrderGroup,
   parseOrderStatus,
   parsePrice,
   parseUserQuery,
+  parseUserRole,
   parseWaiting,
   requireChecks,
 } from './admin.dto';
@@ -118,8 +120,15 @@ export class AdminController {
   async listOrders(
     @Query('status') status: unknown,
     @Query('waiting') waiting: unknown,
-  ): Promise<{ orders: AdminOrderSummary[] }> {
-    return { orders: await this.orders.list(parseOrderStatus(status), parseWaiting(waiting)) };
+    @Query('group') group: unknown,
+  ): Promise<{ orders: AdminOrderSummary[]; counts: OrderCounts }> {
+    const chosen = parseOrderGroup(group);
+    const orders =
+      chosen === null
+        ? this.orders.list(parseOrderStatus(status), parseWaiting(waiting))
+        : this.orders.listGroup(chosen);
+    const [list, counts] = await Promise.all([orders, this.orders.counts()]);
+    return { orders: list, counts };
   }
 
   @Get('orders/:id')
@@ -172,8 +181,16 @@ export class AdminController {
   }
 
   @Get('users')
-  async listUsers(@Query('q') q: unknown): Promise<{ users: AdminUser[] }> {
-    return { users: await this.users.list(parseUserQuery(q)) };
+  async listUsers(
+    @Query('q') q: unknown,
+    @Query('role') role: unknown,
+  ): Promise<{ users: AdminUser[]; counts: UserCounts }> {
+    const query = parseUserQuery(q);
+    const [users, counts] = await Promise.all([
+      this.users.list(query, parseUserRole(role)),
+      this.users.counts(query),
+    ]);
+    return { users, counts };
   }
 
   @Post('users/:id/password')

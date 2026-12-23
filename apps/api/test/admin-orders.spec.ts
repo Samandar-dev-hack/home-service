@@ -253,6 +253,36 @@ describe('admin orders', () => {
       }
     });
 
+    it('filters by status group and counts every group', async () => {
+      const customer = await signedIn(server, customerA);
+      const master = await approvedMaster(masterA);
+      const fresh = await place(customer.agent);
+      const waiting = await place(customer.agent);
+      const taken = await place(customer.agent);
+      const done = await place(customer.agent);
+      const cancelled = await place(customer.agent);
+      await master.agent.post(`/api/master/orders/${taken}/take`);
+      await prisma.order.update({ where: { id: done }, data: { status: 'CONFIRMED' } });
+      await prisma.order.update({ where: { id: cancelled }, data: { status: 'CANCELLED' } });
+      await age(waiting, 16);
+      const { agent } = await adminAgent();
+      const list = async (query: string) => (await agent.get(`/api/admin/orders${query}`)).body;
+      const ids = async (query: string) => (await list(query)).orders.map((o: { id: number }) => o.id);
+      expect(await ids('?group=waiting')).toEqual([waiting]);
+      expect(await ids('?group=new')).toEqual([waiting, fresh]);
+      expect(await ids('?group=active')).toEqual([taken]);
+      expect(await ids('?group=done')).toEqual([done]);
+      expect(await ids('?group=cancelled')).toEqual([cancelled]);
+      const counts = { waiting: 1, new: 2, active: 1, done: 1, cancelled: 1, all: 5 };
+      expect((await list('')).counts).toEqual(counts);
+      expect((await list('?group=done')).counts).toEqual(counts);
+      for (const query of ['group=', 'group=NEW', 'group=x', 'group=new&group=done']) {
+        const bad = await agent.get(`/api/admin/orders?${query}`);
+        expect(bad.status).toBe(400);
+        expect(bad.body).toMatchObject({ code: 'BAD_REQUEST' });
+      }
+    });
+
     it('returns at most the newest 100 orders', async () => {
       const customer = await signedIn(server, customerA);
       const first = await place(customer.agent);
