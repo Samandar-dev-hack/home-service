@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, type Mock } from 'vitest';
 import { adminUser, adminUserRow, calls, json, mockApi, renderAt, stubFetch } from '../testing';
@@ -30,7 +30,7 @@ describe('admin users', () => {
     expect(screen.getByRole('article', { name: 'Jasur Karimov' })).toHaveTextContent('Usta');
   });
 
-  it('searches by phone or name', async () => {
+  it('searches by phone or name while typing, without a search button', async () => {
     mockApi(
       fetchMock,
       {
@@ -41,11 +41,66 @@ describe('admin users', () => {
     );
     renderAt('/admin/foydalanuvchilar');
     await screen.findByRole('article', { name: 'Ali Valiyev' });
+    expect(screen.queryByRole('button', { name: 'Qidirish' })).toBeNull();
     await user.type(screen.getByLabelText('Telefon yoki ism'), ' 90 111 ');
-    await user.click(screen.getByRole('button', { name: 'Qidirish' }));
     expect(await screen.findByRole('article', { name: 'Jasur Karimov' })).toBeInTheDocument();
-    expect(screen.queryByRole('article', { name: 'Ali Valiyev' })).not.toBeInTheDocument();
-    expect(calls(fetchMock, 'GET', '/admin/users?q=90+111')).toHaveLength(1);
+    await waitFor(() =>
+      expect(screen.queryByRole('article', { name: 'Ali Valiyev' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('1 ta topildi');
+    const searches = fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/admin/users?q=9'));
+    expect(searches).toHaveLength(1);
+  });
+
+  it('searches at once on Enter and clears the search', async () => {
+    mockApi(
+      fetchMock,
+      {
+        'GET /admin/users?q=': { users },
+        'GET /admin/users?q=ali': { users: [users[0]] },
+      },
+      adminUser,
+    );
+    renderAt('/admin/foydalanuvchilar');
+    await screen.findByRole('article', { name: 'Jasur Karimov' });
+    const input = screen.getByLabelText('Telefon yoki ism');
+    await user.type(input, 'ali{Enter}');
+    await waitFor(() => expect(calls(fetchMock, 'GET', '/admin/users?q=ali')).toHaveLength(1), {
+      timeout: 200,
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole('article', { name: 'Jasur Karimov' })).not.toBeInTheDocument(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Qidiruvni tozalash' }));
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+    expect(await screen.findByRole('article', { name: 'Jasur Karimov' })).toBeInTheDocument();
+  });
+
+  it('filters by role with the counts of each role', async () => {
+    const counts = { all: 48, CUSTOMER: 41, MASTER: 7 };
+    mockApi(
+      fetchMock,
+      {
+        'GET /admin/users?q=': { users, counts },
+        'GET /admin/users?q=&role=MASTER': { users: [users[1]], counts },
+      },
+      adminUser,
+    );
+    renderAt('/admin/foydalanuvchilar');
+    await screen.findByRole('article', { name: 'Ali Valiyev' });
+    const group = screen.getByRole('group', { name: 'Rol' });
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((tab) => tab.textContent),
+    ).toEqual(['Hammasi48', 'Mijozlar41', 'Ustalar7']);
+    await user.click(within(group).getByRole('button', { name: /^Ustalar/ }));
+    await waitFor(() =>
+      expect(screen.queryByRole('article', { name: 'Ali Valiyev' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('article', { name: 'Jasur Karimov' })).toBeInTheDocument();
+    expect(within(group).getByRole('button', { name: /^Ustalar/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('says when nobody was found', async () => {

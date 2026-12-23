@@ -420,6 +420,20 @@ export const tg: Dictionary = {
       waiting: 'Мунтазирон',
       empty: 'Дар ин рӯйхат фармоиш нест',
       noMaster: 'Усто нест',
+      groups: {
+        new: 'Нав',
+        active: 'Дар ҷараён',
+        done: 'Анҷомёфта',
+        cancelled: 'Бекоршуда',
+      },
+      columns: {
+        service: 'Хизмат',
+        district: 'Ноҳия',
+        time: 'Вақт',
+        master: 'Усто',
+        price: 'Нарх',
+        status: 'Ҳолат',
+      },
       waitingFor: (minutes: string) => `${minutes} дақ мунтазир`,
       waitingHours: (hours: string) => `${hours} соат мунтазир`,
       waitingDays: (days: string) => `${days} рӯз мунтазир`,
@@ -461,7 +475,19 @@ export const tg: Dictionary = {
     users: {
       title: 'Корбарон',
       search: 'Телефон ё ном',
-      searchButton: 'Ҷустуҷӯ',
+      tabs: {
+        all: 'Ҳама',
+        CUSTOMER: 'Мизоҷон',
+        MASTER: 'Устоҳо',
+      },
+      found: (count: string) => `${count} ёфт шуд`,
+      clear: 'Тоза кардани ҷустуҷӯ',
+      columns: {
+        name: 'Ном',
+        role: 'Нақш',
+        phone: 'Телефон',
+        registered: 'Сабт шудааст',
+      },
       empty: 'Касе ёфт нашуд',
       roles: {
         CUSTOMER: 'Мизоҷ',

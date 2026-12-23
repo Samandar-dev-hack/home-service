@@ -419,6 +419,20 @@ export const kk: Dictionary = {
       waiting: 'Күтіп тұрғандар',
       empty: 'Бұл тізімде тапсырыс жоқ',
       noMaster: 'Шебер жоқ',
+      groups: {
+        new: 'Жаңа',
+        active: 'Орындалуда',
+        done: 'Аяқталған',
+        cancelled: 'Бас тартылған',
+      },
+      columns: {
+        service: 'Қызмет',
+        district: 'Аудан',
+        time: 'Уақыт',
+        master: 'Шебер',
+        price: 'Баға',
+        status: 'Күйі',
+      },
       waitingFor: (minutes: string) => `${minutes} мин күтуде`,
       waitingHours: (hours: string) => `${hours} сағ күтуде`,
       waitingDays: (days: string) => `${days} күн күтуде`,
@@ -460,7 +474,19 @@ export const kk: Dictionary = {
     users: {
       title: 'Пайдаланушылар',
       search: 'Телефон немесе аты',
-      searchButton: 'Іздеу',
+      tabs: {
+        all: 'Барлығы',
+        CUSTOMER: 'Клиенттер',
+        MASTER: 'Шеберлер',
+      },
+      found: (count: string) => `${count} табылды`,
+      clear: 'Іздеуді тазалау',
+      columns: {
+        name: 'Аты',
+        role: 'Рөлі',
+        phone: 'Телефон',
+        registered: 'Тіркелген',
+      },
       empty: 'Ешкім табылмады',
       roles: {
         CUSTOMER: 'Клиент',

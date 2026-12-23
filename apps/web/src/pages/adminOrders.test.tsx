@@ -124,23 +124,55 @@ describe('admin orders list', () => {
     expect(taken).not.toHaveTextContent('Kutmoqda');
   });
 
-  it('filters by waiting and by status', async () => {
+  it('groups the statuses into tabs with counts', async () => {
+    const counts = { waiting: 3, new: 8, active: 14, done: 126, cancelled: 9, all: 160 };
     admin({
-      'GET /admin/orders': { orders: [] },
-      'GET /admin/orders?waiting=1': { orders: [adminOrder({ id: 12, waitingMinutes: 40 })] },
-      'GET /admin/orders?status=ASSIGNED': {
+      'GET /admin/orders': { orders: [], counts },
+      'GET /admin/orders?group=waiting': { orders: [adminOrder({ id: 12, waitingMinutes: 40 })], counts },
+      'GET /admin/orders?group=active': {
         orders: [adminOrder({ id: 5, status: 'ASSIGNED', master: jasur })],
+        counts,
       },
     });
     renderAt('/admin/buyurtmalar');
     expect(await screen.findByText("Bu ro'yxatda buyurtma yo'q")).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Hammasi' })).toHaveAttribute('aria-pressed', 'true');
-    await user.click(screen.getByRole('button', { name: 'Kutayotganlar' }));
+    const group = screen.getByRole('group', { name: "Holat bo'yicha" });
+    await waitFor(() =>
+      expect(
+        within(group)
+          .getAllByRole('button')
+          .map((tab) => tab.textContent),
+      ).toEqual([
+        'Kutayotganlar3',
+        'Yangi8',
+        'Jarayonda14',
+        'Yakunlangan126',
+        'Bekor qilingan9',
+        'Hammasi160',
+      ]),
+    );
+    expect(screen.getByRole('button', { name: /^Hammasi/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: /Usta belgilandi/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /^Kutayotganlar/ }));
     expect(await screen.findByRole('link', { name: /№12/ })).toHaveTextContent('Kutmoqda 40 daq');
-    expect(screen.getByRole('button', { name: 'Kutayotganlar' })).toHaveAttribute('aria-pressed', 'true');
-    await user.click(screen.getByRole('button', { name: 'Usta belgilandi' }));
-    expect(await screen.findByRole('link', { name: /№5/ })).toHaveTextContent('Jasur Karimov');
-    expect(calls(fetchMock, 'GET', '/admin/orders?status=ASSIGNED')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /^Kutayotganlar/ })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: /^Jarayonda/ }));
+    const row = await screen.findByRole('link', { name: /№5/ });
+    expect(row).toHaveTextContent('Jasur Karimov');
+    expect(row).toHaveTextContent('Usta belgilandi');
+    expect(calls(fetchMock, 'GET', '/admin/orders?group=active')).toHaveLength(1);
+  });
+
+  it('labels the table columns for computers without reading them twice', async () => {
+    admin({ 'GET /admin/orders': { orders: [adminOrder({ id: 12 })] } });
+    renderAt('/admin/buyurtmalar');
+    await screen.findByRole('link', { name: /№12/ });
+    const header = screen.getByText('Tuman', { ignore: 'script, style' }).parentElement!;
+    expect(header).toHaveAttribute('aria-hidden', 'true');
+    expect(header.className).toContain('hidden');
+    expect(header.className).toContain('lg:grid');
+    expect(header).toHaveTextContent('Xizmat');
+    expect(header).toHaveTextContent('Holat');
   });
 
   it('keeps a customer out of the admin orders', async () => {

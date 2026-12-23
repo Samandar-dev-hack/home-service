@@ -420,6 +420,20 @@ export const ru: Dictionary = {
       waiting: 'Ждут',
       empty: 'В этом списке нет заказов',
       noMaster: 'Нет мастера',
+      groups: {
+        new: 'Новые',
+        active: 'В работе',
+        done: 'Завершённые',
+        cancelled: 'Отменённые',
+      },
+      columns: {
+        service: 'Услуга',
+        district: 'Район',
+        time: 'Время',
+        master: 'Мастер',
+        price: 'Цена',
+        status: 'Статус',
+      },
       waitingFor: (minutes: string) => `Ждёт ${minutes} мин`,
       waitingHours: (hours: string) => `Ждёт ${hours} ч`,
       waitingDays: (days: string) => `Ждёт ${days} дн.`,
@@ -461,7 +475,19 @@ export const ru: Dictionary = {
     users: {
       title: 'Пользователи',
       search: 'Телефон или имя',
-      searchButton: 'Найти',
+      tabs: {
+        all: 'Все',
+        CUSTOMER: 'Клиенты',
+        MASTER: 'Мастера',
+      },
+      found: (count: string) => `Найдено: ${count}`,
+      clear: 'Очистить поиск',
+      columns: {
+        name: 'Имя',
+        role: 'Роль',
+        phone: 'Телефон',
+        registered: 'Регистрация',
+      },
       empty: 'Никого не нашли',
       roles: {
         CUSTOMER: 'Клиент',

@@ -410,6 +410,20 @@ export const uz = {
       waiting: 'Kutayotganlar',
       empty: "Bu ro'yxatda buyurtma yo'q",
       noMaster: "Usta yo'q",
+      groups: {
+        new: 'Yangi',
+        active: 'Jarayonda',
+        done: 'Yakunlangan',
+        cancelled: 'Bekor qilingan',
+      },
+      columns: {
+        service: 'Xizmat',
+        district: 'Tuman',
+        time: 'Vaqt',
+        master: 'Usta',
+        price: 'Narx',
+        status: 'Holat',
+      },
       waitingFor: (minutes: string) => `Kutmoqda ${minutes} daq`,
       waitingHours: (hours: string) => `Kutmoqda ${hours} soat`,
       waitingDays: (days: string) => `Kutmoqda ${days} kun`,
@@ -451,7 +465,19 @@ export const uz = {
     users: {
       title: 'Foydalanuvchilar',
       search: 'Telefon yoki ism',
-      searchButton: 'Qidirish',
+      tabs: {
+        all: 'Hammasi',
+        CUSTOMER: 'Mijozlar',
+        MASTER: 'Ustalar',
+      },
+      found: (count: string) => `${count} ta topildi`,
+      clear: 'Qidiruvni tozalash',
+      columns: {
+        name: 'Ism',
+        role: 'Rol',
+        phone: 'Telefon',
+        registered: "Ro'yxatdan o'tgan",
+      },
       empty: 'Hech kim topilmadi',
       roles: {
         CUSTOMER: 'Mijoz',

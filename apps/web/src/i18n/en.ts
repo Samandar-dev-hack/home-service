@@ -420,6 +420,20 @@ export const en: Dictionary = {
       waiting: 'Waiting',
       empty: 'No orders in this list',
       noMaster: 'No specialist',
+      groups: {
+        new: 'New',
+        active: 'In progress',
+        done: 'Completed',
+        cancelled: 'Cancelled',
+      },
+      columns: {
+        service: 'Service',
+        district: 'District',
+        time: 'Time',
+        master: 'Specialist',
+        price: 'Price',
+        status: 'Status',
+      },
       waitingFor: (minutes: string) => `Waiting ${minutes} min`,
       waitingHours: (hours: string) => `Waiting ${hours} h`,
       waitingDays: (days: string) => `Waiting ${days} d`,
@@ -461,7 +475,19 @@ export const en: Dictionary = {
     users: {
       title: 'Users',
       search: 'Phone or name',
-      searchButton: 'Search',
+      tabs: {
+        all: 'All',
+        CUSTOMER: 'Customers',
+        MASTER: 'Specialists',
+      },
+      found: (count: string) => `${count} found`,
+      clear: 'Clear search',
+      columns: {
+        name: 'Name',
+        role: 'Role',
+        phone: 'Phone',
+        registered: 'Registered',
+      },
       empty: 'Nobody found',
       roles: {
         CUSTOMER: 'Customer',

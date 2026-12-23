@@ -72,7 +72,11 @@ export type AdminOrderDetail = AdminOrderSummary & {
 
 export type Candidate = Contact & { active: number; debtBlocked: boolean };
 
-export type OrderFilter = 'ALL' | 'WAITING' | OrderStatus;
+export const orderGroups = ['waiting', 'new', 'active', 'done', 'cancelled'] as const;
+
+export type OrderGroup = (typeof orderGroups)[number];
+
+export type OrderCounts = Record<OrderGroup | 'all', number>;
 
 export type AdminService = {
   key: string;
@@ -182,21 +186,14 @@ export function useAdminOverview() {
   });
 }
 
-function ordersPath(filter: OrderFilter): string {
-  if (filter === 'ALL') {
-    return '/admin/orders';
-  }
-  if (filter === 'WAITING') {
-    return '/admin/orders?waiting=1';
-  }
-  return `/admin/orders?${new URLSearchParams({ status: filter })}`;
-}
-
-export function useAdminOrders(filter: OrderFilter) {
+export function useAdminOrders(group: OrderGroup | 'all') {
   return useQuery({
-    queryKey: [...ORDER_LISTS_KEY, filter],
+    queryKey: [...ORDER_LISTS_KEY, group],
     refetchInterval: ORDER_REFRESH_MS,
-    queryFn: async () => (await api<{ orders: AdminOrderSummary[] }>(ordersPath(filter))).orders,
+    queryFn: () =>
+      api<{ orders: AdminOrderSummary[]; counts?: OrderCounts }>(
+        group === 'all' ? '/admin/orders' : `/admin/orders?${new URLSearchParams({ group })}`,
+      ),
   });
 }
 
@@ -330,11 +327,16 @@ export function useSaveService(key: string) {
   });
 }
 
-export function useAdminUsers(query: string) {
+export type UserRoleTab = 'all' | 'CUSTOMER' | 'MASTER';
+
+export type UserCounts = Record<UserRoleTab, number>;
+
+export function useAdminUsers(query: string, role: UserRoleTab) {
+  const params = new URLSearchParams(role === 'all' ? { q: query } : { q: query, role });
   return useQuery({
-    queryKey: [...USERS_KEY, query],
-    queryFn: async () =>
-      (await api<{ users: AdminUser[] }>(`/admin/users?${new URLSearchParams({ q: query })}`)).users,
+    queryKey: [...USERS_KEY, query, role],
+    placeholderData: (previous) => previous,
+    queryFn: () => api<{ users: AdminUser[]; counts?: UserCounts }>(`/admin/users?${params}`),
   });
 }
 

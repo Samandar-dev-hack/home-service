@@ -65,11 +65,7 @@ describe('desktop site chrome around app screens', () => {
   });
 
   it('gives an admin a side menu on computers instead of the site menu and footer', async () => {
-    mockApi(
-      fetchMock,
-      { 'GET /admin/orders': { orders: [] }, 'GET /admin/orders?waiting=1': { orders: [] } },
-      adminUser,
-    );
+    mockApi(fetchMock, { 'GET /admin/orders': { orders: [] } }, adminUser);
     renderAt('/admin/buyurtmalar');
     const side = await screen.findByRole('navigation', { name: uz.panel.nav.label, hidden: true });
     expect(within(side).getByRole('link', { name: uz.admin.ordersLink, hidden: true })).toHaveAttribute(

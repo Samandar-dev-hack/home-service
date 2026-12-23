@@ -418,6 +418,20 @@ export const ky: Dictionary = {
       waiting: 'Күтүп жаткандар',
       empty: 'Бул тизмеде буйрутма жок',
       noMaster: 'Уста жок',
+      groups: {
+        new: 'Жаңы',
+        active: 'Аткарылууда',
+        done: 'Аякталган',
+        cancelled: 'Жокко чыгарылган',
+      },
+      columns: {
+        service: 'Кызмат',
+        district: 'Район',
+        time: 'Убакыт',
+        master: 'Уста',
+        price: 'Баасы',
+        status: 'Абалы',
+      },
       waitingFor: (minutes: string) => `${minutes} мүн күтүүдө`,
       waitingHours: (hours: string) => `${hours} саат күтүүдө`,
       waitingDays: (days: string) => `${days} күн күтүүдө`,
@@ -459,7 +473,19 @@ export const ky: Dictionary = {
     users: {
       title: 'Колдонуучулар',
       search: 'Телефон же аты',
-      searchButton: 'Издөө',
+      tabs: {
+        all: 'Баары',
+        CUSTOMER: 'Кардарлар',
+        MASTER: 'Усталар',
+      },
+      found: (count: string) => `${count} табылды`,
+      clear: 'Издөөнү тазалоо',
+      columns: {
+        name: 'Аты',
+        role: 'Ролу',
+        phone: 'Телефон',
+        registered: 'Катталган',
+      },
       empty: 'Эч ким табылган жок',
       roles: {
         CUSTOMER: 'Кардар',
