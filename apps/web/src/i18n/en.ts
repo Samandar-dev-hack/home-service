@@ -63,10 +63,12 @@ export const en: Dictionary = {
     titles: {
       elektr: 'Electrician',
       santexnika: 'Plumber',
+      kafel: 'Tiler',
     },
     subtitles: {
       elektr: 'Sockets, lights, breakers, wiring',
       santexnika: 'Taps, pipes, toilets, water heaters',
+      kafel: 'Tiling, grout, sealant',
     },
     services: {
       elektrSocket: 'Replace a socket or switch',
@@ -81,6 +83,12 @@ export const en: Dictionary = {
       santexnikaHeater: 'Install or repair a water heater',
       santexnikaClog: 'Blocked pipe',
       santexnikaOther: 'Something else',
+      kafelSealant: 'Replace bath or shower sealant',
+      kafelReplace: 'Replace broken tiles (up to 3)',
+      kafelGrout: 'Regrout tile joints (up to ~3 m²)',
+      kafelBath: 'Tile the bath panel',
+      kafelLay: 'Lay tiles (wall or floor, up to 4 m²)',
+      kafelOther: 'Something else — the technician will assess on site',
     },
   },
   accent: {

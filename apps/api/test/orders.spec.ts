@@ -194,6 +194,15 @@ describe('orders', () => {
       total: 120000,
       category: 'santexnika',
     });
+    const tiles = await place(agent, { serviceKey: 'kafelLay' });
+    expect(tiles).toMatchObject({
+      serviceKey: 'kafelLay',
+      priceKind: 'FROM',
+      baseAmount: 550000,
+      surcharge: 0,
+      total: 550000,
+      category: 'kafel',
+    });
     const onSite = await place(agent, {
       serviceKey: 'elektrOther',
       description: 'Uyda chiroq miltillayapti',

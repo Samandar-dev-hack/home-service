@@ -61,10 +61,12 @@ export const uz = {
     titles: {
       elektr: 'Elektrik',
       santexnika: 'Santexnik',
+      kafel: 'Kafel',
     },
     subtitles: {
       elektr: 'Rozetka, chiroq, avtomat, sim',
       santexnika: 'Kran, quvur, unitaz, suv isitgich',
+      kafel: 'Kafel yotqizish, choklar, germetik',
     },
     services: {
       elektrSocket: 'Rozetka yoki kalit almashtirish',
@@ -79,6 +81,12 @@ export const uz = {
       santexnikaHeater: "Suv isitgich o'rnatish yoki ta'mirlash",
       santexnikaClog: 'Tiqilib qolgan quvur',
       santexnikaOther: 'Boshqa muammo',
+      kafelSealant: 'Vanna/dush germetigini almashtirish',
+      kafelReplace: 'Singan kafelni almashtirish (3 donagacha)',
+      kafelGrout: 'Choklarni yangilash (zatirka, ~3 m² gacha)',
+      kafelBath: 'Vanna ekranini kafel bilan qoplash',
+      kafelLay: 'Kafel yotqizish (devor yoki pol, 4 m² gacha)',
+      kafelOther: "Boshqa — usta ko'rib aytadi",
     },
   },
   accent: {

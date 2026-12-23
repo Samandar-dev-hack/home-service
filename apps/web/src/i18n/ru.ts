@@ -63,10 +63,12 @@ export const ru: Dictionary = {
     titles: {
       elektr: 'Электрик',
       santexnika: 'Сантехник',
+      kafel: 'Плиточник',
     },
     subtitles: {
       elektr: 'Розетки, свет, автоматы, проводка',
       santexnika: 'Краны, трубы, унитазы, водонагреватели',
+      kafel: 'Укладка плитки, швы, герметик',
     },
     services: {
       elektrSocket: 'Замена розетки или выключателя',
@@ -81,6 +83,12 @@ export const ru: Dictionary = {
       santexnikaHeater: 'Установка или ремонт водонагревателя',
       santexnikaClog: 'Засор в трубе',
       santexnikaOther: 'Другая проблема',
+      kafelSealant: 'Замена герметика ванны/душа',
+      kafelReplace: 'Замена разбитой плитки (до 3 шт.)',
+      kafelGrout: 'Обновление швов (затирка, до ~3 м²)',
+      kafelBath: 'Облицовка экрана ванны плиткой',
+      kafelLay: 'Укладка плитки (стена или пол, до 4 м²)',
+      kafelOther: 'Другое — мастер оценит на месте',
     },
   },
   accent: {

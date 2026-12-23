@@ -79,6 +79,7 @@ model MasterDocument {
 enum ServiceCategory {
   elektr
   santexnika
+  kafel
 }
 
 enum PriceKind {

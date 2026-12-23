@@ -282,6 +282,11 @@ describe('admin masters', () => {
       .send(newMaster({ phone: '+998905556677', about: undefined, categories: ['santexnika'] }));
     expect(plain.status).toBe(201);
     expect(plain.body.master).toMatchObject({ about: '', categories: ['santexnika'] });
+    const tiler = await agent
+      .post('/api/admin/masters')
+      .send(newMaster({ phone: '+998907778899', categories: ['kafel', 'elektr'] }));
+    expect(tiler.status).toBe(201);
+    expect(tiler.body.master).toMatchObject({ categories: ['elektr', 'kafel'] });
   });
 
   it('does not register a master until all three checks are ticked', async () => {

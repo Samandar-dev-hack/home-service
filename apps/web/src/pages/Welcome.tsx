@@ -96,7 +96,7 @@ export default function Welcome() {
             </div>
             {isCustomer ? (
               <div className="flex w-full flex-col gap-3">
-                <nav className="grid w-full grid-cols-2 gap-3">
+                <nav className="grid w-full grid-cols-3 gap-3">
                   {categories.map((category, index) => (
                     <Link
                       key={category.slug}

@@ -63,10 +63,12 @@ export const tg: Dictionary = {
     titles: {
       elektr: 'Электрик',
       santexnika: 'Сантехник',
+      kafel: 'Кафел',
     },
     subtitles: {
       elektr: 'Розетка, чароғ, автомат, сим',
       santexnika: 'Кран, қубур, унитаз, обгармкунак',
+      kafel: 'Кафелпӯшӣ, дарзҳо, герметик',
     },
     services: {
       elektrSocket: 'Иваз кардани розетка ё калиди барқ',
@@ -81,6 +83,12 @@ export const tg: Dictionary = {
       santexnikaHeater: 'Насб ё таъмири обгармкунак',
       santexnikaClog: 'Қубур банд шудааст',
       santexnikaOther: 'Мушкилоти дигар',
+      kafelSealant: 'Иваз кардани герметики ванна/душ',
+      kafelReplace: 'Иваз кардани кафели шикаста (то 3 дона)',
+      kafelGrout: 'Навсозии дарзҳо (затирка, то ~3 м²)',
+      kafelBath: 'Бо кафел пӯшонидани экрани ванна',
+      kafelLay: 'Кафелпӯшкунӣ (девор ё фарш, то 4 м²)',
+      kafelOther: 'Дигар — усто дида мегӯяд',
     },
   },
   accent: {
