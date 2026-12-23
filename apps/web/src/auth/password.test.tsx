@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, type Mock } from 'vitest';
 import {
@@ -13,6 +13,7 @@ import {
   renderAt,
   stubFetch,
 } from '../testing';
+import { uz } from '../i18n/uz';
 import type { SessionUser } from './types';
 
 let fetchMock: Mock;
@@ -251,5 +252,25 @@ describe('forced password change', () => {
     await screen.findByRole('heading', { name: 'Yangi buyurtmalar', level: 1 });
     await user.click(screen.getByRole('link', { name: 'Mening buyurtmalarim' }));
     expect(await screen.findByRole('heading', { name: 'Kirish', level: 1 })).toBeInTheDocument();
+  });
+});
+
+describe('password page on a computer', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  it('gives a signed-in customer their own menu, not the guest login and pitch', async () => {
+    mockApi(fetchMock, {}, customer);
+    renderAt('/yangi-parol');
+    await screen.findByLabelText('Yangi parol');
+    const link = await screen.findByRole('link', { name: uz.nav.orders, hidden: true });
+    expect(link.closest('nav')).toHaveAttribute('aria-label', 'Sayt menyusi');
+    for (const banner of screen.getAllByRole('banner', { hidden: true })) {
+      expect(within(banner).queryByRole('link', { name: 'Kirish', hidden: true })).toBeNull();
+    }
+    expect(
+      screen.queryByRole('heading', { name: 'Elektrik va santexnik uyingizga keladi', hidden: true }),
+    ).toBeNull();
   });
 });

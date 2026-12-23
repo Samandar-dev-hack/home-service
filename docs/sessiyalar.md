@@ -2,6 +2,22 @@
 
 > Har sessiya oxirida bitta qisqa bo'lim qo'shiladi: nima qilindi, qaysi commitlar, nima qoldi. Eng yangisi tepada.
 
+## 2026-12-23
+
+- Admin ro'yxatlari (Samandar skrinshotlari, maket tasdiqlandi): buyurtmalarda 5 guruh tab va sonlar, foydalanuvchilarda
+  jonli qidiruv, rol tablari, kompyuterda jadvallar. Commitlar `b444dd9`, `7c329e6`, `46f851c`. Reja
+  `docs/rejalar/2026-12-23-admin-royxatlar.md`. Brauzerda soxta ma'lumot bilan tekshirildi (lokal baza boshqa
+  sessiyaning `payoutCard` migratsiyasisiz edi).
+- Samandar: «kompyuterda veb-sayt, telefonda mobil ilova bo'lsin, ko'rinishi rasvo». Ikki maket ko'rsatildi
+  (Artifact), 2-variant tanlandi; keyin sahifalar: biz haqimizda, ish bosqichlari, ustalar uchun (raqamsiz), birinchi
+  buyurtma, kafolat shartlari. Reja `docs/rejalar/2026-12-23-kompyuter-sayti*.md`.
+- Qurildi (TDD, `executing-plans`): telefon ramkasi olib tashlandi; sayt menyusi va footer; 5 ma'lumot sahifasi
+  (6 tilda, tarjimani agent qildi); kompyuter bosh sahifasi xizmat qidiruvi bilan; buyurtma, kirish, ro'yxatdan o'tish
+  kompyuter joylashuvi; eski tab xatosi (`vite:preloadError` → bir marta qayta yuklash) va o'z xato sahifamiz.
+  Commitlar `8aea4b2..c9d3116`. Testlar: sayt 527.
+- Parallel sessiya: admin va usta uchun kompyuter yon menyusi (`SideMenu`, `site/side.tsx`), commit `3956353`;
+  reja `docs/rejalar/2026-12-23-ish-menyusi*`.
+
 ## 2026-12-21
 
 - Samandar: Moskva va boshqa saytlarni tekshirib, biznikiga solishtir. `deep-research` bilan to'rt yo'nalish (Rossiya,

@@ -6,8 +6,8 @@
 
 ## Qisqacha
 
-Uyga elektrik va santexnik chaqirish xizmati. Hozir: Toshkent, oddiy mijoz, 6 til. Sayt telefon uchun quriladi
-(kompyuterda telefon ramkasida ko'rinadi). GitHub: `Samandar-dev-hack/home-service`, tarmoq `main`, har tugagan
+Uyga elektrik va santexnik chaqirish xizmati. Hozir: Toshkent, oddiy mijoz, 6 til. Telefonda sayt mobil ilova
+ko'rinishida, kompyuterda (≥ 1024 px) to'liq veb-sayt (2026-12-23). GitHub: `Samandar-dev-hack/home-service`, tarmoq `main`, har tugagan
 ish push qilinadi. **MVP internetda** (2026-12-20): https://homeservice.93-127-160-253.sslip.io — Samandarning
 Virtarix VPS'i, nginx + PM2 (`home-service-api`, faqat `127.0.0.1:4020`), sayt `/var/www/home-service`, rasmlar
 `/var/lib/home-service/uploads`, baza `home_service` (PostgreSQL 16). Yangilash: serverda
@@ -64,7 +64,10 @@ cookie alohida (admin ikki manzilda alohida kiradi). Lokal: `http://panel.localh
 | `src/main.tsx`, `src/routes.tsx`, `src/AppProviders.tsx` | Kirish nuqtasi, yo'llar, til va tema provayderlari |
 | `src/areas/{customer,master,admin}.ts` | Rol bo'yicha sahifalar alohida yuklanadi (lazy); kirish, ro'yxat, salom asosiy faylda |
 | `src/components/PageTitle.tsx`, `RouteFocus.tsx` | Har sahifaning tarjima qilingan `<title>` i; sahifa almashganda fokus `h1` ga |
-| `src/components/PhoneShell.tsx` | Kompyuterda telefon ramkasi (sichqonchali ekran ≥ 600 px) |
+| `src/components/SiteHeader.tsx`, `SiteFooter.tsx`, `src/site/nav.ts` | Kompyuter (≥ 1024 px) sayt menyusi (rolga qarab bandlar, `GuestSiteHeader` — so'rovsiz) va footer; `Screen` ularni `hidden lg:block` ichida qo'yadi, telefon sarlavhasi va pastki menyu `lg:hidden` |
+| `src/components/DesktopHome.tsx`, `ServiceSearch.tsx` | Kompyuter bosh sahifasi (2-variant): ko'k bosh qism, xizmat qidiruvi, xizmatlar, to'rt qadam, ustalar / birinchi buyurtma / kafolat bloklari |
+| `src/pages/InfoPages.tsx`, `src/components/InfoPage.tsx` | `/biz-haqimizda`, `/qanday-ishlaydi`, `/buyurtma-berish`, `/ustalar-uchun`, `/kafolat` (telefonda ham) |
+| `src/chunkReload.ts`, `src/components/RouteError.tsx` | Yangilanishdan keyin eski tab o'chgan faylni so'rasa — bir marta qayta yuklash (10 s); o'z xato sahifamiz |
 | `src/components/Splash.tsx`, `Backdrop.tsx`, `Confetti.tsx`, `src/motion.ts`, `src/app.css` | Ochilish ekrani, ko'k-sariq tuman va 3D sharlar, konfetti, `glass`/`rise`/`press` uslublari, narx sanash; «harakatni kamaytirish»da o'chadi |
 | `src/pages/Welcome.tsx`, `src/auth/welcome.ts` | `/salom` — kirish va ro'yxatdan o'tishdan keyin kutib olish |
 | `src/components/AuthLayout.tsx`, `Mascot.tsx`, `CheckOrbit.tsx`, `Field.tsx`, `Button.tsx` | Kirish kartasi: ko'zli yuzcha (matnga qaraydi, parolda ko'zini yumadi, xatoda xafa), parol tekshiruvi (aylanuvchi katakchalar → yashil ✓), suzuvchi maydon nomlari, parolni ko'rsatish, xatoda karta silkinadi |
@@ -100,6 +103,11 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Admin ro'yxatlari** (2026-12-23, Samandar skrinshotlari va maket; reja `docs/rejalar/2026-12-23-admin-royxatlar.md`):
+  buyurtmalarda 10 ta holat tugmasi o'rniga 5 guruh tab va sonlar (Kutayotganlar, Yangi, Jarayonda, Yakunlangan,
+  Bekor qilingan, Hammasi; `GET /api/admin/orders?group=` → `counts`), kompyuterda jadval. Foydalanuvchilarda jonli
+  qidiruv (300 ms, Enter darhol, tozalash, «N ta topildi»), rol tablari (`?role=CUSTOMER|MASTER` → `counts`), jadval.
+  Umumiy `components/FilterTabs.tsx`. Eski `status`/`waiting` parametrlari ishlayveradi.
 - **Tadqiqotdan chiqqan kichik g'oyalar** (2026-12-21; reja `docs/rejalar/2026-12-21-tadqiqot-goyalari.md`):
   **qarz chegarasi** — ustaning to'lanmagan ulushi `MASTER_DEBT_LIMIT` ga (standart 300 000 so'm, server `.env`) yetsa,
   yangi buyurtmalar ko'rinmaydi, ololmaydi, admin belgilay olmaydi (kafolat chaqiruvi bundan mustasno); 70% dan
@@ -164,7 +172,12 @@ To'liq: `docs/ishga-tushirish.md`.
   unitaz va rakovina 150 000 dan, suv isitgich 250 000 dan, tiqilgan quvur 100 000, boshqa — usta ko'rib aytadi
   (manbalar: santehnik.uz, Service-eco, ServiceOne, OLX).
 - 6 til (bayroqli tugma), tun/kun ko'rinishi, server xatolari tanlangan tilda.
-- Kompyuterda telefon ramkasi; telefonda Wi-Fi orqali ochish (`pnpm dev:telefon`).
+- Kompyuterda veb-sayt (≥ 1024 px, faqat CSS `lg:`), telefonda ilova ko'rinishi; telefonda Wi-Fi orqali ochish
+  (`pnpm dev:telefon`). Reja `docs/rejalar/2026-12-23-kompyuter-sayti.md`. Testlar telefon kengligida ishlaydi:
+  `vitest.setup.ts` `.hidden` ni yashiradi — kompyuter qismlarini `{ hidden: true }` bilan so'rang.
+- Admin va usta uchun yon menyu (kompyuter, ≥ 1024 px): asosiy saytda tepa menyu va footer o'rniga ustalar
+  panelidagi yon menyu (`components/SideMenu.tsx`, bandlar `site/side.tsx`); adminda «Bosh sahifa» bandi yo'q, logo
+  `/admin` ga. Reja `docs/rejalar/2026-12-23-ish-menyusi.md`, `-reja.md`.
 - **Kirish telefon + parol, kodsiz** (Samandar qarori, 2026-12-16): ro'yxatdan o'tish bitta qadam; parolni unutganda
   hozircha admin tiklaydi (2-bosqich). Reja `docs/rejalar/2026-12-16-telefon-kirish.md`. SMS va email kod bilan
   tasdiqlash git tarixida bor (`b646063`/`d24f99c` SMS, `1584111`/`a81bb1e` email) — kerak bo'lsa qayta ulanadi.
@@ -212,7 +225,6 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 - Telefonni tasdiqlash (SMS — Eskiz.uz) kerak bo'lsa, git tarixidagi kodni qayta ulash; `PHONE_TAKEN` raqam ro'yxatda
   borligini oshkor qiladi (Samandar qarori kutilmoqda).
 - Qozoq, qirg'iz, tojik (rus, ingliz) matnlarini ona tili egasi tekshiradi.
-- Admin sahifalari telefon ramkasidan chiqariladi (keng jadvallar).
 - Qolgan admin sahifalarini (buyurtmalar, narxlar, shikoyatlar, hisob-kitob) ham panelga ko'chirish — Samandar
   hozircha faqat «Ustalar» ni tanladi; admin ikki manzilda ikki marta kiradi.
 - Shaxsiy ma'lumotlar qonuni: O'zbekiston fuqarolari ma'lumotlari mamlakat ichidagi serverda saqlanishi talabi —

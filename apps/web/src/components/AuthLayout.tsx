@@ -9,7 +9,7 @@ import { Logo } from './Logo';
 import { Mascot, type MascotMood } from './Mascot';
 import { PageTitle } from './PageTitle';
 import { SiteFooter } from './SiteFooter';
-import { GuestSiteHeader } from './SiteHeader';
+import { GuestSiteHeader, SiteHeader } from './SiteHeader';
 import { ThemeToggle } from './ThemeToggle';
 
 export type AuthPhase = 'idle' | 'checking' | 'done';
@@ -21,9 +21,18 @@ type Props = {
   status?: string;
   mood?: MascotMood;
   shake?: number;
+  member?: boolean;
 };
 
-export function AuthLayout({ title, children, phase = 'idle', status, mood, shake = 0 }: Props) {
+export function AuthLayout({
+  title,
+  children,
+  phase = 'idle',
+  status,
+  mood,
+  shake = 0,
+  member = false,
+}: Props) {
   const t = useT();
   const card = useRef<HTMLElement>(null);
 
@@ -48,25 +57,31 @@ export function AuthLayout({ title, children, phase = 'idle', status, mood, shak
     <>
       <PageTitle>{title}</PageTitle>
       <Backdrop withSpheres withDots />
-      <div className="hidden lg:block">
-        <GuestSiteHeader />
-      </div>
-      <main className="page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-[max(24px,env(safe-area-inset-top))] pb-6 font-sans text-ink lg:grid lg:min-h-[calc(100vh-76px)] lg:max-w-[1200px] lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-10 lg:py-16">
-        <section className="hidden flex-col gap-6 rounded-[36px] bg-brand p-12 text-on-brand lg:flex">
-          <Logo size={56} />
-          <h2 className="m-0 font-display text-[44px] leading-[1.05] font-bold tracking-tight">
-            {t.guest.headline}
-          </h2>
-          <p className="m-0 text-lg leading-relaxed text-on-brand/90">{t.guest.lead}</p>
-          <ul className="m-0 flex list-none flex-col gap-3 p-0 text-base font-semibold">
-            {[t.home.trust.price, t.home.trust.checked, t.guest.warranty].map((text) => (
-              <li key={text} className="flex items-center gap-2.5">
-                <CheckIcon size={18} />
-                {text}
-              </li>
-            ))}
-          </ul>
-        </section>
+      <div className="hidden lg:block">{member ? <SiteHeader /> : <GuestSiteHeader />}</div>
+      <main
+        className={`page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-[max(24px,env(safe-area-inset-top))] pb-6 font-sans text-ink ${
+          member
+            ? 'lg:min-h-[calc(100vh-76px)] lg:max-w-[520px] lg:py-16'
+            : 'lg:grid lg:min-h-[calc(100vh-76px)] lg:max-w-[1200px] lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-10 lg:py-16'
+        }`}
+      >
+        {!member && (
+          <section className="hidden flex-col gap-6 rounded-[36px] bg-brand p-12 text-on-brand lg:flex">
+            <Logo size={56} />
+            <h2 className="m-0 font-display text-[44px] leading-[1.05] font-bold tracking-tight">
+              {t.guest.headline}
+            </h2>
+            <p className="m-0 text-lg leading-relaxed text-on-brand/90">{t.guest.lead}</p>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0 text-base font-semibold">
+              {[t.home.trust.price, t.home.trust.checked, t.guest.warranty].map((text) => (
+                <li key={text} className="flex items-center gap-2.5">
+                  <CheckIcon size={18} />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <div className="relative flex h-11 items-center justify-between gap-3 lg:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <Logo />

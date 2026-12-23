@@ -42,19 +42,19 @@ function SiteHeaderBar({
   const call = pending ? null : siteCallLink(role);
   return (
     <header className="relative z-10 border-b border-line bg-surface font-sans text-ink">
-      <div className="mx-auto flex h-[76px] max-w-[1280px] items-center gap-6 px-8 xl:gap-8 xl:px-10">
+      <div className="mx-auto flex min-h-[76px] max-w-[1280px] items-center gap-6 px-8 xl:gap-8 xl:px-10">
         <Link
           to="/"
           aria-label={t.common.appName}
           className="flex shrink-0 items-center gap-3 text-ink no-underline"
         >
           <Logo />
-          <span className="hidden font-display text-[21px] font-bold tracking-tight xl:inline">
+          <span className="hidden font-display text-[21px] font-bold tracking-tight 2xl:inline">
             {t.common.appName}
           </span>
         </Link>
         <nav aria-label={t.site.nav.label} className="min-w-0 flex-1">
-          <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 xl:gap-x-6">
+          <ul className="m-0 flex list-none gap-x-3 overflow-x-auto p-0 [scrollbar-width:none] xl:gap-x-6">
             {items.map((item) => (
               <li key={item.to}>
                 <NavLink

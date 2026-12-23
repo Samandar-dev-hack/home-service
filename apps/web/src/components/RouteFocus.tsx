@@ -1,8 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 
+function shown(element: HTMLElement): boolean {
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    if (window.getComputedStyle(node).display === 'none') {
+      return false;
+    }
+  }
+  return true;
+}
+
 function pageHeading(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('main h1');
+  return Array.from(document.querySelectorAll<HTMLElement>('main h1')).find(shown) ?? null;
 }
 
 function focus(heading: HTMLElement) {
