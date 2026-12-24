@@ -238,8 +238,12 @@ export const uz = {
       fixed: (amount: string) => `${amount} so'm`,
       from: (amount: string) => `${amount} so'mdan`,
       onSite: "Usta ko'rib aytadi",
+      unit: "so'm",
+      unitFrom: "so'mdan",
+      fromTag: 'DAN',
     },
-    priceNote: "Narxni usta joyida, ishni ko'rib aytadi. Material alohida to'lanadi.",
+    priceNote:
+      "Narx taxminiy — ustaning ish haqi. Yakuniy narxni usta joyida, ishni ko'rib aytadi. Material alohida to'lanadi.",
     titles: {
       elektr: 'Elektrik',
       santexnika: 'Santexnik',
@@ -763,7 +767,7 @@ export const uz = {
     surcharge: 'Shoshilinch ustama',
     total: 'Jami',
     material: "Material alohida to'lanadi",
-    priceNote: "Narxni usta joyida, ishni ko'rib aytadi",
+    priceNote: "Yakuniy narxni usta joyida, ishni ko'rib aytadi",
     submit: 'Buyurtma berish',
     sending: 'Yuborilmoqda…',
   },

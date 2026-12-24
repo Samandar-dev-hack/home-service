@@ -103,7 +103,7 @@ describe('order status page', () => {
       },
     });
     renderAt('/mijoz/buyurtmalar/9');
-    expect(await screen.findByText("Narxni usta joyida, ishni ko'rib aytadi")).toBeInTheDocument();
+    expect(await screen.findByText("Yakuniy narxni usta joyida, ishni ko'rib aytadi")).toBeInTheDocument();
     expect(screen.getByRole('main').textContent).not.toMatch(/so'm|30%|Jami/);
     expect(await screen.findByText('Chilonzor, Bunyodkor 12, 5-xonadon')).toBeInTheDocument();
     expect(screen.getByText('Rozetka uchqun chiqaryapti')).toBeInTheDocument();
@@ -367,7 +367,7 @@ describe('final price', () => {
     renderAt('/mijoz/buyurtmalar/9');
     const report = await screen.findByRole('region', { name: 'Usta hisoboti' });
     expect(report.textContent?.replace(/\s/g, ' ')).toContain("Ish narxi: 180 000 so'm");
-    expect(screen.queryByText("Narxni usta joyida, ishni ko'rib aytadi")).not.toBeInTheDocument();
+    expect(screen.queryByText("Yakuniy narxni usta joyida, ishni ko'rib aytadi")).not.toBeInTheDocument();
     expect(screen.queryByText('Ustaning kartasi')).not.toBeInTheDocument();
     expect(screen.queryByText(/Naqd|Karta/)).not.toBeInTheDocument();
   });

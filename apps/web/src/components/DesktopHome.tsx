@@ -6,7 +6,7 @@ import { categories } from '../catalog/categories';
 import { isServiceKey, useCatalog } from '../catalog/hooks';
 import { useT } from '../i18n/LanguageProvider';
 import { CategoryIcon } from './CategoryIcon';
-import { Chevron } from './icons';
+import { PriceTag } from './PriceTag';
 import { LoadError, Loading } from './QueryState';
 import { ServiceSearch } from './ServiceSearch';
 
@@ -105,7 +105,7 @@ export function DesktopServices({ role }: { role: Role | undefined }) {
                       <span className="text-base font-medium">
                         {isServiceKey(service.key) && t.categories.services[service.key]}
                       </span>
-                      <Chevron className="text-muted" />
+                      <PriceTag service={service} />
                     </Link>
                   </li>
                 ))}

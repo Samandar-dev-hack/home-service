@@ -3,7 +3,8 @@ import { categories } from '../catalog/categories';
 import { isServiceKey, useCatalog } from '../catalog/hooks';
 import { AccentPicker } from '../components/AccentPicker';
 import { BackLink, CustomerScreen } from '../components/CustomerScreen';
-import { BoltIcon, Chevron } from '../components/icons';
+import { BoltIcon } from '../components/icons';
+import { PriceTag } from '../components/PriceTag';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
 import NotFound from './NotFound';
@@ -57,7 +58,7 @@ export default function CategoryPage() {
                 <span data-name className="min-w-0 flex-1 text-[15px] leading-snug font-semibold">
                   {isServiceKey(service.key) && t.categories.services[service.key]}
                 </span>
-                <Chevron className="text-muted" />
+                <PriceTag service={service} />
               </Link>
             </li>
           ))}

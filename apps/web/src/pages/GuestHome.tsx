@@ -10,7 +10,8 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { DesktopHero, DesktopSections } from '../components/DesktopHome';
 import { HelpLink } from '../components/HelpLink';
 import { LegalLinks } from '../components/LegalLinks';
-import { CheckIcon, Chevron, ShieldIcon, WarningIcon } from '../components/icons';
+import { CheckIcon, ShieldIcon, WarningIcon } from '../components/icons';
+import { PriceTag } from '../components/PriceTag';
 import { PageTitle } from '../components/PageTitle';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
@@ -65,7 +66,7 @@ function Services() {
                     <span data-name className="min-w-0 flex-1 text-[15px] leading-snug font-semibold">
                       {isServiceKey(service.key) && t.categories.services[service.key]}
                     </span>
-                    <Chevron className="text-muted" />
+                    <PriceTag service={service} />
                   </Link>
                 </li>
               ))}

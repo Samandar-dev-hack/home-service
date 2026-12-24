@@ -108,7 +108,7 @@ describe('customer categories', () => {
     expect(router.state.location.search).toBe('?xizmat=kafelLay');
   });
 
-  it('shows no price next to the services and says the master names it on site', async () => {
+  it('shows the catalog price next to each service and says the final price is named on site', async () => {
     mockApi(fetchMock, {});
     renderAt('/mijoz/xizmat/elektr');
     expect(await screen.findByRole('heading', { name: 'Elektrik', level: 1 })).toBeInTheDocument();
@@ -122,9 +122,20 @@ describe('customer categories', () => {
         'Boshqa muammo',
       ]),
     );
-    expect(screen.getByRole('main').textContent).not.toMatch(/so'm|Ko'rik/);
+    const prices = screen.getAllByText((_, node) => node?.hasAttribute('data-price') ?? false);
+    expect(prices.map((node) => node.textContent?.replace(/\s/g, ' '))).toEqual([
+      "60 000 so'm",
+      "100 000 so'm",
+      "80 000 so'm",
+      "100 000 so'm",
+      "150 000 so'mdan",
+      "Usta ko'rib aytadi",
+    ]);
+    expect(screen.getByRole('main').textContent).not.toMatch(/Ko'rik|30%/);
     expect(
-      screen.getByText("Narxni usta joyida, ishni ko'rib aytadi. Material alohida to'lanadi."),
+      screen.getByText(
+        "Narx taxminiy — ustaning ish haqi. Yakuniy narxni usta joyida, ishni ko'rib aytadi. Material alohida to'lanadi.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -143,7 +154,8 @@ describe('customer categories', () => {
       await screen.findByText('Shoshilinch chaqiruv: usta navbatda birinchi keladi'),
     ).toBeInTheDocument();
     await waitFor(() => expect(serviceTexts()).toHaveLength(6));
-    expect(screen.getByRole('main').textContent).not.toMatch(/30%|so'm/);
+    expect(screen.getByRole('main').textContent).not.toMatch(/30%/);
+    expect(screen.getByRole('main').textContent?.replace(/\s/g, ' ')).toContain("60 000 so'm");
     await user.click(screen.getByRole('link', { name: /^Rozetka/ }));
     expect(router.state.location.search).toBe('?xizmat=elektrSocket&shoshilinch=1');
   });

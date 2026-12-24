@@ -50,7 +50,7 @@ describe('customer home', () => {
     expect(
       await screen.findByText('Shoshilinch chaqiruv: usta navbatda birinchi keladi'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('main').textContent).not.toMatch(/30%|so'm/);
+    expect(screen.getByRole('main').textContent).not.toMatch(/30%/);
   });
 
   it('has a bottom menu that marks the current page', async () => {

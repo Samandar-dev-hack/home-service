@@ -243,8 +243,12 @@ export const tg: Dictionary = {
       fixed: (amount: string) => `${amount} сӯм`,
       from: (amount: string) => `аз ${amount} сӯм`,
       onSite: 'Усто дида мегӯяд',
+      unit: 'сӯм',
+      unitFrom: 'сӯм',
+      fromTag: 'АЗ',
     },
-    priceNote: 'Нархро усто дар ҷой, корро дида мегӯяд. Мавод алоҳида пардохт мешавад.',
+    priceNote:
+      'Нарх тахминӣ — музди кори усто. Нархи ниҳоиро усто дар ҷой, корро дида мегӯяд. Мавод алоҳида пардохт мешавад.',
     titles: {
       elektr: 'Электрик',
       santexnika: 'Сантехник',
@@ -770,7 +774,7 @@ export const tg: Dictionary = {
     surcharge: 'Иловаи фаврӣ',
     total: 'Ҳамагӣ',
     material: 'Мавод алоҳида пардохт мешавад',
-    priceNote: 'Нархро усто дар ҷой, корро дида мегӯяд',
+    priceNote: 'Нархи ниҳоиро усто дар ҷой, корро дида мегӯяд',
     submit: 'Фармоиш додан',
     sending: 'Фиристода мешавад…',
   },

@@ -28,7 +28,7 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 | Obuna | **Ustalar oylik abonementi** (2026-12-24): faqat ustadan pul olinadi, 30 kun; oyiga **69 000 so'm**; admin pulni olib «+1 oy» bosadi. Abonementsiz usta yangi buyurtmalarni ko'rmaydi (olgan ishini tugatadi, kafolat chaqiruvi keladi). Reja `docs/rejalar/2026-12-24-abonement.md` | Samandar qarori |
 | Xizmatlar | Birinchi versiyada elektr va santexnika (2026-12-15) | Samandar qarori |
 | Rollar | Mijoz, usta, admin | Topshiriqdan |
-| Narx | **Mijozga narx ko'rsatilmaydi** (2026-12-24): usta joyida ishni ko'rib aytadi va «Tugatdim» da yozadi. Ustalar yozgan narxlar yig'iladi, keyin o'z narxlarimiz shu kirim-chiqimga qarab qo'yiladi. Katalog narxlari faqat ichki ma'lumot | Samandar qarori |
+| Narx | **Katalog narxi mijozga taxminiy narx sifatida ko'rinadi** (2026-12-24, Samandar: «narxlarini qaytarib qo'ysang»): bo'lim sahifalari va buyurtma sahifasida «60 000 so'm», «150 000 so'mdan» yoki «Usta ko'rib aytadi». Yakuniy narxni usta joyida ishni ko'rib aytadi va «Tugatdim» da yozadi; shoshilinch qo'shimchasi va ko'rik haqi ko'rsatilmaydi. Ustalar yozgan narxlar yig'iladi, keyin katalog narxlari shu kirim-chiqimga qarab yangilanadi | Samandar qarori |
 | To'lov | Onlayn to'lov yo'q. Mijoz ustaga o'zi kelishgan usulda to'laydi; naqd/karta tanlovi olib tashlandi (2026-12-24) | Samandar qarori |
 | Platforma daromadi | Faqat ustalar abonementi. 15% ulush va qarz chegarasi 2026-12-24 da olib tashlandi | Samandar qarori |
 | Usta belgilash | **Usta o'zi tanlaydi** (2026-12-16): yangi buyurtmalarni o'z bo'limi va tumanlari bo'yicha, masofasi bilan ko'radi va birinchi qabul qilgan oladi; hech kim olmasa admin qo'lda belgilaydi | Samandar qarori |

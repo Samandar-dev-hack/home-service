@@ -4,6 +4,8 @@
 
 ## 2026-12-24
 
+- Samandar: «narxlarini qaytarib qo'ysang» — katalog narxi mijozga taxminiy narx sifatida qaytdi (bo'limlar, bosh
+  sahifa, buyurtma sahifasi); yakuniy narxni usta aytadi, abonement o'zgarmadi. Web 531 test, build; brauzerda tekshirildi.
 - Samandar: pul faqat ustalardan — oylik abonement; mijozga narx va to'lov tanlovi yo'q, narxni usta joyida aytadi.
   15% ulush va qarz o'rniga abonement (admin «+1 oy»), abonementsiz usta yangi ishlarni ko'rmaydi; «Kafel va hammom»
   ga 6 ta o'rnatish xizmati. API 350 test, web 530 test, build; brauzerda mijoz kafel va buyurtma sahifasi tekshirildi.

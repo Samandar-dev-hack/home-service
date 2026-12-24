@@ -245,8 +245,12 @@ export const en: Dictionary = {
       fixed: (amount: string) => `${amount} UZS`,
       from: (amount: string) => `from ${amount} UZS`,
       onSite: 'The technician quotes on site',
+      unit: 'UZS',
+      unitFrom: 'UZS',
+      fromTag: 'FROM',
     },
-    priceNote: 'The technician names the price on site, after seeing the job. Materials are paid separately.',
+    priceNote:
+      "Prices are estimates for the technician's labour. The final price is set on site, after seeing the job. Materials are paid separately.",
     titles: {
       elektr: 'Electrician',
       santexnika: 'Plumber',
@@ -772,7 +776,7 @@ export const en: Dictionary = {
     surcharge: 'Emergency surcharge',
     total: 'Total',
     material: 'Materials are paid separately',
-    priceNote: 'The technician names the price on site, after seeing the job',
+    priceNote: 'The technician sets the final price on site, after seeing the job',
     submit: 'Place order',
     sending: 'Sending…',
   },

@@ -74,16 +74,27 @@ describe('order page', () => {
     expect(screen.queryByText("Hid yoki uchqun bo'lsa — avval avtomatni o'chiring")).not.toBeInTheDocument();
   });
 
-  it('shows no price, no inspection fee and no surcharge, only that the master names the price on site', async () => {
+  it('shows no inspection fee or surcharge when the master names the price on site', async () => {
     mockApi(fetchMock, { 'GET /addresses': { addresses: [] } });
     renderAt('/mijoz/buyurtma?xizmat=elektrOther');
     await placeStep();
     const summary = screen.getByRole('complementary', { name: 'Buyurtma' });
-    expect(summary).toHaveTextContent("Narxni usta joyida, ishni ko'rib aytadi");
+    expect(summary).toHaveTextContent("Usta ko'rib aytadi");
+    expect(summary).toHaveTextContent("Yakuniy narxni usta joyida, ishni ko'rib aytadi");
     expect(summary).toHaveTextContent("Material alohida to'lanadi");
     await user.click(screen.getByRole('switch', { name: /^Shoshilinch/ }));
     const text = screen.getByRole('main').textContent ?? '';
     expect(text).not.toMatch(/so'm|Ko'rik|30%|Jami/);
+  });
+
+  it('shows the catalog price of a fixed or from-price service without a surcharge', async () => {
+    mockApi(fetchMock, { 'GET /addresses': { addresses: [] } });
+    renderAt('/mijoz/buyurtma?xizmat=elektrLine');
+    await placeStep();
+    const summary = screen.getByRole('complementary', { name: 'Buyurtma' });
+    expect(summary.textContent?.replace(/\s/g, ' ')).toContain("150 000 so'mdan");
+    await user.click(screen.getByRole('switch', { name: /^Shoshilinch/ }));
+    expect(summary.textContent).not.toMatch(/30%|Jami|195/);
   });
 
   it('highlights only the time chip that is chosen and keeps only "Tezroq" when urgent', async () => {
@@ -206,7 +217,9 @@ describe('order page', () => {
     expect(screen.getByRole('radio', { name: 'Tezroq' })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: 'Bugun' }));
     await user.click(screen.getByRole('radio', { name: '16:00–18:00' }));
-    expect(screen.getByRole('complementary', { name: 'Buyurtma' })).not.toHaveTextContent("so'm");
+    expect(
+      screen.getByRole('complementary', { name: 'Buyurtma' }).textContent?.replace(/\s/g, ' '),
+    ).toContain("60 000 so'm");
 
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/9'));
@@ -242,7 +255,7 @@ describe('order page', () => {
     expect(screen.queryByRole('radio', { name: 'Bugun' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /^Ertaga/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /^Shanba/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('complementary', { name: 'Buyurtma' }).textContent).not.toMatch(/so'm|30%/);
+    expect(screen.getByRole('complementary', { name: 'Buyurtma' }).textContent).not.toMatch(/30%|78 000/);
 
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Tumanni tanlang');

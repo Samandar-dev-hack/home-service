@@ -243,8 +243,12 @@ export const ky: Dictionary = {
       fixed: (amount: string) => `${amount} сум`,
       from: (amount: string) => `${amount} сумдан баштап`,
       onSite: 'Уста көрүп айтат',
+      unit: 'сум',
+      unitFrom: 'сумдан',
+      fromTag: 'БАШТАП',
     },
-    priceNote: 'Бааны уста ордунда, ишти көрүп айтат. Материал өзүнчө төлөнөт.',
+    priceNote:
+      'Баа болжолдуу — устанын эмгек акысы. Акыркы бааны уста ордунда, ишти көрүп айтат. Материал өзүнчө төлөнөт.',
     titles: {
       elektr: 'Электрик',
       santexnika: 'Сантехник',
@@ -769,7 +773,7 @@ export const ky: Dictionary = {
     surcharge: 'Шашылыш кошумча',
     total: 'Жалпы',
     material: 'Материал өзүнчө төлөнөт',
-    priceNote: 'Бааны уста ордунда, ишти көрүп айтат',
+    priceNote: 'Акыркы бааны уста ордунда, ишти көрүп айтат',
     submit: 'Буйрутма берүү',
     sending: 'Жөнөтүлүүдө…',
   },

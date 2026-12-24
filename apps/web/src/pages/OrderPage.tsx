@@ -4,6 +4,7 @@ import { ADDRESS_LIMIT, useAddresses } from '../addresses/hooks';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { isServiceKey, useCatalog, useDistricts, type CatalogService } from '../catalog/hooks';
+import { servicePriceText } from '../components/PriceTag';
 import {
   AddressFields,
   addressProblem,
@@ -459,6 +460,9 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
         >
           <p className="m-0 hidden font-display text-xl leading-snug font-semibold lg:block">{serviceName}</p>
           <p className="m-0 flex flex-col gap-1 rounded-[18px] border border-accent/70 bg-accent/15 p-3.5 text-base leading-snug font-semibold text-ink">
+            <span data-order-price className="font-display text-[22px] leading-tight font-bold tabular-nums">
+              {servicePriceText(service, t)}
+            </span>
             {t.order.priceNote}
             <span className="text-sm font-normal">{t.order.material}</span>
           </p>

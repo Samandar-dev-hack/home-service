@@ -26,7 +26,7 @@ function signsInAs(who: SessionUser, path: 'register' | 'login') {
 function serviceTexts(category: string) {
   return within(screen.getByRole('list', { name: category }))
     .getAllByRole('link')
-    .map((link) => link.textContent ?? '');
+    .map((link) => link.querySelector('[data-name]')?.textContent ?? '');
 }
 
 async function register() {
@@ -62,7 +62,7 @@ describe('guest home', () => {
     expect(screen.queryByRole('button', { name: 'Chiqish' })).not.toBeInTheDocument();
   });
 
-  it('shows the sections with the real services from the server and no prices', async () => {
+  it('shows the sections with the real services and their catalog prices', async () => {
     mockApi(fetchMock, { 'GET /auth/me': anonymous });
     renderAt('/');
     await screen.findByRole('list', { name: 'Elektrik' });
@@ -76,6 +76,8 @@ describe('guest home', () => {
         'Boshqa muammo',
       ]),
     );
+    const socket = screen.getByRole('link', { name: /^Rozetka yoki kalit almashtirish/ });
+    expect(socket.querySelector('[data-price]')?.textContent?.replace(/\s/g, ' ')).toBe("60 000 so'm");
     expect(serviceTexts('Santexnik')).toHaveLength(6);
     expect(serviceTexts('Kafel va hammom')).toHaveLength(12);
     expect(calls(fetchMock, 'GET', '/catalog')).toHaveLength(1);

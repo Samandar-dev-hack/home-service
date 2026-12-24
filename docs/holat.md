@@ -2,7 +2,7 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-24** (ustalar abonementi, mijozga narxsiz buyurtma, «Kafel va hammom»).
+> Oxirgi yangilanish: **2026-12-24** (ustalar abonementi, mijozga taxminiy katalog narxi qaytdi, «Kafel va hammom»).
 
 ## Qisqacha
 
@@ -105,6 +105,10 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Katalog narxlari mijozga qaytdi** (2026-12-24, Samandar: «narxlarini qaytarib qo'ysang»): bo'lim sahifasi, mehmon
+  va kompyuter bosh sahifasida har xizmat yonida narx belgisi (`components/PriceTag.tsx`: aniq, «dan» yoki «Usta ko'rib
+  aytadi»), buyurtma sahifasida o'sha narx va «Yakuniy narxni usta joyida aytadi». Shoshilinch +30% va ko'rik haqi
+  qaytmadi; buyurtmalarim va holat sahifasida faqat usta yozgan yakuniy narx. To'lov usuli va 15% ulush qaytmadi.
 - **Ustalar abonementi va narxsiz buyurtma** (2026-12-24, Samandar: «faqat ustalardan abonement olamiz», «narxni usta
   belgilaydi»; dizayn `docs/rejalar/2026-12-24-abonement.md`, reja `…-abonement-reja.md`): 15% ulush, qarz chegarasi,
   «To'landi» va naqd/karta tanlovi, ustaning to'lov kartasi olib tashlandi. Usta 30 kunlik abonement oladi: admin pulni
