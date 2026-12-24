@@ -2,7 +2,7 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-21** (ustalar paneli; raqiblar tadqiqotidan qarz chegarasi va ishonch belgilari).
+> Oxirgi yangilanish: **2026-12-24** (qisqa buyurtma jarayoni, naqd/karta to'lov, Kafel bo'limi).
 
 ## Qisqacha
 
@@ -103,6 +103,24 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Qisqa buyurtma jarayoni** (2026-12-24, Samandar: «byurokratiyaga o'xshaydi»; reja
+  `docs/rejalar/2026-12-23-qisqa-jarayon-tolov.md`): `NEW → ACCEPTED → DONE_BY_MASTER → CONFIRMED`. «Yo'lga chiqdim»,
+  «Boshladim», smeta va admin belgilashini ustaning qabul/rad etishi olib tashlandi (endpointlar yo'q); admin
+  belgilasa darhol `ACCEPTED`. «…dan» va «Joyida» ishlarda usta «Tugatdim» da yakuniy ish narxini yozadi (`amount`,
+  `quoteStatus = APPROVED`, narx qayta hisoblanadi). Migratsiya `20261223100000_short_flow` eski `ASSIGNED`,
+  `ON_THE_WAY`, `IN_PROGRESS` buyurtmalarni `ACCEPTED` ga o'tkazadi (enum qiymatlari tarix uchun qoladi). Mijoz
+  `NEW`/`ACCEPTED` da bekor qiladi. Matnlar (qanday ishlaydi, yordam, shartlar, maxfiylik) 6 tilda yangilandi.
+- **To'lov usuli** (2026-12-24, Payme/Click shartnomasi yo'q): buyurtmada majburiy «Naqd» / «Karta»
+  (`Order.paymentMethod`, migratsiya `20261223110000_payment_method`). Karta = ustaning kartasiga o'tkazma: usta
+  profilida «To'lov kartasi» (`MasterProfile.payoutCard`, 16 raqam), mijoz qabul qilingandan keyin ko'radi va
+  nusxalaydi. Hech kimning kartasidan pul yechilmaydi, karta raqami saytga kiritilmaydi. Pul ustaga tushadi — ulush va
+  qarz chegarasi o'zgarmadi. Onlayn to'lov shartnomadan keyin shu tanlovga ulanadi.
+- **Kafel bo'limi** (2026-12-24; reja `docs/rejalar/2026-12-23-kafel-bolimi.md`): uchinchi bo'lim, 6 xizmat
+  (germetik 150 000; singan kafel 200 000 dan; zatirka 200 000 dan; vanna ekrani 450 000 dan; yotqizish 4 m² gacha
+  550 000 dan; boshqa — joyida), migratsiyalar `20261223090000_kafel_category`, `20261223090100_kafel_services`.
+  OLX'dagi kafelchilar ro'yxati (ustalarni topish uchun) faqat lokal: `docs/tadqiqot/kafel-ustalar.md` (git'ga
+  tushmaydi).
+
 - **Admin ro'yxatlari** (2026-12-23, Samandar skrinshotlari va maket; reja `docs/rejalar/2026-12-23-admin-royxatlar.md`):
   buyurtmalarda 10 ta holat tugmasi o'rniga 5 guruh tab va sonlar (Kutayotganlar, Yangi, Jarayonda, Yakunlangan,
   Bekor qilingan, Hammasi; `GET /api/admin/orders?group=` → `counts`), kompyuterda jadval. Foydalanuvchilarda jonli
@@ -190,6 +208,8 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
+0. **Kafelchi ustalar:** `docs/tadqiqot/kafel-ustalar.md` dagi 46 ta e'lon beruvchiga qo'ng'iroq, uchrashuv va panelda
+   «Kafel» bo'limi bilan ro'yxatga olish; 3–5 ustadan germetik, kafel almashtirish va vanna ekrani narxini tekshirish.
 1. **Play Market** (2026-12-21 tayyorlandi, `docs/play-market/README.md`): Samandar Android Studio o'rnatadi, imzo
    kalitini yaratadi (parolni o'zi), `.aab` yig'adi, Play Console hisobini ochadi (25 $), keyin ikkita SHA-256 barmoq
    izi bilan `apps/web/public/.well-known/assetlinks.json` qo'shiladi. Serverda `VITE_SUPPORT_EMAIL` (va telefon,

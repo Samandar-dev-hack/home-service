@@ -2,6 +2,13 @@
 
 > Har sessiya oxirida bitta qisqa bo'lim qo'shiladi: nima qilindi, qaysi commitlar, nima qoldi. Eng yangisi tepada.
 
+## 2026-12-24
+
+- Samandar: jarayon juda uzoq — 4 bosqichga qisqartirildi (smeta, «yo'lga chiqdim», «boshladim» yo'q; yakuniy narx
+  «Tugatdim» da). To'lov: «Naqd» / «Karta» (ustaning kartasiga o'tkazma, karta raqami saytga kiritilmaydi). Kafel
+  bo'limi (6 xizmat, OLX va kompaniya narxlari asosida, Samandar «barini bajar» deb tasdiqladi). Commitlar `316000d`,
+  Kafel merge. Testlar alohida bazada (`home_service_*`) — umumiy `test` sxemasida parallel sessiyalar to'qnashardi.
+
 ## 2026-12-23
 
 - Admin ro'yxatlari (Samandar skrinshotlari, maket tasdiqlandi): buyurtmalarda 5 guruh tab va sonlar, foydalanuvchilarda
