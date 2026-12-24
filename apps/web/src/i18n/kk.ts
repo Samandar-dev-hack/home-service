@@ -254,10 +254,12 @@ export const kk: Dictionary = {
     titles: {
       elektr: 'Электрик',
       santexnika: 'Сантехник',
+      kafel: 'Кафель',
     },
     subtitles: {
       elektr: 'Розетка, шам, автомат, сым',
       santexnika: 'Кран, құбыр, унитаз, су жылытқыш',
+      kafel: 'Кафель төсеу, жіктер, герметик',
     },
     services: {
       elektrSocket: 'Розетканы немесе ажыратқышты ауыстыру',
@@ -272,6 +274,12 @@ export const kk: Dictionary = {
       santexnikaHeater: 'Су жылытқышты орнату немесе жөндеу',
       santexnikaClog: 'Құбыр бітеліп қалды',
       santexnikaOther: 'Басқа мәселе',
+      kafelSealant: 'Ванна/душ герметигін ауыстыру',
+      kafelReplace: 'Сынған кафельді ауыстыру (3 данаға дейін)',
+      kafelGrout: 'Жіктерді жаңарту (затирка, ~3 м²-ге дейін)',
+      kafelBath: 'Ванна экранын кафельмен қаптау',
+      kafelLay: 'Кафель төсеу (қабырға немесе еден, 4 м²-ге дейін)',
+      kafelOther: 'Басқа — шебер көріп айтады',
     },
   },
   accent: {

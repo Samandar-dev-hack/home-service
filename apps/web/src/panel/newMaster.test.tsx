@@ -56,7 +56,11 @@ describe('new master form', () => {
     expect(phone).toHaveAttribute('type', 'tel');
     expect(phone).toHaveAttribute('placeholder', '+998 90 123 45 67');
     const sections = screen.getByRole('group', { name: "Bo'limlar" });
-    expect(within(sections).getAllByRole('checkbox')).toHaveLength(2);
+    expect(
+      within(sections)
+        .getAllByRole('checkbox')
+        .map((box) => box.parentElement?.textContent),
+    ).toEqual(['Elektrik', 'Santexnik', 'Kafel']);
     const districts = screen.getByRole('group', { name: 'Ish tumanlari' });
     expect(await within(districts).findByRole('checkbox', { name: 'Chilonzor' })).not.toBeChecked();
     const checks = screen.getByRole('group', { name: 'Tekshiruv' });

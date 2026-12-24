@@ -73,6 +73,12 @@ export const catalog: CatalogService[] = [
   { key: 'santexnikaHeater', category: 'santexnika', priceKind: 'FROM', amount: 250000 },
   { key: 'santexnikaClog', category: 'santexnika', priceKind: 'FIXED', amount: 100000 },
   { key: 'santexnikaOther', category: 'santexnika', priceKind: 'ON_SITE', amount: null },
+  { key: 'kafelSealant', category: 'kafel', priceKind: 'FIXED', amount: 150000 },
+  { key: 'kafelReplace', category: 'kafel', priceKind: 'FROM', amount: 200000 },
+  { key: 'kafelGrout', category: 'kafel', priceKind: 'FROM', amount: 200000 },
+  { key: 'kafelBath', category: 'kafel', priceKind: 'FROM', amount: 450000 },
+  { key: 'kafelLay', category: 'kafel', priceKind: 'FROM', amount: 550000 },
+  { key: 'kafelOther', category: 'kafel', priceKind: 'ON_SITE', amount: null },
 ];
 
 export const districts: District[] = [

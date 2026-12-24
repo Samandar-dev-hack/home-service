@@ -11,7 +11,7 @@ import {
 } from '../common/parse';
 import { MasterErrorCode, masterError } from './master.errors';
 
-export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika'];
+export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika', 'kafel'];
 const DISTRICTS_MAX = 12;
 const ABOUT_MAX = 500;
 const NOTE_MAX = 500;
