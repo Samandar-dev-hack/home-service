@@ -914,7 +914,8 @@ export const uz = {
     soon: (days: string, date: string) =>
       `Abonement ${days} kundan keyin tugaydi (${date}). Admin bilan bog'lanib, yangilang`,
     endedTitle: 'Abonement tugagan',
-    endedText: "Yangi buyurtmalarni ko'rish uchun abonementni yangilang. Admin bilan bog'laning",
+    endedText: (price: string) =>
+      `Yangi buyurtmalarni ko'rish uchun abonementni yangilang: oyiga ${price} so'm. Admin bilan bog'laning`,
     ongoing: 'Olgan buyurtmalaringizni oxirigacha bajarishingiz mumkin',
     title: 'Abonement',
     column: 'Abonement',

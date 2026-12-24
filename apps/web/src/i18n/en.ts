@@ -923,7 +923,8 @@ export const en: Dictionary = {
     soon: (days: string, date: string) =>
       `Your subscription ends in ${days} days (${date}). Contact the admin to renew it`,
     endedTitle: 'Subscription ended',
-    endedText: 'Renew your subscription to see new orders. Contact the admin',
+    endedText: (price: string) =>
+      `Renew your subscription to see new orders: ${price} sum a month. Contact the admin`,
     ongoing: 'You can finish the orders you have already taken',
     title: 'Subscription',
     column: 'Subscription',

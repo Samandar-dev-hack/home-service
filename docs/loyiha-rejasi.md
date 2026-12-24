@@ -25,7 +25,7 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 | Nomi | Home Service | Samandar qarori |
 | Ko'rinishi | Yorqin ko'k va sariq, logo: uy ichida chaqmoq (`dizayn/` papkasi) | Samandar qarori |
 | Server tili | Node.js | Samandar qarori |
-| Obuna | **Ustalar oylik abonementi** (2026-12-24): faqat ustadan pul olinadi, 30 kun; admin pulni olib «+1 oy» bosadi. Abonementsiz usta yangi buyurtmalarni ko'rmaydi (olgan ishini tugatadi, kafolat chaqiruvi keladi). Reja `docs/rejalar/2026-12-24-abonement.md` | Samandar qarori |
+| Obuna | **Ustalar oylik abonementi** (2026-12-24): faqat ustadan pul olinadi, 30 kun; oyiga **69 000 so'm**; admin pulni olib «+1 oy» bosadi. Abonementsiz usta yangi buyurtmalarni ko'rmaydi (olgan ishini tugatadi, kafolat chaqiruvi keladi). Reja `docs/rejalar/2026-12-24-abonement.md` | Samandar qarori |
 | Xizmatlar | Birinchi versiyada elektr va santexnika (2026-12-15) | Samandar qarori |
 | Rollar | Mijoz, usta, admin | Topshiriqdan |
 | Narx | **Mijozga narx ko'rsatilmaydi** (2026-12-24): usta joyida ishni ko'rib aytadi va «Tugatdim» da yozadi. Ustalar yozgan narxlar yig'iladi, keyin o'z narxlarimiz shu kirim-chiqimga qarab qo'yiladi. Katalog narxlari faqat ichki ma'lumot | Samandar qarori |

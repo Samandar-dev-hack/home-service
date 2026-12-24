@@ -70,7 +70,7 @@ describe('the subscription of a master on the new orders screen', () => {
     renderAt('/usta');
     const block = await screen.findByRole('region', { name: 'Abonement tugagan' });
     expect(block).toHaveTextContent(
-      "Yangi buyurtmalarni ko'rish uchun abonementni yangilang. Admin bilan bog'laning",
+      /Yangi buyurtmalarni ko'rish uchun abonementni yangilang: oyiga 69\s000 so'm\. Admin bilan bog'laning/,
     );
     expect(block).toHaveTextContent('Olgan buyurtmalaringizni oxirigacha bajarishingiz mumkin');
     expect(screen.getByRole('link', { name: /Qo'ng'iroq qilish/ })).toHaveAttribute(
@@ -223,7 +223,7 @@ describe('the subscription on the admin master pages', () => {
     expect(within(second).getByText('Abonement').nextElementSibling).toHaveTextContent("Yo'q");
   });
 
-  it('adds one month with the last amount filled in and shows the new end date and history', async () => {
+  it('adds one month with 69 000 filled in and shows the new end date and history', async () => {
     let master = detail();
     mockApi(
       fetchMock,
@@ -259,7 +259,7 @@ describe('the subscription on the admin master pages', () => {
     await user.click(within(section).getByRole('button', { name: '+1 oy' }));
     const dialog = screen.getByRole('dialog', { name: 'Abonementni 1 oyga yoqish' });
     const amount = within(dialog).getByLabelText("Summa, so'm");
-    expect(amount).toHaveDisplayValue(/^150\s000$/);
+    expect(amount).toHaveDisplayValue(/^69\s000$/);
     await user.clear(amount);
     await user.click(within(dialog).getByRole('button', { name: 'Yoqish' }));
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Summani yozing: 0 dan 10');
@@ -274,7 +274,7 @@ describe('the subscription on the admin master pages', () => {
     expect(within(updated).getAllByRole('listitem')).toHaveLength(2);
   });
 
-  it('allows a free month with 0 and starts empty when there is no payment yet', async () => {
+  it('allows a free month with 0 when there is no payment yet', async () => {
     mockApi(
       fetchMock,
       {
@@ -291,7 +291,8 @@ describe('the subscription on the admin master pages', () => {
     expect(section).toHaveTextContent("Hali to'lov yo'q");
     await user.click(within(section).getByRole('button', { name: '+1 oy' }));
     const amount = within(screen.getByRole('dialog')).getByLabelText("Summa, so'm");
-    expect(amount).toHaveValue('');
+    expect(amount).toHaveDisplayValue(/^69\s000$/);
+    await user.clear(amount);
     await user.type(amount, '0');
     await user.click(screen.getByRole('button', { name: 'Yoqish' }));
     await waitFor(() => expect(calls(fetchMock, 'POST', '/admin/masters/2/subscription')).toHaveLength(1));

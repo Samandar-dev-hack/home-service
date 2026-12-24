@@ -108,7 +108,7 @@ To'liq: `docs/ishga-tushirish.md`.
 - **Ustalar abonementi va narxsiz buyurtma** (2026-12-24, Samandar: «faqat ustalardan abonement olamiz», «narxni usta
   belgilaydi»; dizayn `docs/rejalar/2026-12-24-abonement.md`, reja `…-abonement-reja.md`): 15% ulush, qarz chegarasi,
   «To'landi» va naqd/karta tanlovi, ustaning to'lov kartasi olib tashlandi. Usta 30 kunlik abonement oladi: admin pulni
-  olib usta sahifasida **«+1 oy»** bosadi (summa, 0 = bepul oy; muddat eski muddatdan davom etadi), tarix
+  olib usta sahifasida **«+1 oy»** bosadi (summa — **69 000 so'm** oldindan yozilgan, Samandar 2026-12-24; 0 = bepul oy; muddat eski muddatdan davom etadi), tarix
   `SubscriptionPayment` da, `MasterProfile.subscribedUntil` (migratsiya `20261224090000_subscription`,
   `src/master/subscription.ts`). Abonementsiz usta yangi buyurtmalarni ko'rmaydi va ololmaydi
   (`SUBSCRIPTION_REQUIRED`), admin unga belgilay olmaydi (kafolat chaqiruvi mustasno); olgan ishini tugatadi. Usta
@@ -243,12 +243,11 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
    eng katta foyda, BotFather tokeni Samandardan; har buyurtmadan keyin nazorat xabari; keyin Click/Payme orqali usta
    balansi va onlayn to'lov, «mening ustam», tavsiya chegirmasi, korxonalar bilan shartnoma. Tadqiqot hisoboti
    faqat lokal: `docs/tadqiqot/` (git'ga tushmaydi — repo ochiq, hisobotda zaif joylar yozilgan).
-5. Abonement narxini Samandar belgilaydi (hozir admin har safar summani o'zi yozadi). Ustalar yozgan narxlar
-   to'plangach, o'z narxlarimizni shu ma'lumotdan qo'yish (admin «Xizmatlar» sahifasidagi ichki narxlar shu uchun).
+5. Ustalar yozgan narxlar to'plangach, o'z narxlarimizni shu ma'lumotdan qo'yish (admin «Xizmatlar» sahifasidagi ichki narxlar shu uchun).
 
 ## Ochiq savollar (Samandar)
 
-1. Abonement oyiga qancha bo'ladi va yangi ustaga birinchi oy bepulmi?
+1. Yangi ustaga sinov muddati: 1 hafta bepulmi yoki birinchi to'lov 1 oy + 1 hafta? (Samandar javobi kutilmoqda)
 2. Qo'llab-quvvatlash telefoni va Telegram manzili.
 
 ## Ishga tushirishdan oldin (5-bosqich)

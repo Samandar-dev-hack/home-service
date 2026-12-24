@@ -2,10 +2,13 @@ import { useId } from 'react';
 import { useT } from '../i18n/LanguageProvider';
 import type { Subscription } from '../master/types';
 import { formatDayMonth } from '../orders/format';
+import { formatAmount } from '../catalog/categories';
 import { CheckIcon, WarningIcon } from './icons';
 import { SupportContacts } from './SupportContacts';
 
 export const SUBSCRIPTION_WARN_DAYS = 3;
+
+export const SUBSCRIPTION_PRICE = 69_000;
 
 export type SubscriptionLevel = 'ok' | 'soon' | 'ended';
 
@@ -55,7 +58,9 @@ export function SubscriptionNotice({ subscription }: { subscription: Subscriptio
           </span>
           {t.subscription.endedTitle}
         </h2>
-        <p className="m-0 text-base leading-snug font-medium">{t.subscription.endedText}</p>
+        <p className="m-0 text-base leading-snug font-medium">
+          {t.subscription.endedText(formatAmount(SUBSCRIPTION_PRICE))}
+        </p>
         <p className="m-0 text-base leading-snug">{t.subscription.ongoing}</p>
       </section>
       <SupportContacts title={t.help.contactTitle} />

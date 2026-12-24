@@ -8,6 +8,7 @@ import { useDistricts } from '../catalog/hooks';
 import { Button } from '../components/Button';
 import { BackLink, Screen } from '../components/CustomerScreen';
 import { Dialog } from '../components/Dialog';
+import { SUBSCRIPTION_PRICE } from '../components/SubscriptionNotice';
 import { Field } from '../components/Field';
 import { FormError } from '../components/FormError';
 import { CheckIcon, WarningIcon } from '../components/icons';
@@ -267,8 +268,7 @@ function SubscriptionDialog({
   const t = useT();
   const ids = useId();
   const add = useAddSubscription(master.userId);
-  const last = master.payments?.[0]?.amount;
-  const [amount, setAmount] = useState(last === undefined ? '' : String(last));
+  const [amount, setAmount] = useState(String(SUBSCRIPTION_PRICE));
   const [invalid, setInvalid] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
   const errorId = `${ids}-error`;
