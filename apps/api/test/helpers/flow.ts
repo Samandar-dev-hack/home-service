@@ -51,7 +51,10 @@ export async function approvedMaster(
   const account = await signedIn(server, body);
   const res = await account.agent.put('/api/master/profile').send({ districtIds: [districtId], about: '' });
   if (res.status !== 200) throw new Error(`profile failed: ${res.status}`);
-  await prisma.masterProfile.update({ where: { userId: account.id }, data: { status: 'APPROVED' } });
+  await prisma.masterProfile.update({
+    where: { userId: account.id },
+    data: { status: 'APPROVED', subscribedUntil: new Date(Date.now() + 30 * DAY) },
+  });
   return account;
 }
 
@@ -78,9 +81,8 @@ export async function finishOrder(
 ): Promise<number> {
   const current = await master.agent.get(`/api/master/orders/${orderId}`);
   if (current.status !== 200) await step(master.agent, `/api/master/orders/${orderId}/take`);
-  const body: Record<string, number> = {};
+  const body: Record<string, number> = { amount: options.quote ?? 60_000 };
   if (options.materials !== undefined) body.materialsAmount = options.materials;
-  if (options.quote !== undefined) body.amount = options.quote;
   await step(master.agent, `/api/master/orders/${orderId}/finish`, body);
   return orderId;
 }

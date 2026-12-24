@@ -3,9 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ADDRESS_LIMIT, useAddresses } from '../addresses/hooks';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
-import { formatAmount } from '../catalog/categories';
 import { isServiceKey, useCatalog, useDistricts, type CatalogService } from '../catalog/hooks';
-import { quote } from '../catalog/pricing';
 import {
   AddressFields,
   addressProblem,
@@ -19,7 +17,6 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, CustomerScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { BoltIcon, CheckIcon, WarningIcon } from '../components/icons';
-import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { useMe } from '../auth/hooks';
 import { Field } from '../components/Field';
@@ -34,7 +31,7 @@ import {
   windowText,
 } from '../orders/format';
 import { newClientKey, useCreateOrder } from '../orders/hooks';
-import { paymentMethods, type CreateOrderInput, type PaymentMethod } from '../orders/types';
+import type { CreateOrderInput } from '../orders/types';
 
 type When = 'ASAP' | number;
 
@@ -135,14 +132,10 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const me = useMe();
   const [phone, setPhone] = useState(() => (me.data ? formatPhone(me.data.phone) : ''));
   const [phoneMissing, setPhoneMissing] = useState(false);
-  const [payment, setPayment] = useState<PaymentMethod | null>(null);
-  const [paymentMissing, setPaymentMissing] = useState(false);
   const addresses = useAddresses();
   const districts = useDistricts();
   const create = useCreateOrder();
 
-  const onSite = service.priceKind === 'ON_SITE';
-  const price = quote(service, urgent);
   const saved = addresses.data ?? [];
   const selected = choice ?? saved[0]?.id ?? 'new';
   const canSave = saved.length < ADDRESS_LIMIT;
@@ -204,7 +197,6 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
       timeSlot: day === 'ASAP' ? 'ASAP' : 'SCHEDULED',
       clientKey,
       phone: phone.trim(),
-      paymentMethod: payment ?? 'CASH',
     };
     if (day !== 'ASAP' && startHour !== null) {
       input.visit = { date: tashkentDay(new Date(), day), startHour };
@@ -213,7 +205,6 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
     setTimeMissing(noTime);
     const noPhone = !phone.trim();
     setPhoneMissing(noPhone);
-    setPaymentMissing(payment === null);
     if (selected === 'new') {
       const issue = addressProblem(draft);
       setProblem(issue);
@@ -224,7 +215,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
     } else {
       input.addressId = selected;
     }
-    if (noPhone || noTime || payment === null) {
+    if (noPhone || noTime) {
       return;
     }
     create.reset();
@@ -259,13 +250,6 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
         <section className="flex flex-col gap-4">
           <h2 className="m-0 font-display text-xl leading-snug font-semibold">{t.order.steps.place}</h2>
-
-          {onSite && (
-            <div className="flex flex-col gap-1 rounded-[18px] border border-accent/70 bg-accent/15 p-3.5 text-ink">
-              <p className="m-0 text-base font-semibold">{t.order.feeTitle(formatAmount(price.total))}</p>
-              <p className="m-0 text-sm text-ink">{t.order.feeNote}</p>
-            </div>
-          )}
 
           {service.category === 'elektr' && (
             <p className="m-0 flex items-start gap-2.5 rounded-[18px] border border-error/30 bg-error/10 p-3.5 text-sm leading-snug font-medium text-error">
@@ -468,51 +452,16 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
               )}
             </div>
           )}
-          <fieldset
-            className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
-            aria-describedby={paymentMissing ? `${ids}-payment-error` : undefined}
-          >
-            <legend className="mb-2 p-0 text-base font-semibold">{t.payment.question}</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {paymentMethods.map((method) => {
-                const chosen = payment === method;
-                return (
-                  <label
-                    key={method}
-                    className={`${chipBase} flex-col gap-0.5 rounded-[16px] px-3 py-2.5 text-center ${chipTone(chosen)}`}
-                  >
-                    <input
-                      type="radio"
-                      name={`${ids}-payment`}
-                      value={method}
-                      checked={chosen}
-                      onChange={() => {
-                        setPayment(method);
-                        setPaymentMissing(false);
-                      }}
-                      className="sr-only"
-                    />
-                    <span className="text-base font-semibold">{t.payment.methods[method]}</span>
-                    <span className="text-xs leading-snug font-normal opacity-80">
-                      {t.payment.hints[method]}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-            {paymentMissing && (
-              <p id={`${ids}-payment-error`} role="alert" className="m-0 text-sm font-medium text-error">
-                {t.payment.missing}
-              </p>
-            )}
-          </fieldset>
         </section>
         <aside
           aria-label={t.order.summary}
           className="flex flex-col gap-4 lg:sticky lg:top-6 lg:rounded-[28px] lg:border lg:border-line lg:bg-surface lg:p-7 lg:shadow-[0_24px_48px_-32px_rgb(11_27_63/0.45)]"
         >
           <p className="m-0 hidden font-display text-xl leading-snug font-semibold lg:block">{serviceName}</p>
-          <PriceBreakdown price={price} title={t.order.summary} />
+          <p className="m-0 flex flex-col gap-1 rounded-[18px] border border-accent/70 bg-accent/15 p-3.5 text-base leading-snug font-semibold text-ink">
+            {t.order.priceNote}
+            <span className="text-sm font-normal">{t.order.material}</span>
+          </p>
 
           <FormError message={create.error ? errorText(create.error, t) : undefined} />
 

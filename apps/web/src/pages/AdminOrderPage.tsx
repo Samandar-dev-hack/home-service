@@ -91,10 +91,6 @@ function Place({ order }: { order: AdminOrderDetail }) {
           <dt className="text-sm text-muted">{t.orders.time}</dt>
           <dd className="m-0 text-base">{visitLabel(order, t, new Date())}</dd>
         </div>
-        <div className="flex flex-col gap-0.5">
-          <dt className="text-sm text-muted">{t.payment.title}</dt>
-          <dd className="m-0 text-base font-semibold">{t.payment.methods[order.paymentMethod]}</dd>
-        </div>
         {order.description && (
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.description}</dt>
@@ -187,7 +183,7 @@ function AssignSection({
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {candidates.data.map((master) => {
             const nameId = `${id}-${master.id}`;
-            const debtId = `${nameId}-debt`;
+            const blockedId = `${nameId}-blocked`;
             const busy = assign.isPending && assign.variables === master.id;
             return (
               <li
@@ -201,18 +197,21 @@ function AssignSection({
                   </span>
                   <PersonPhone phone={master.phone} />
                   <span className="text-sm text-muted">{t.admin.orders.active(String(master.active))}</span>
-                  {master.debtBlocked && (
-                    <span id={debtId} className="flex items-center gap-1.5 text-sm font-semibold text-error">
+                  {master.subscriptionBlocked && (
+                    <span
+                      id={blockedId}
+                      className="flex items-center gap-1.5 text-sm font-semibold text-error"
+                    >
                       <WarningIcon size={16} />
-                      {t.admin.orders.debtBlocked}
+                      {t.subscription.blocked}
                     </span>
                   )}
                 </span>
                 <button
                   type="button"
                   aria-label={t.admin.orders.assignTo(master.fullName)}
-                  aria-describedby={master.debtBlocked ? debtId : undefined}
-                  disabled={assign.isPending || master.debtBlocked}
+                  aria-describedby={master.subscriptionBlocked ? blockedId : undefined}
+                  disabled={assign.isPending || master.subscriptionBlocked}
                   onClick={() =>
                     assign.mutate(master.id, {
                       onSuccess: (updated) => onAssigned(updated.master?.fullName ?? master.fullName),
@@ -260,28 +259,6 @@ function CancelDialog({
       onSubmit={(reason) => cancel.mutate(reason, { onSuccess: onDone })}
       onClose={onClose}
     />
-  );
-}
-
-function PlatformShare({ fee, paid }: { fee: number; paid: boolean }) {
-  const t = useT();
-  const id = useId();
-  return (
-    <div
-      role="group"
-      aria-labelledby={id}
-      className="glass box-border flex items-center justify-between gap-3 rounded-[22px] p-4"
-    >
-      <span id={id} className="text-base font-semibold">
-        {t.earnings.fees}
-      </span>
-      <span className="flex flex-col items-end gap-0.5">
-        <span className="font-display text-lg font-bold tabular-nums">{priceText('FIXED', fee, t)}</span>
-        <span className={`text-sm font-semibold ${paid ? 'text-ok' : 'text-error'}`}>
-          {paid ? t.earnings.paid : t.earnings.notPaid}
-        </span>
-      </span>
-    </div>
   );
 }
 
@@ -434,9 +411,6 @@ export default function AdminOrderPage() {
               }}
               title={t.orders.price}
             />
-          )}
-          {data.platformFee !== null && (
-            <PlatformShare fee={data.platformFee} paid={data.feePaidAt !== null} />
           )}
           {data.paidAmount !== null && (
             <CustomerPaid paid={data.paidAmount} expected={data.total + (data.materialsAmount ?? 0)} />

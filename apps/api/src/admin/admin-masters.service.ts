@@ -5,7 +5,14 @@ import { authError } from '../auth/auth.errors';
 import { httpError } from '../common/http-errors';
 import { ACTIVE_STATUSES, RELEASED, activeCounts, assertDistricts } from '../master/master-access';
 import { MasterErrorCode, masterError } from '../master/master.errors';
-import { ADMIN_MASTER_INCLUDE, AdminMasterView, NO_RATING, toAdminMaster } from '../master/master.view';
+import {
+  ADMIN_MASTER_INCLUDE,
+  AdminMasterDetail,
+  AdminMasterView,
+  NO_RATING,
+  toAdminMaster,
+} from '../master/master.view';
+import { SUBSCRIPTION_DAYS, extendFrom } from '../master/subscription';
 import { ratingsOf } from '../master/ratings';
 import { PrismaService } from '../prisma/prisma.service';
 import { generatePassword, searchWhere } from './admin-users.service';
@@ -43,6 +50,49 @@ export class AdminMastersService {
     const [master] = await this.views({ userId, user: { role: 'MASTER' } });
     if (!master) throw new NotFoundException();
     return master;
+  }
+
+  async detail(userId: number): Promise<AdminMasterDetail> {
+    const master = await this.get(userId);
+    const payments = await this.prisma.subscriptionPayment.findMany({
+      where: { masterId: userId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true,
+        amount: true,
+        startsAt: true,
+        endsAt: true,
+        createdAt: true,
+        createdBy: { select: { fullName: true } },
+      },
+    });
+    return {
+      ...master,
+      payments: payments.map((payment) => ({
+        id: payment.id,
+        amount: payment.amount,
+        startsAt: payment.startsAt.toISOString(),
+        endsAt: payment.endsAt.toISOString(),
+        createdAt: payment.createdAt.toISOString(),
+        createdBy: payment.createdBy?.fullName ?? null,
+      })),
+    };
+  }
+
+  async extendSubscription(adminId: number, userId: number, amount: number): Promise<AdminMasterDetail> {
+    await this.prisma.$transaction(async (tx) => {
+      const [locked] = await tx.$queryRaw<{ id: number; subscribedUntil: Date | null }[]>`
+        SELECT p."id", p."subscribedUntil" FROM "MasterProfile" p
+        JOIN "User" u ON u."id" = p."userId"
+        WHERE p."userId" = ${userId} AND u."role" = 'MASTER' FOR UPDATE OF p`;
+      if (!locked) throw new NotFoundException();
+      const { startsAt, endsAt } = extendFrom(locked.subscribedUntil, new Date());
+      await tx.masterProfile.update({ where: { id: locked.id }, data: { subscribedUntil: endsAt } });
+      await tx.subscriptionPayment.create({
+        data: { masterId: userId, amount, days: SUBSCRIPTION_DAYS, startsAt, endsAt, createdById: adminId },
+      });
+    });
+    return this.detail(userId);
   }
 
   async create(input: MasterInput): Promise<{ master: AdminMasterView; password: string }> {

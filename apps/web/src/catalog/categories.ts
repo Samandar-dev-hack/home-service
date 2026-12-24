@@ -35,7 +35,20 @@ export const categories: Category[] = [
     slug: 'kafel',
     titleKey: 'kafel',
     subtitleKey: 'kafel',
-    services: ['kafelSealant', 'kafelReplace', 'kafelGrout', 'kafelBath', 'kafelLay', 'kafelOther'],
+    services: [
+      'kafelSealant',
+      'kafelReplace',
+      'kafelGrout',
+      'kafelBath',
+      'kafelLay',
+      'kafelBathtub',
+      'kafelSink',
+      'kafelToilet',
+      'kafelWallToilet',
+      'kafelMixer',
+      'kafelMirror',
+      'kafelOther',
+    ],
   },
 ];
 

@@ -42,7 +42,17 @@ describe('masters list on a wide screen', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent),
-    ).toEqual(['Ism', 'Telefon', "Bo'lim", 'Tumanlar', 'Holat', 'Baho', 'Faol buyurtmalar', 'Tekshirilgan']);
+    ).toEqual([
+      'Ism',
+      'Telefon',
+      "Bo'lim",
+      'Tumanlar',
+      'Holat',
+      'Baho',
+      'Faol buyurtmalar',
+      'Abonement',
+      'Tekshirilgan',
+    ]);
     for (const header of within(table).getAllByRole('columnheader')) {
       expect(header).toHaveAttribute('scope', 'col');
     }

@@ -3,7 +3,7 @@ import { categories } from '../catalog/categories';
 import { isServiceKey, useCatalog } from '../catalog/hooks';
 import { AccentPicker } from '../components/AccentPicker';
 import { BackLink, CustomerScreen } from '../components/CustomerScreen';
-import { PriceLegend, PriceTag } from '../components/PriceTag';
+import { BoltIcon, Chevron } from '../components/icons';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
 import NotFound from './NotFound';
@@ -30,8 +30,8 @@ export default function CategoryPage() {
       </h1>
       {urgent && (
         <p className="sos-ring rise relative m-0 flex items-center gap-2.5 rounded-[18px] bg-gradient-to-br from-[#dc2626] to-[#a51616] px-4 py-3 text-sm leading-snug font-semibold text-white">
-          <span className="flex h-7 shrink-0 items-center rounded-full bg-white/20 px-2.5 text-[13px] font-bold">
-            +30%
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/20">
+            <BoltIcon size={16} />
           </span>
           {t.urgent.banner}
         </p>
@@ -57,17 +57,13 @@ export default function CategoryPage() {
                 <span data-name className="min-w-0 flex-1 text-[15px] leading-snug font-semibold">
                   {isServiceKey(service.key) && t.categories.services[service.key]}
                 </span>
-                <PriceTag service={service} urgent={urgent} />
+                <Chevron className="text-muted" />
               </Link>
             </li>
           ))}
         </ul>
       )}
-      <PriceLegend />
       <p className="m-0 text-sm leading-snug text-muted">{t.categories.priceNote}</p>
-      {services.some((service) => service.priceKind === 'ON_SITE') && (
-        <p className="m-0 text-sm leading-snug text-muted">{t.order.feeNote}</p>
-      )}
       <AccentPicker />
     </CustomerScreen>
   );

@@ -18,7 +18,6 @@ const HAS_ACTIVE = {
   code: 'ACCOUNT_HAS_ACTIVE_ORDERS',
   message: 'Avval faol buyurtmalarni yakunlang yoki bekor qiling',
 };
-const HAS_UNPAID_FEES = { code: 'ACCOUNT_HAS_UNPAID_FEES', message: "Avval platforma ulushini to'lang" };
 
 describe('delete account', () => {
   let app: INestApplication;
@@ -153,7 +152,6 @@ describe('delete account', () => {
       data: { masterProfileId: profileId, fileName: 'pasport.jpg', mime: 'image/jpeg', size: JPEG.length },
     });
     const orderId = await confirmedOrder(master, customer, chilonzor);
-    await prisma.order.update({ where: { id: orderId }, data: { feePaidAt: new Date() } });
 
     const res = await master.agent.post('/api/auth/delete-account').send({ password: masterA.password });
     expect(res.status).toBe(204);
@@ -169,7 +167,6 @@ describe('delete account', () => {
       fullName: DELETED_NAME,
       phone: null,
       verified: false,
-      payoutCard: null,
     });
   });
 
@@ -189,22 +186,17 @@ describe('delete account', () => {
     expect(res.status).toBe(204);
   });
 
-  it('refuses a master with an unpaid platform fee until it is paid', async () => {
+  it('deletes a master whose old order still has an unpaid platform fee', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(server, prisma, masterA, chilonzor);
     const orderId = await confirmedOrder(master, customer, chilonzor);
-    const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
-    expect(order.platformFee).toBeGreaterThan(0);
-    expect(order.feePaidAt).toBeNull();
+    await prisma.order.update({ where: { id: orderId }, data: { platformFee: 9_000, feePaidAt: null } });
 
-    const refused = await master.agent.post('/api/auth/delete-account').send({ password: masterA.password });
-    expect(refused.status).toBe(409);
-    expect(refused.body).toEqual(HAS_UNPAID_FEES);
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: master.id } })).deletedAt).toBeNull();
-
-    await prisma.order.update({ where: { id: orderId }, data: { feePaidAt: new Date() } });
     const res = await master.agent.post('/api/auth/delete-account').send({ password: masterA.password });
     expect(res.status).toBe(204);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: master.id } })).deletedAt).toBeInstanceOf(
+      Date,
+    );
   });
 
   it('waits for a running assignment and then refuses the master', async () => {
@@ -234,7 +226,9 @@ describe('delete account', () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(server, prisma, masterA, chilonzor);
     const orderId = await confirmedOrder(master, customer, chilonzor);
-    await prisma.order.update({ where: { id: orderId }, data: { feePaidAt: new Date() } });
+    const admin = await adminAgent(server, prisma);
+    const paid = await admin.post(`/api/admin/masters/${master.id}/subscription`).send({ amount: 100_000 });
+    expect(paid.status).toBe(200);
     const complained = await customer.agent
       .post(`/api/orders/${orderId}/complaint`)
       .send({ text: 'Usta kech keldi' });
@@ -242,7 +236,6 @@ describe('delete account', () => {
     expect((await remove(customer.agent)).status).toBe(204);
     const gone = await master.agent.post('/api/auth/delete-account').send({ password: masterA.password });
     expect(gone.status).toBe(204);
-    const admin = await adminAgent(server, prisma);
     const deleted = (id: number) => ({ id, fullName: DELETED_NAME, phone: null });
 
     const list = await admin.get('/api/admin/orders');
@@ -252,7 +245,7 @@ describe('delete account', () => {
     expect(detail.body.order).toMatchObject({ customer: deleted(customer.id), master: deleted(master.id) });
     const payments = await admin.get('/api/admin/payments');
     expect(payments.status).toBe(200);
-    expect(payments.body.masters[0].master).toEqual(deleted(master.id));
+    expect(payments.body.payments[0].master).toEqual(deleted(master.id));
     const complaints = await admin.get('/api/admin/complaints');
     expect(complaints.status).toBe(200);
     expect(complaints.body.complaints[0]).toMatchObject({

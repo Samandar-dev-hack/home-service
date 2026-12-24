@@ -12,6 +12,7 @@ const AMOUNT_MIN = 1000;
 const AMOUNT_MAX = 50_000_000;
 const AMOUNT_STEP = 1000;
 const QUERY_MAX = 50;
+const SUBSCRIPTION_AMOUNT_MAX = 10_000_000;
 
 export type PriceInput = { priceKind: PriceKind; amount: number | null; active: boolean };
 export type MasterInput = {
@@ -58,6 +59,18 @@ export function parseMasterId(body: unknown): number {
   const masterId = asRecord(body).masterId;
   if (!isDbId(masterId)) throw httpError('BAD_REQUEST');
   return masterId;
+}
+
+export function parseSubscriptionAmount(body: unknown): number {
+  const amount = asRecord(body).amount;
+  if (
+    typeof amount !== 'number' ||
+    !Number.isInteger(amount) ||
+    amount < 0 ||
+    amount > SUBSCRIPTION_AMOUNT_MAX
+  )
+    throw masterError('SUBSCRIPTION_AMOUNT_INVALID');
+  return amount;
 }
 
 function isAmount(value: unknown): value is number {

@@ -152,8 +152,8 @@ describe('new orders for an approved master', () => {
     master({
       [AVAILABLE]: {
         orders: [
-          availableOrder({ id: 9, urgent: true, total: 78000, distanceKm: null }),
-          availableOrder({ id: 7, serviceKey: 'elektrLamp', total: 100000, districtId: 12, distanceKm: 12 }),
+          availableOrder({ id: 9, urgent: true, distanceKm: null }),
+          availableOrder({ id: 7, serviceKey: 'elektrLamp', districtId: 12, distanceKm: 12 }),
         ],
       },
     });
@@ -165,7 +165,7 @@ describe('new orders for an approved master', () => {
     expect(first).toHaveTextContent('Chilonzor');
     expect(first).toHaveTextContent('Bugun');
     expect(first).not.toHaveTextContent('km');
-    expect(first.textContent?.replace(/ /g, ' ')).toContain("78 000 so'm");
+    expect(first).not.toHaveTextContent("so'm");
     const second = screen.getByRole('link', { name: /Chiroq yoki qandil/ });
     expect(second).toHaveTextContent('~12 km');
     expect(second).toHaveTextContent('Yunusobod');
@@ -352,25 +352,20 @@ describe("the master's own orders", () => {
     expect(screen.queryByRole('link', { name: /taksi/ })).not.toBeInTheDocument();
   });
 
-  it('shows the finish form right away on an accepted order, with the payment method', async () => {
-    master({ 'GET /master/orders/9': { order: masterOrder({ paymentMethod: 'CARD' }) } });
+  it('shows the finish form right away on an accepted order, with the price field and no payment method', async () => {
+    master({ 'GET /master/orders/9': { order: masterOrder() } });
     renderAt('/usta/buyurtmalar/9');
     expect(await screen.findByRole('button', { name: 'Tugatdim' })).toBeInTheDocument();
-    expect(screen.getByText("To'lov").nextElementSibling).toHaveTextContent('Karta');
+    expect(screen.queryByText("To'lov")).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Voz kechish' })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Ish narxi, so'm")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Ish narxi, so'm")).toBeInTheDocument();
+    expect(screen.getByRole('main').textContent).not.toMatch(/Jami|Ko'rik/);
     expect(screen.queryByRole('button', { name: "Yo'lga chiqdim" })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ishni boshladim' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /daqiqa/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Qabul qilaman' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Rad etaman' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Smeta' })).not.toBeInTheDocument();
-  });
-
-  it('shows cash as the payment method', async () => {
-    master({ 'GET /master/orders/9': { order: masterOrder() } });
-    renderAt('/usta/buyurtmalar/9');
-    expect((await screen.findByText("To'lov")).nextElementSibling).toHaveTextContent('Naqd');
   });
 
   it('finishes with a note and a formatted materials amount', async () => {
@@ -380,12 +375,14 @@ describe("the master's own orders", () => {
         json(200, {
           order: masterOrder({
             status: 'DONE_BY_MASTER',
+            finalPrice: 80000,
             materialsAmount: 25000,
             masterNote: 'Rozetka almashdi',
           }),
         }),
     });
     renderAt('/usta/buyurtmalar/9');
+    await user.type(await screen.findByLabelText("Ish narxi, so'm"), '80000');
     const amount = await screen.findByLabelText("Material summasi, so'm (ixtiyoriy)");
     await user.type(amount, '25a000');
     expect(amount).toHaveDisplayValue(/^25\s000$/);
@@ -395,20 +392,36 @@ describe("the master's own orders", () => {
     expect(bodyOf(calls(fetchMock, 'POST', '/master/orders/9/finish')[0])).toEqual({
       note: 'Rozetka almashdi',
       materialsAmount: 25000,
+      amount: 80000,
     });
+    expect(screen.getByText(/Ish narxi: 80.000 so'm/)).toBeInTheDocument();
     expect(screen.getByText('Holat: Usta tugatdi')).toBeInTheDocument();
     expect(screen.getByText(/Material: 25.000 so'm/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Voz kechish' })).not.toBeInTheDocument();
   });
 
-  it('finishes without the optional fields', async () => {
+  it('finishes with only the price when the optional fields are empty', async () => {
     master({
       'GET /master/orders/9': { order: masterOrder() },
       'POST /master/orders/9/finish': () => json(200, { order: masterOrder({ status: 'DONE_BY_MASTER' }) }),
     });
     renderAt('/usta/buyurtmalar/9');
+    await user.type(await screen.findByLabelText("Ish narxi, so'm"), '60000');
+    await user.click(screen.getByRole('button', { name: 'Tugatdim' }));
+    await screen.findByText('Mijoz ishni tasdiqlashi kutilmoqda');
+    expect(bodyOf(calls(fetchMock, 'POST', '/master/orders/9/finish')[0])).toEqual({ amount: 60000 });
+  });
+
+  it('finishes a free warranty order without asking the price', async () => {
+    master({
+      'GET /master/orders/9': { order: masterOrder({ warrantyOf: 4 }) },
+      'POST /master/orders/9/finish': () =>
+        json(200, { order: masterOrder({ warrantyOf: 4, status: 'DONE_BY_MASTER' }) }),
+    });
+    renderAt('/usta/buyurtmalar/9');
     await user.click(await screen.findByRole('button', { name: 'Tugatdim' }));
     await screen.findByText('Mijoz ishni tasdiqlashi kutilmoqda');
+    expect(screen.queryByLabelText("Ish narxi, so'm")).not.toBeInTheDocument();
     expect(bodyOf(calls(fetchMock, 'POST', '/master/orders/9/finish')[0])).toEqual({});
   });
 
@@ -444,7 +457,8 @@ describe("the master's own orders", () => {
       },
     });
     renderAt('/usta/buyurtmalar/9');
-    await user.click(await screen.findByRole('button', { name: 'Tugatdim' }));
+    await user.type(await screen.findByLabelText("Ish narxi, so'm"), '60000');
+    await user.click(screen.getByRole('button', { name: 'Tugatdim' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "Buyurtma holati o'zgargan. Sahifani yangilang",
     );
@@ -485,69 +499,11 @@ describe('master profile', () => {
     expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
   });
 
-  it('saves the payout card with the districts and the about text', async () => {
-    let profile = masterProfile();
-    master({
-      'GET /master/profile': () => json(200, { profile }),
-      'PUT /master/profile': (init: RequestInit | undefined) => {
-        profile = { ...profile, ...(bodyOf(init!) as Partial<MasterProfile>) };
-        return json(200, { profile });
-      },
-    });
+  it('has no payout card form', async () => {
+    master({});
     renderAt('/usta/profil');
-    const card = await screen.findByLabelText("To'lov kartasi");
-    expect(card).toHaveValue('');
-    expect(card).toHaveAccessibleDescription(
-      "Karta bilan to'laydigan mijozlarga shu raqam ko'rsatiladi. 16 ta raqam",
-    );
-    const form = card.closest('form')!;
-    await user.type(card, '8600-1234-5678-9012');
-    expect(card).toHaveValue('8600 1234 5678 9012');
-    await user.click(within(form).getByRole('button', { name: 'Saqlash' }));
-    expect(await within(form).findByText('Saqlandi')).toBeInTheDocument();
-    expect(bodyOf(calls(fetchMock, 'PUT', '/master/profile')[0])).toEqual({
-      districtIds: [2],
-      about: '10 yillik tajriba',
-      payoutCard: '8600123456789012',
-    });
-  });
-
-  it('asks for all 16 digits and removes the card when the field is cleared', async () => {
-    master(
-      { 'PUT /master/profile': () => json(200, { profile: masterProfile() }) },
-      masterProfile({ payoutCard: '8600123456789012' }),
-    );
-    renderAt('/usta/profil');
-    const card = await screen.findByLabelText("To'lov kartasi");
-    expect(card).toHaveValue('8600 1234 5678 9012');
-    const form = card.closest('form')!;
-    await user.clear(card);
-    await user.type(card, '860012345678901');
-    await user.click(within(form).getByRole('button', { name: 'Saqlash' }));
-    expect(within(form).getByRole('alert')).toHaveTextContent(
-      "Karta raqami 16 ta raqamdan iborat bo'lishi kerak",
-    );
-    expect(card).toHaveAttribute('aria-invalid', 'true');
-    expect(calls(fetchMock, 'PUT', '/master/profile')).toHaveLength(0);
-    await user.clear(card);
-    await user.click(within(form).getByRole('button', { name: 'Saqlash' }));
-    await waitFor(() => expect(calls(fetchMock, 'PUT', '/master/profile')).toHaveLength(1));
-    expect(bodyOf(calls(fetchMock, 'PUT', '/master/profile')[0])).toEqual({
-      districtIds: [2],
-      about: '10 yillik tajriba',
-      payoutCard: null,
-    });
-  });
-
-  it('shows the server answer when the card is refused', async () => {
-    master({ 'PUT /master/profile': () => json(400, { code: 'CARD_INVALID', message: 'x' }) });
-    renderAt('/usta/profil');
-    const card = await screen.findByLabelText("To'lov kartasi");
-    await user.type(card, '8600123456789012');
-    await user.click(within(card.closest('form')!).getByRole('button', { name: 'Saqlash' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      "Karta raqami 16 ta raqamdan iborat bo'lishi kerak",
-    );
+    expect(await screen.findByRole('link', { name: "Ish hududini o'zgartirish" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("To'lov kartasi")).not.toBeInTheDocument();
   });
 });
 
@@ -598,21 +554,17 @@ describe('the final price of the master', () => {
   const fromOrder = (overrides: Partial<MasterOrder> = {}) =>
     masterOrder({
       serviceKey: 'elektrLine',
-      priceKind: 'FROM',
-      baseAmount: 150000,
-      total: 150000,
       ...overrides,
     });
 
-  it('finishes a FROM order with the final price and the materials', async () => {
+  it('finishes an order with the final price and the materials', async () => {
     master({
       'GET /master/orders/9': { order: fromOrder() },
       'POST /master/orders/9/finish': () =>
         json(200, {
           order: fromOrder({
             status: 'DONE_BY_MASTER',
-            baseAmount: 320000,
-            total: 320000,
+            finalPrice: 320000,
             materialsAmount: 40000,
           }),
         }),
@@ -636,7 +588,7 @@ describe('the final price of the master', () => {
 
   it('checks the final price before sending anything', async () => {
     master({
-      'GET /master/orders/9': { order: fromOrder({ priceKind: 'ON_SITE', serviceKey: 'elektrOther' }) },
+      'GET /master/orders/9': { order: fromOrder({ serviceKey: 'elektrOther' }) },
     });
     renderAt('/usta/buyurtmalar/9');
     const price = await screen.findByLabelText("Ish narxi, so'm");
@@ -662,7 +614,7 @@ describe('the final price of the master', () => {
 
   it('accepts the lowest and the highest price', async () => {
     master({
-      'GET /master/orders/9': { order: fromOrder({ priceKind: 'ON_SITE', serviceKey: 'elektrOther' }) },
+      'GET /master/orders/9': { order: fromOrder({ serviceKey: 'elektrOther' }) },
       'POST /master/orders/9/finish': () => json(200, { order: fromOrder({ status: 'DONE_BY_MASTER' }) }),
     });
     renderAt('/usta/buyurtmalar/9');
@@ -672,19 +624,17 @@ describe('the final price of the master', () => {
     expect(bodyOf(calls(fetchMock, 'POST', '/master/orders/9/finish')[0])).toEqual({ amount: 50000000 });
   });
 
-  it('reminds about the urgent surcharge on an urgent order', async () => {
-    master({ 'GET /master/orders/9': { order: fromOrder({ urgent: true }) } });
+  it('asks the price for a fixed price order too', async () => {
+    master({
+      'GET /master/orders/9': { order: masterOrder() },
+    });
     renderAt('/usta/buyurtmalar/9');
-    expect(await screen.findByLabelText("Ish narxi, so'm")).toHaveAccessibleDescription(
-      /Shoshilinch buyurtma: mijozga \+30% ustama qo'shiladi/,
+    await user.click(await screen.findByRole('button', { name: 'Tugatdim' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Ish narxini yozing');
+    expect(screen.getByLabelText("Ish narxi, so'm")).toHaveAccessibleDescription(
+      'Mijoz bilan kelishilgan yakuniy ish narxi. Material alohida',
     );
-  });
-
-  it('asks no price for a fixed price order', async () => {
-    master({ 'GET /master/orders/9': { order: masterOrder() } });
-    renderAt('/usta/buyurtmalar/9');
-    expect(await screen.findByRole('button', { name: 'Tugatdim' })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Ish narxi, so'm")).not.toBeInTheDocument();
+    expect(calls(fetchMock, 'POST', '/master/orders/9/finish')).toHaveLength(0);
   });
 });
 

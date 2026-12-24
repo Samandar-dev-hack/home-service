@@ -4,6 +4,9 @@
 
 ## 2026-12-24
 
+- Samandar: pul faqat ustalardan — oylik abonement; mijozga narx va to'lov tanlovi yo'q, narxni usta joyida aytadi.
+  15% ulush va qarz o'rniga abonement (admin «+1 oy»), abonementsiz usta yangi ishlarni ko'rmaydi; «Kafel va hammom»
+  ga 6 ta o'rnatish xizmati. API 350 test, web 530 test, build; brauzerda mijoz kafel va buyurtma sahifasi tekshirildi.
 - Samandar: ikkita admin panel (ustalar `panel.` manzilida, qolgani asosiy saytda) — bittaga birlashtirildi. Ustalar
   sahifalari asosiy saytning `/admin/ustalar` qismida, yon menyuda «Ustalar»; `panel.` manzilidagi admin asosiy saytga
   o'tkaziladi. Web: typecheck, 547 test; brauzerda kompyuter, telefon va panel yo'naltirishi tekshirildi.

@@ -18,19 +18,17 @@ describe('my orders', () => {
     fetchMock = stubFetch();
   });
 
-  it('lists orders as cards with service, status, date and total', async () => {
+  it('lists orders as cards with service, status, date and the final price once known', async () => {
     mockApi(fetchMock, {
       'GET /orders': {
         orders: [
-          orderDetail({ id: 9, status: 'ACCEPTED', urgent: true, surcharge: 18000, total: 78000 }),
+          orderDetail({ id: 9, status: 'ACCEPTED', urgent: true }),
           orderDetail({
             id: 7,
             serviceKey: 'santexnikaLeak',
             category: 'santexnika',
-            priceKind: 'FROM',
-            baseAmount: 120000,
-            total: 120000,
-            status: 'CANCELLED',
+            status: 'CONFIRMED',
+            finalPrice: 120000,
           }),
         ],
       },
@@ -43,11 +41,11 @@ describe('my orders', () => {
     expect(first).toHaveTextContent('Usta qabul qildi');
     expect(first).toHaveTextContent('Shoshilinch');
     expect(first).toHaveTextContent('16-dek, 2026');
-    expect(first.textContent?.replace(/ /g, ' ')).toContain("78 000 so'm");
+    expect(first).not.toHaveTextContent("so'm");
     const second = screen.getByRole('link', { name: /Quvur oqishi/ });
     expect(second).toHaveAttribute('href', '/mijoz/buyurtmalar/7');
-    expect(second).toHaveTextContent('Bekor qilindi');
-    expect(second.textContent?.replace(/ /g, ' ')).toContain("120 000 so'mdan");
+    expect(second).toHaveTextContent('Tasdiqlandi');
+    expect(second.textContent?.replace(/\s/g, ' ')).toContain("120 000 so'm");
   });
 
   it('invites to choose a service when there are no orders', async () => {
@@ -73,7 +71,7 @@ describe('order status page', () => {
         order: orderDetail({
           status: 'ACCEPTED',
           events: events('NEW', 'ACCEPTED'),
-          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false, payoutCard: null },
+          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
         }),
       },
     });
@@ -98,19 +96,15 @@ describe('order status page', () => {
     expect(screen.getByRole('button', { name: 'Buyurtmani bekor qilish' })).toBeInTheDocument();
   });
 
-  it('shows the price, address, problem and photos', async () => {
+  it('shows no price before the master names it, the address, problem and photos', async () => {
     mockApi(fetchMock, {
       'GET /orders/9': {
-        order: orderDetail({ urgent: true, surcharge: 18000, total: 78000, photos: [{ id: 1 }, { id: 2 }] }),
+        order: orderDetail({ urgent: true, photos: [{ id: 1 }, { id: 2 }] }),
       },
     });
     renderAt('/mijoz/buyurtmalar/9');
-    const price = await screen.findByRole('region', { name: 'Narx' });
-    const text = price.textContent?.replace(/ /g, ' ');
-    expect(text).toContain("Ish haqi60 000 so'm");
-    expect(text).toContain("Shoshilinch ustama (+30%)+18 000 so'm");
-    expect(text).toContain("Jami78 000 so'm");
-    expect(text).toContain("Material alohida to'lanadi");
+    expect(await screen.findByText("Narxni usta joyida, ishni ko'rib aytadi")).toBeInTheDocument();
+    expect(screen.getByRole('main').textContent).not.toMatch(/so'm|30%|Jami/);
     expect(await screen.findByText('Chilonzor, Bunyodkor 12, 5-xonadon')).toBeInTheDocument();
     expect(screen.getByText('Rozetka uchqun chiqaryapti')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '1-rasm' })).toHaveAttribute('src', '/api/orders/9/photos/1');
@@ -224,7 +218,7 @@ describe('confirming the finished work', () => {
     const done = orderDetail({
       status: 'DONE_BY_MASTER',
       events: events('NEW', 'ACCEPTED', 'DONE_BY_MASTER'),
-      master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false, payoutCard: null },
+      master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
       canCancel: false,
       canConfirm: true,
       materialsAmount: 25000,
@@ -353,73 +347,28 @@ describe('work photos for the customer', () => {
   });
 });
 
-describe('paying the master by card', () => {
+describe('final price', () => {
   beforeEach(() => {
     fetchMock = stubFetch();
   });
 
-  const jasur = (payoutCard: string | null, phone: string | null = '+998901112233') => ({
-    fullName: 'Jasur Karimov',
-    phone,
-    verified: false,
-    payoutCard,
-  });
-
-  it("shows the master's card in groups of four and copies it", async () => {
+  it('shows the price the master wrote once the work is done, and no card or payment method', async () => {
     mockApi(fetchMock, {
       'GET /orders/9': {
         order: orderDetail({
-          status: 'ACCEPTED',
-          paymentMethod: 'CARD',
-          events: events('NEW', 'ACCEPTED'),
-          master: jasur('8600123456789012'),
+          status: 'DONE_BY_MASTER',
+          finalPrice: 180000,
+          canConfirm: true,
+          events: events('NEW', 'ACCEPTED', 'DONE_BY_MASTER'),
+          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
         }),
       },
     });
     renderAt('/mijoz/buyurtmalar/9');
-    expect(await screen.findByText('Ustaning kartasi')).toBeInTheDocument();
-    expect(screen.getByText('8600 1234 5678 9012')).toBeInTheDocument();
-    expect(
-      screen.getByText("Ish tugagach shu kartaga Click, Payme yoki bank ilovasi orqali o'tkazing"),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Nusxalash' }));
-    expect(await screen.findByRole('button', { name: 'Nusxalandi' })).toBeInTheDocument();
-    expect(await navigator.clipboard.readText()).toBe('8600123456789012');
-  });
-
-  it('says the master will tell the card when none is saved', async () => {
-    mockApi(fetchMock, {
-      'GET /orders/9': {
-        order: orderDetail({ status: 'ACCEPTED', paymentMethod: 'CARD', master: jasur(null) }),
-      },
-    });
-    renderAt('/mijoz/buyurtmalar/9');
-    expect(await screen.findByText('Karta raqamini usta aytadi')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Nusxalash' })).not.toBeInTheDocument();
-  });
-
-  it('shows no card for cash or while the master phone is hidden', async () => {
-    mockApi(fetchMock, {
-      'GET /orders/9': {
-        order: orderDetail({ status: 'ACCEPTED', master: jasur('8600123456789012') }),
-      },
-      'GET /orders/8': {
-        order: orderDetail({
-          id: 8,
-          status: 'ACCEPTED',
-          paymentMethod: 'CARD',
-          master: jasur('8600123456789012', null),
-        }),
-      },
-    });
-    renderAt('/mijoz/buyurtmalar/9');
-    await screen.findByText('Jasur Karimov');
+    const report = await screen.findByRole('region', { name: 'Usta hisoboti' });
+    expect(report.textContent?.replace(/\s/g, ' ')).toContain("Ish narxi: 180 000 so'm");
+    expect(screen.queryByText("Narxni usta joyida, ishni ko'rib aytadi")).not.toBeInTheDocument();
     expect(screen.queryByText('Ustaning kartasi')).not.toBeInTheDocument();
-    expect(screen.queryByText('8600 1234 5678 9012')).not.toBeInTheDocument();
-    cleanup();
-    renderAt('/mijoz/buyurtmalar/8');
-    await screen.findByText('Jasur Karimov');
-    expect(screen.queryByText('Ustaning kartasi')).not.toBeInTheDocument();
-    expect(screen.queryByText('Karta raqamini usta aytadi')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Naqd|Karta/)).not.toBeInTheDocument();
   });
 });

@@ -10,7 +10,7 @@ const user = userEvent.setup();
 
 const DAY = 24 * 3_600_000;
 
-const jasur = { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true, payoutCard: null };
+const jasur = { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true };
 
 function confirmed(overrides: Partial<OrderDetail> = {}): OrderDetail {
   return orderDetail({
@@ -174,8 +174,6 @@ describe('calling the master back under warranty', () => {
       id: 15,
       status: 'ACCEPTED',
       warrantyOf: 9,
-      baseAmount: 0,
-      total: 0,
       description: 'Rozetka yana qizidi',
       master: jasur,
     });
@@ -210,7 +208,7 @@ describe('calling the master back under warranty', () => {
   it('marks a warranty order, links the original and shows it as free', async () => {
     mockApi(fetchMock, {
       'GET /orders/15': {
-        order: orderDetail({ id: 15, status: 'NEW', warrantyOf: 9, baseAmount: 0, total: 0 }),
+        order: orderDetail({ id: 15, status: 'NEW', warrantyOf: 9 }),
       },
     });
     renderAt('/mijoz/buyurtmalar/15');
@@ -220,7 +218,7 @@ describe('calling the master back under warranty', () => {
       '/mijoz/buyurtmalar/9',
     );
     expect(screen.getByText('Bepul — kafolat')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Narx' })).not.toBeInTheDocument();
+    expect(screen.queryByText("Narxni usta joyida, ishni ko'rib aytadi")).not.toBeInTheDocument();
   });
 
   it('links the open warranty call instead of the button', async () => {
@@ -240,12 +238,12 @@ describe('calling the master back under warranty', () => {
   });
 });
 
-describe('my orders list after the quote and under warranty', () => {
+describe('my orders list with the final price and under warranty', () => {
   beforeEach(() => {
     fetchMock = stubFetch();
   });
 
-  it('shows an approved quote as an exact price and a warranty order as free', async () => {
+  it('shows the price the master wrote and a warranty order as free', async () => {
     mockApi(fetchMock, {
       'GET /orders': {
         orders: [
@@ -253,13 +251,10 @@ describe('my orders list after the quote and under warranty', () => {
             id: 7,
             serviceKey: 'santexnikaLeak',
             category: 'santexnika',
-            priceKind: 'FROM',
-            baseAmount: 320000,
-            total: 320000,
+            finalPrice: 320000,
             status: 'DONE_BY_MASTER',
-            quote: { amount: 320000, note: 'Quvur', status: 'APPROVED', sentAt: '2026-12-16T10:00:00Z' },
           }),
-          orderDetail({ id: 15, warrantyOf: 9, baseAmount: 0, total: 0, status: 'ACCEPTED' }),
+          orderDetail({ id: 15, warrantyOf: 9, status: 'ACCEPTED' }),
         ],
       },
     });

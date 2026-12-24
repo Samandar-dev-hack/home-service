@@ -1,4 +1,4 @@
-import { PaymentMethod, TimeSlot } from '@prisma/client';
+import { TimeSlot } from '@prisma/client';
 import { AddressInput, parseAddress } from '../addresses/address.dto';
 import { httpError } from '../common/http-errors';
 import { asRecord, isDbId, isPresent, isText } from '../common/parse';
@@ -33,7 +33,6 @@ export type OrderInput = {
   visitStart: Date | null;
   clientKey: string;
   phone: string | null;
-  paymentMethod: PaymentMethod;
   place: PlaceInput;
 };
 
@@ -119,8 +118,6 @@ export function parseOrder(body: unknown, now: Date): OrderInput {
     throw httpError('BAD_REQUEST');
   }
   const phone = parsePhone(raw.phone);
-  const paymentMethod = raw.paymentMethod ?? 'CASH';
-  if (paymentMethod !== 'CASH' && paymentMethod !== 'CARD') throw httpError('BAD_REQUEST');
   return {
     serviceKey,
     description,
@@ -129,7 +126,6 @@ export function parseOrder(body: unknown, now: Date): OrderInput {
     visitStart,
     clientKey,
     phone,
-    paymentMethod,
     place: parsePlace(raw),
   };
 }

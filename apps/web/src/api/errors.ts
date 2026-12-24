@@ -38,7 +38,6 @@ export const errorCodes = [
   'DISTRICTS_INVALID',
   'RELEASE_REASON_REQUIRED',
   'MATERIALS_INVALID',
-  'CARD_INVALID',
   'MASTER_NOT_ELIGIBLE',
   'PRICE_INVALID',
   'QUOTE_INVALID',
@@ -52,9 +51,7 @@ export const errorCodes = [
   'WARRANTY_INVALID',
   'WARRANTY_NOT_ALLOWED',
   'WARRANTY_EXISTS',
-  'FEE_NOT_APPLICABLE',
   'ACCOUNT_HAS_ACTIVE_ORDERS',
-  'ACCOUNT_HAS_UNPAID_FEES',
   'ACCOUNT_SUSPENDED',
   'PASSWORD_WRONG',
   'PASSWORD_SAME',
@@ -64,9 +61,10 @@ export const errorCodes = [
   'MASTER_NOT_ACTIVE',
   'MASTER_NOT_SUSPENDED',
   'REASON_INVALID',
-  'DEBT_LIMIT_REACHED',
-  'MASTER_DEBT_LIMIT',
   'PAID_AMOUNT_INVALID',
+  'SUBSCRIPTION_REQUIRED',
+  'MASTER_SUBSCRIPTION_REQUIRED',
+  'SUBSCRIPTION_AMOUNT_INVALID',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

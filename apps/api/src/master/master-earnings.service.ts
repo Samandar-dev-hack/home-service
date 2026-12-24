@@ -7,15 +7,9 @@ export type EarningOrder = {
   confirmedAt: string | null;
   workAmount: number;
   materialsAmount: number | null;
-  platformFee: number;
-  net: number;
-  feePaid: boolean;
 };
 
-export type Earnings = {
-  orders: EarningOrder[];
-  totals: { work: number; fees: number; net: number; unpaidFees: number };
-};
+export type Earnings = { orders: EarningOrder[]; totals: { work: number } };
 
 @Injectable()
 export class MasterEarningsService {
@@ -32,34 +26,17 @@ export class MasterEarningsService {
         baseAmount: true,
         surcharge: true,
         materialsAmount: true,
-        platformFee: true,
-        feePaidAt: true,
       },
     });
-    const orders = rows.map((row): EarningOrder => {
-      const workAmount = row.baseAmount + row.surcharge;
-      const platformFee = row.platformFee ?? 0;
-      return {
+    const orders = rows.map(
+      (row): EarningOrder => ({
         id: row.id,
         serviceKey: row.serviceKey,
         confirmedAt: row.confirmedAt ? row.confirmedAt.toISOString() : null,
-        workAmount,
+        workAmount: row.baseAmount + row.surcharge,
         materialsAmount: row.materialsAmount,
-        platformFee,
-        net: workAmount - platformFee,
-        feePaid: row.feePaidAt !== null,
-      };
-    });
-    const sum = (pick: (order: EarningOrder) => number) =>
-      orders.reduce((total, order) => total + pick(order), 0);
-    return {
-      orders,
-      totals: {
-        work: sum((order) => order.workAmount),
-        fees: sum((order) => order.platformFee),
-        net: sum((order) => order.net),
-        unpaidFees: sum((order) => (order.feePaid ? 0 : order.platformFee)),
-      },
-    };
+      }),
+    );
+    return { orders, totals: { work: orders.reduce((total, order) => total + order.workAmount, 0) } };
   }
 }

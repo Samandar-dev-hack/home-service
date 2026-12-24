@@ -1,104 +1,59 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { httpError } from '../common/http-errors';
-import { debtLimit, toDebt } from '../master/debt';
-import { orderError } from '../orders/order.errors';
-import { FEE_WHERE, UNPAID_FEE_WHERE } from '../orders/pricing';
-import { PrismaService } from '../prisma/prisma.service';
+import { Injectable } from '@nestjs/common';
 import { PERSON_SELECT, Person, toPerson } from '../common/person';
+import { PrismaService } from '../prisma/prisma.service';
 
-export type PaymentOrder = {
+const LIST_LIMIT = 200;
+const TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1000;
+
+export type SubscriptionPaymentRow = {
   id: number;
-  serviceKey: string;
-  confirmedAt: string | null;
-  workAmount: number;
-  platformFee: number;
-  feePaidAt: string | null;
-};
-
-export type MasterPayments = {
   master: Person;
-  unpaidTotal: number;
-  limit: number;
-  blocked: boolean;
-  orders: PaymentOrder[];
+  amount: number;
+  startsAt: string;
+  endsAt: string;
+  createdAt: string;
 };
 
-type MasterFees = Pick<MasterPayments, 'master' | 'unpaidTotal' | 'orders'>;
+export type SubscriptionPayments = { payments: SubscriptionPaymentRow[]; monthTotal: number };
 
-export type FeeMark = { id: number; platformFee: number; feePaidAt: string | null };
-
-export { FEE_WHERE, UNPAID_FEE_WHERE };
-
-export function parseUnpaid(value: unknown): boolean {
-  if (value === undefined) return false;
-  if (value === '1') return true;
-  throw httpError('BAD_REQUEST');
+export function tashkentMonthStart(now: Date): Date {
+  const local = new Date(now.getTime() + TASHKENT_OFFSET_MS);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - TASHKENT_OFFSET_MS);
 }
 
 @Injectable()
 export class AdminPaymentsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(unpaidOnly: boolean): Promise<MasterPayments[]> {
-    const rows = await this.prisma.order.findMany({
-      where: unpaidOnly ? UNPAID_FEE_WHERE : FEE_WHERE,
-      orderBy: [{ confirmedAt: 'desc' }, { id: 'desc' }],
-      select: {
-        id: true,
-        serviceKey: true,
-        confirmedAt: true,
-        baseAmount: true,
-        surcharge: true,
-        platformFee: true,
-        feePaidAt: true,
-        master: { select: PERSON_SELECT },
-      },
-    });
-    const byMaster = new Map<number, MasterFees>();
-    for (const row of rows) {
-      if (!row.master) continue;
-      const entry = byMaster.get(row.master.id) ?? {
-        master: toPerson(row.master),
-        unpaidTotal: 0,
-        orders: [],
-      };
-      const platformFee = row.platformFee ?? 0;
-      entry.orders.push({
-        id: row.id,
-        serviceKey: row.serviceKey,
-        confirmedAt: row.confirmedAt ? row.confirmedAt.toISOString() : null,
-        workAmount: row.baseAmount + row.surcharge,
-        platformFee,
-        feePaidAt: row.feePaidAt ? row.feePaidAt.toISOString() : null,
-      });
-      if (!row.feePaidAt) entry.unpaidTotal += platformFee;
-      byMaster.set(row.master.id, entry);
-    }
-    const limit = debtLimit();
-    return [...byMaster.values()]
-      .sort((a, b) => b.unpaidTotal - a.unpaidTotal || a.master.fullName.localeCompare(b.master.fullName))
-      .map(({ master, unpaidTotal, orders }) => {
-        const { blocked } = toDebt(unpaidTotal, limit);
-        return { master, unpaidTotal, limit, blocked, orders };
-      });
-  }
-
-  async markPaid(id: number): Promise<FeeMark> {
-    const order = await this.prisma.order.findUnique({
-      where: { id },
-      select: { status: true, platformFee: true },
-    });
-    if (!order) throw new NotFoundException();
-    if (order.status !== 'CONFIRMED' || !order.platformFee) throw orderError('FEE_NOT_APPLICABLE');
-    await this.prisma.order.updateMany({ where: { id, feePaidAt: null }, data: { feePaidAt: new Date() } });
-    const marked = await this.prisma.order.findUniqueOrThrow({
-      where: { id },
-      select: { id: true, platformFee: true, feePaidAt: true },
-    });
+  async list(now = new Date()): Promise<SubscriptionPayments> {
+    const [rows, month] = await Promise.all([
+      this.prisma.subscriptionPayment.findMany({
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: LIST_LIMIT,
+        select: {
+          id: true,
+          amount: true,
+          startsAt: true,
+          endsAt: true,
+          createdAt: true,
+          master: { select: PERSON_SELECT },
+        },
+      }),
+      this.prisma.subscriptionPayment.aggregate({
+        where: { createdAt: { gte: tashkentMonthStart(now) } },
+        _sum: { amount: true },
+      }),
+    ]);
     return {
-      id: marked.id,
-      platformFee: marked.platformFee ?? 0,
-      feePaidAt: marked.feePaidAt ? marked.feePaidAt.toISOString() : null,
+      payments: rows.map((row) => ({
+        id: row.id,
+        master: toPerson(row.master),
+        amount: row.amount,
+        startsAt: row.startsAt.toISOString(),
+        endsAt: row.endsAt.toISOString(),
+        createdAt: row.createdAt.toISOString(),
+      })),
+      monthTotal: month._sum.amount ?? 0,
     };
   }
 }

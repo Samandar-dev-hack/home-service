@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MasterStatus, OrderStatus, Prisma, PriceKind } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { masterDebt } from './debt';
+import { isSubscribed } from './subscription';
 import { distanceKm } from './distance';
 import {
   ACTIVE_STATUSES,
@@ -25,8 +25,6 @@ import {
   toMasterOrder,
   toMasterSummary,
 } from './master.view';
-
-const QUOTED: readonly PriceKind[] = ['FROM', 'ON_SITE'];
 
 type Transition = {
   from: OrderStatus;
@@ -55,7 +53,7 @@ export class MasterOrdersService {
 
   async available(userId: number, location: Location): Promise<AvailableOrder[]> {
     const access = await this.approvedAccess(userId);
-    if ((await masterDebt(this.prisma, userId)).blocked) return [];
+    if (!isSubscribed(access.subscribedUntil)) return [];
     const orders = await this.prisma.order.findMany({
       where: availableWhere(access),
       include: AVAILABLE_INCLUDE,
@@ -79,15 +77,15 @@ export class MasterOrdersService {
     });
     if (!visible) throw new NotFoundException();
     await this.prisma.$transaction(async (tx) => {
-      const [locked] = await tx.$queryRaw<{ status: MasterStatus }[]>`
-        SELECT "status" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
+      const [locked] = await tx.$queryRaw<{ status: MasterStatus; subscribedUntil: Date | null }[]>`
+        SELECT "status", "subscribedUntil" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
       if (locked?.status !== 'APPROVED') throw masterError('MASTER_NOT_APPROVED');
       const current = await tx.order.findUnique({
         where: { id: orderId },
         select: { masterId: true, status: true },
       });
       if (current?.masterId === userId && current.status === 'ACCEPTED') return;
-      if ((await masterDebt(tx, userId)).blocked) throw masterError('DEBT_LIMIT_REACHED');
+      if (!isSubscribed(locked.subscribedUntil)) throw masterError('SUBSCRIPTION_REQUIRED');
       const active = await tx.order.count({
         where: { masterId: userId, status: { in: [...ACTIVE_STATUSES] } },
       });
@@ -119,22 +117,22 @@ export class MasterOrdersService {
   async finish(userId: number, orderId: number, body: unknown): Promise<MasterOrder> {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, masterId: userId },
-      select: { priceKind: true, urgent: true },
+      select: { warrantyOfId: true },
     });
     if (!order) throw new NotFoundException();
     const { note, materialsAmount, amount } = parseFinish(body);
-    const quoted = QUOTED.includes(order.priceKind);
-    if (quoted && amount === null) throw masterError('QUOTE_INVALID');
+    const warranty = order.warrantyOfId !== null;
+    if (!warranty && amount === null) throw masterError('QUOTE_INVALID');
     const price =
-      quoted && amount !== null
-        ? {
-            ...priceOrder('FIXED', amount, order.urgent),
+      warranty || amount === null
+        ? {}
+        : {
+            ...priceOrder('FIXED', amount),
             quoteAmount: amount,
             quoteNote: note ?? '',
             quoteStatus: 'APPROVED' as const,
             quoteSentAt: new Date(),
-          }
-        : {};
+          };
     await this.transition(userId, orderId, {
       from: 'ACCEPTED',
       data: { status: 'DONE_BY_MASTER', doneAt: new Date(), masterNote: note, materialsAmount, ...price },

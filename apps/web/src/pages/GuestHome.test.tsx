@@ -26,12 +26,7 @@ function signsInAs(who: SessionUser, path: 'register' | 'login') {
 function serviceTexts(category: string) {
   return within(screen.getByRole('list', { name: category }))
     .getAllByRole('link')
-    .map((link) =>
-      `${link.querySelector('[data-name]')?.textContent ?? ''}${link.querySelector('[data-price]')?.textContent ?? ''}`.replace(
-        / /g,
-        ' ',
-      ),
-    );
+    .map((link) => link.textContent ?? '');
 }
 
 async function register() {
@@ -67,21 +62,22 @@ describe('guest home', () => {
     expect(screen.queryByRole('button', { name: 'Chiqish' })).not.toBeInTheDocument();
   });
 
-  it('shows both sections with the real services and prices from the server', async () => {
+  it('shows the sections with the real services from the server and no prices', async () => {
     mockApi(fetchMock, { 'GET /auth/me': anonymous });
     renderAt('/');
     await screen.findByRole('list', { name: 'Elektrik' });
     await waitFor(() =>
       expect(serviceTexts('Elektrik')).toEqual([
-        "Rozetka yoki kalit almashtirish60 000 so'm",
-        "Chiroq yoki qandil o'rnatish100 000 so'm",
-        "Avtomatni tekshirish va almashtirish80 000 so'm",
-        "Sim ta'miri, qisqa tutashuv100 000 so'm",
-        "Yangi liniya tortish150 000 so'mdan",
-        "Boshqa muammoKo'rik 50 000 so'm",
+        'Rozetka yoki kalit almashtirish',
+        "Chiroq yoki qandil o'rnatish",
+        'Avtomatni tekshirish va almashtirish',
+        "Sim ta'miri, qisqa tutashuv",
+        'Yangi liniya tortish',
+        'Boshqa muammo',
       ]),
     );
     expect(serviceTexts('Santexnik')).toHaveLength(6);
+    expect(serviceTexts('Kafel va hammom')).toHaveLength(12);
     expect(calls(fetchMock, 'GET', '/catalog')).toHaveLength(1);
   });
 
@@ -95,18 +91,18 @@ describe('guest home', () => {
     );
   });
 
-  it('shows how it works in four steps with the warranty and the urgent surcharge', async () => {
+  it('shows how it works in four steps with the warranty and the urgent call', async () => {
     mockApi(fetchMock, { 'GET /auth/me': anonymous });
     renderAt('/');
     const how = await screen.findByRole('list', { name: 'Qanday ishlaydi' });
     expect(within(how).getAllByRole('listitem')).toHaveLength(4);
     expect(how).toHaveTextContent('Usta tanlangan 2 soatlik oraliqda keladi');
-    expect(how).toHaveTextContent("Ish tugagach tasdiqlaysiz va ustaga to'laysiz");
+    expect(how).toHaveTextContent('Usta narxni joyida aytadi, ish tugagach tasdiqlaysiz');
     expect(
       screen.getByText('30 kun kafolat', { ignore: '[data-desktop-home] *, script, style' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Shoshilinch chaqiruv: +30%', { ignore: '[data-desktop-home] *, script, style' }),
+      screen.getByText('Shoshilinch chaqiruv', { ignore: '[data-desktop-home] *, script, style' }),
     ).toBeInTheDocument();
   });
 

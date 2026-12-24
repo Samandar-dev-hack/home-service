@@ -10,7 +10,7 @@ import { PersonPhone } from '../components/PersonPhone';
 import { LoadError, Loading } from '../components/QueryState';
 import { useLanguage, useT } from '../i18n/LanguageProvider';
 import { oneDecimal } from '../master/format';
-import { formatDay, formatPhone } from '../orders/format';
+import { formatDay, formatDayMonth, formatPhone } from '../orders/format';
 import { masterStatuses, useMasters, type MasterFilter } from './hooks';
 import { TABLE, useMediaQuery } from './media';
 import { MasterStatusChip } from './parts';
@@ -77,6 +77,16 @@ function Verified({ master }: { master: AdminMaster }) {
   );
 }
 
+function SubscriptionState({ master }: { master: AdminMaster }) {
+  const t = useT();
+  const { active, until } = master.subscription;
+  return active && until ? (
+    <span className="whitespace-nowrap tabular-nums">{formatDayMonth(until, t)}</span>
+  ) : (
+    <span className="font-medium text-error">{t.subscription.none}</span>
+  );
+}
+
 const headCell =
   'px-2 py-3 text-left text-[13px] leading-tight font-semibold text-muted first:pl-5 last:pr-5';
 const cell = 'px-2 py-2.5 align-middle text-[15px] leading-snug first:pl-5 last:pr-5';
@@ -91,7 +101,7 @@ function MastersTable({ masters, districts }: { masters: AdminMaster[]; district
       tabIndex={0}
       className="glass box-border overflow-x-auto rounded-[22px]"
     >
-      <table className="w-full min-w-[820px] border-collapse">
+      <table className="w-full min-w-[900px] border-collapse">
         <caption className="sr-only">{labels.caption}</caption>
         <thead>
           <tr className="border-b border-line">
@@ -103,6 +113,7 @@ function MastersTable({ masters, districts }: { masters: AdminMaster[]; district
               labels.status,
               labels.rating,
               labels.activeOrders,
+              t.subscription.column,
               labels.verified,
             ].map((label) => (
               <th key={label} scope="col" className={headCell}>
@@ -144,6 +155,9 @@ function MastersTable({ masters, districts }: { masters: AdminMaster[]; district
                 <Rating master={master} compact />
               </td>
               <td className={`${cell} tabular-nums`}>{master.activeOrders}</td>
+              <td className={cell}>
+                <SubscriptionState master={master} />
+              </td>
               <td className={cell}>
                 <Verified master={master} />
               </td>
@@ -191,6 +205,10 @@ function MasterCard({ master, districts }: { master: AdminMaster; districts: Dis
         </dd>
         <dt className="text-muted">{labels.activeOrders}</dt>
         <dd className="m-0 tabular-nums">{master.activeOrders}</dd>
+        <dt className="text-muted">{t.subscription.column}</dt>
+        <dd className="m-0">
+          <SubscriptionState master={master} />
+        </dd>
         <dt className="text-muted">{labels.verified}</dt>
         <dd className="m-0">
           <Verified master={master} />

@@ -4,7 +4,6 @@ import { OrderStatus, Prisma, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { rm } from 'node:fs/promises';
-import { UNPAID_FEE_WHERE } from '../admin/admin-payments.service';
 import { masterDir } from '../master/master-documents.service';
 import { FINAL_STATUSES } from '../orders/order.rules';
 import { PrismaService } from '../prisma/prisma.service';
@@ -101,8 +100,6 @@ export class AuthService {
       if (master) await tx.$queryRaw`SELECT "id" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
       if ((await tx.order.count({ where: active })) > 0) throw authError('ACCOUNT_HAS_ACTIVE_ORDERS');
-      if (master && (await tx.order.count({ where: { ...UNPAID_FEE_WHERE, masterId: userId } })) > 0)
-        throw authError('ACCOUNT_HAS_UNPAID_FEES');
       await tx.address.deleteMany({ where: { userId } });
       const profile = await tx.masterProfile.findUnique({ where: { userId }, select: { id: true } });
       if (profile) await tx.masterProfile.delete({ where: { id: profile.id } });

@@ -5,7 +5,6 @@ import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { formatAmount } from '../catalog/categories';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
-import { INSPECTION_FEE, priceText, shownPriceKind, urgentSurcharge } from '../catalog/pricing';
 import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, CustomerScreen } from '../components/CustomerScreen';
@@ -17,11 +16,9 @@ import {
   CloseIcon,
   MapIcon,
   PhoneIcon,
-  CopyIcon,
   ShieldIcon,
   WarningIcon,
 } from '../components/icons';
-import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { ReviewCard } from '../components/ReviewCard';
@@ -194,50 +191,8 @@ function MasterCard({ order }: { order: OrderDetail }) {
           {t.orders.call}
         </a>
       )}
-      {order.paymentMethod === 'CARD' && order.master.phone && <PayoutCard card={order.master.payoutCard} />}
     </section>
   );
-}
-
-function PayoutCard({ card }: { card: string | null }) {
-  const t = useT();
-  const [copied, setCopied] = useState(false);
-  if (!card) {
-    return (
-      <p className="m-0 rounded-[18px] bg-brand-tint p-3.5 text-sm text-brand-ink">{t.payment.cardAsk}</p>
-    );
-  }
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(card);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  };
-  return (
-    <div className="flex flex-col gap-2 rounded-[18px] bg-brand-tint p-3.5">
-      <p className="m-0 text-sm text-brand-ink">{t.payment.cardTitle}</p>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 font-display text-xl font-bold tracking-wide text-ink tabular-nums">
-          {formatCard(card)}
-        </p>
-        <button
-          type="button"
-          onClick={() => void copy()}
-          className="press box-border flex h-11 items-center gap-2 rounded-[12px] border-[1.5px] border-brand-ink bg-surface px-3 text-sm font-semibold text-brand-ink"
-        >
-          {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
-          {copied ? t.payment.copied : t.payment.copy}
-        </button>
-      </div>
-      <p className="m-0 text-sm text-muted">{t.payment.cardHint}</p>
-    </div>
-  );
-}
-
-function formatCard(card: string): string {
-  return card.replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
 function CancelDialog({
@@ -320,7 +275,11 @@ function ConfirmDialog({
         >
           <p className="m-0 text-base leading-snug font-semibold">{serviceTitle(order.serviceKey, t)}</p>
           <p className="m-0 text-sm tabular-nums">
-            {order.warrantyOf !== null ? t.warranty.free : t.earnings.workLine(formatAmount(order.total))}
+            {order.warrantyOf !== null
+              ? t.warranty.free
+              : order.finalPrice !== null
+                ? t.orders.finalPrice(formatAmount(order.finalPrice))
+                : t.order.priceNote}
           </p>
           {order.materialsAmount !== null && (
             <p className="m-0 text-sm tabular-nums">
@@ -665,7 +624,11 @@ function OrderStatus({ id }: { id: string | undefined }) {
         </p>
       )}
 
-      <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
+      <WorkReport
+        finalPrice={data.warrantyOf === null ? data.finalPrice : null}
+        materialsAmount={data.materialsAmount}
+        note={data.masterNote}
+      />
       <WorkPhotosSection
         photos={data.workPhotos}
         srcOf={(photoId) => `/api/orders/${data.id}/work-photos/${photoId}`}
@@ -721,15 +684,12 @@ function OrderStatus({ id }: { id: string | undefined }) {
       {data.warrantyOf !== null ? (
         <FreeWarrantyPrice />
       ) : (
-        <PriceBreakdown
-          price={{
-            kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
-            base: data.baseAmount,
-            surcharge: data.surcharge,
-            total: data.total,
-          }}
-          title={t.orders.price}
-        />
+        data.finalPrice === null &&
+        data.status !== 'CANCELLED' && (
+          <p className="glass m-0 box-border rounded-[22px] p-4 text-base leading-snug font-medium">
+            {t.order.priceNote}
+          </p>
+        )
       )}
 
       <section className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">

@@ -139,6 +139,7 @@ describe('admin masters', () => {
           suspendedAt: null,
           suspendReason: null,
           activeOrders: 0,
+          subscription: { until: expect.any(String), active: true, daysLeft: 30 },
           createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
         },
       ],
@@ -219,7 +220,10 @@ describe('admin masters', () => {
     const res = await agent.get(`/api/admin/masters/${master.id}`);
     expect(res.status).toBe(200);
     expect(Object.keys(res.body)).toEqual(['master']);
-    expect(res.body.master).toEqual((await agent.get('/api/admin/masters')).body.masters[0]);
+    expect(res.body.master).toEqual({
+      ...(await agent.get('/api/admin/masters')).body.masters[0],
+      payments: [],
+    });
     expect(res.body.master).toMatchObject({ userId: master.id, status: 'APPROVED', activeOrders: 1 });
   });
 
@@ -245,6 +249,7 @@ describe('admin masters', () => {
       suspendedAt: null,
       suspendReason: null,
       activeOrders: 0,
+      subscription: { until: null, active: false, daysLeft: 0 },
       createdAt: expect.any(String),
     });
     expect(master.verifiedAt).toBe(master.appliedAt);
@@ -381,7 +386,10 @@ describe('admin masters', () => {
       const bad = await agent.patch(`/api/admin/masters/${master.id}`).send(body);
       expect({ body, status: bad.status, code: bad.body.code }).toEqual({ body, status: 400, code });
     }
-    expect((await agent.get(`/api/admin/masters/${master.id}`)).body.master).toEqual(renamed.body.master);
+    expect((await agent.get(`/api/admin/masters/${master.id}`)).body.master).toEqual({
+      ...renamed.body.master,
+      payments: [],
+    });
     expect((await prisma.user.findUniqueOrThrow({ where: { id: master.id } })).phone).toBe(masterA.phone);
   });
 

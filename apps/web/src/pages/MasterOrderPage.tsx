@@ -3,14 +3,12 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { formatAmount } from '../catalog/categories';
-import { shownPriceKind } from '../catalog/pricing';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
 import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, MasterScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { CameraIcon, CheckIcon, MapIcon, PhoneIcon, RouteIcon, TaxiIcon } from '../components/icons';
-import { PriceBreakdown } from '../components/PriceBreakdown';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { ReviewCard } from '../components/ReviewCard';
@@ -41,25 +39,20 @@ const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 const fieldLabel = 'text-[11px] font-semibold tracking-[0.08em] text-brand-ink uppercase';
 
-function needsPrice(order: MasterOrder): boolean {
-  return order.priceKind === 'FROM' || order.priceKind === 'ON_SITE';
-}
-
 const linkButton =
   'press box-border flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-brand-ink bg-surface px-3 text-[15px] font-semibold text-brand-ink no-underline';
 
 function FinishStep({
-  order,
   run,
   busy,
+  warranty,
 }: {
-  order: MasterOrder;
   run: (step: MasterAction) => void;
   busy: boolean;
+  warranty: boolean;
 }) {
   const t = useT();
   const ids = useId();
-  const priced = needsPrice(order);
   const [note, setNote] = useState('');
   const [price, setPrice] = useState('');
   const [amount, setAmount] = useState('');
@@ -67,7 +60,7 @@ function FinishStep({
   const priceRef = useRef<HTMLInputElement>(null);
   return (
     <div className="flex flex-col gap-3">
-      {priced && (
+      {!warranty && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-price`} className={fieldLabel}>
             {t.master.order.finalPrice}
@@ -89,9 +82,6 @@ function FinishStep({
           />
           <p id={`${ids}-price-hint`} className="m-0 text-sm text-muted">
             {t.master.order.finalPriceHint}
-            {order.urgent && (
-              <span className="mt-1 block font-semibold text-error">{t.quote.urgentHint}</span>
-            )}
           </p>
         </div>
       )}
@@ -145,7 +135,7 @@ function FinishStep({
         disabled={busy}
         onClick={() => {
           const value = Number(price);
-          if (priced && (!price || value < PRICE_MIN || value > PRICE_MAX || value % PRICE_STEP !== 0)) {
+          if (!warranty && (!price || value < PRICE_MIN || value > PRICE_MAX || value % PRICE_STEP !== 0)) {
             setInvalid('price');
             priceRef.current?.focus();
             return;
@@ -159,7 +149,7 @@ function FinishStep({
           const body: FinishInput = {
             ...(text ? { note: text } : {}),
             ...(materials !== null ? { materialsAmount: materials } : {}),
-            ...(priced ? { amount: value } : {}),
+            ...(warranty ? {} : { amount: value }),
           };
           run({ action: 'finish', body });
         }}
@@ -276,7 +266,7 @@ function ActionPanel({
   const t = useT();
   switch (order.status) {
     case 'ACCEPTED':
-      return <FinishStep order={order} run={run} busy={busy} />;
+      return <FinishStep run={run} busy={busy} warranty={order.warrantyOf !== null} />;
     case 'DONE_BY_MASTER':
       return <Info text={t.master.order.waitingConfirm} />;
     case 'CONFIRMED':
@@ -472,10 +462,6 @@ export default function MasterOrderPage() {
             <dt className="text-sm text-muted">{t.orders.time}</dt>
             <dd className="m-0 text-base">{visitLabel(data, t, new Date())}</dd>
           </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-sm text-muted">{t.payment.title}</dt>
-            <dd className="m-0 text-base font-semibold">{t.payment.methods[data.paymentMethod]}</dd>
-          </div>
           {data.description && (
             <div className="flex flex-col gap-0.5">
               <dt className="text-sm text-muted">{t.orders.description}</dt>
@@ -533,21 +519,13 @@ export default function MasterOrderPage() {
         )}
       </section>
 
-      {data.warrantyOf !== null ? (
-        <FreeWarrantyPrice />
-      ) : (
-        <PriceBreakdown
-          price={{
-            kind: shownPriceKind(data.priceKind, data.quote?.status ?? null),
-            base: data.baseAmount,
-            surcharge: data.surcharge,
-            total: data.total,
-          }}
-          title={t.orders.price}
-        />
-      )}
+      {data.warrantyOf !== null && <FreeWarrantyPrice />}
 
-      <WorkReport materialsAmount={data.materialsAmount} note={data.masterNote} />
+      <WorkReport
+        finalPrice={data.finalPrice}
+        materialsAmount={data.materialsAmount}
+        note={data.masterNote}
+      />
 
       {data.review && (
         <ReviewCard title={t.review.customerTitle} review={data.review} author={data.customer.fullName} />

@@ -38,7 +38,7 @@ describe('admin home', () => {
         newOrders: 5,
         waitingOrders: 2,
         openComplaints: 0,
-        unpaidFees: 0,
+        activeSubscriptions: 0,
       },
     });
     renderAt('/admin');
@@ -68,7 +68,7 @@ describe('admin home', () => {
         newOrders: 1,
         waitingOrders: 0,
         openComplaints: 0,
-        unpaidFees: 0,
+        activeSubscriptions: 0,
       },
     });
     renderAt('/admin');
@@ -366,16 +366,12 @@ describe('admin order detail', () => {
     expect(screen.queryByText('master-rejected')).not.toBeInTheDocument();
   });
 
-  it('shows the platform share of a confirmed order and whether it is paid', async () => {
-    admin({
-      'GET /admin/orders/9': {
-        order: adminOrderDetail({ status: 'CONFIRMED', master: jasur, platformFee: 12000, feePaidAt: null }),
-      },
-    });
+  it('shows no platform share or payment method on a confirmed order', async () => {
+    admin({ 'GET /admin/orders/9': { order: adminOrderDetail({ status: 'CONFIRMED', master: jasur }) } });
     renderAt('/admin/buyurtmalar/9');
-    const share = await screen.findByRole('group', { name: 'Platforma ulushi' });
-    expect(share).toHaveTextContent("12 000 so'm");
-    expect(share).toHaveTextContent("To'lanmagan");
+    await screen.findByRole('heading', { name: 'Buyurtma №9', level: 1 });
+    expect(screen.queryByRole('group', { name: 'Platforma ulushi' })).not.toBeInTheDocument();
+    expect(screen.queryByText("To'lov")).not.toBeInTheDocument();
   });
 
   it('offers no cancel button for a confirmed order', async () => {

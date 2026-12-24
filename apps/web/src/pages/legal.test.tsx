@@ -32,7 +32,7 @@ describe('legal pages', () => {
     renderAt('/maxfiylik');
     expect(await screen.findByRole('heading', { name: 'Maxfiylik siyosati', level: 1 })).toBeInTheDocument();
     expect(document.title).toBe('Maxfiylik siyosati · Home Service');
-    expect(screen.getByText('2026-12-21')).toHaveAttribute('datetime', '2026-12-21');
+    expect(screen.getByText('2026-12-24')).toHaveAttribute('datetime', '2026-12-24');
     const text = pageText();
     for (const fact of [
       'bcrypt',
@@ -56,7 +56,7 @@ describe('legal pages', () => {
     );
   });
 
-  it('shows the terms with the price, cash, warranty and share rules', async () => {
+  it('shows the terms with the price, warranty and subscription rules', async () => {
     contacts('');
     mockApi(fetchMock, { 'GET /auth/me': anonymous });
     renderAt('/shartlar');
@@ -65,13 +65,14 @@ describe('legal pages', () => {
     ).toBeInTheDocument();
     expect(document.title).toBe('Foydalanish shartlari · Home Service');
     const text = pageText();
-    for (const fact of ['Toshkent', 'naqd', '30 kun', '15%', '50 000', '+30%']) {
+    for (const fact of ['Toshkent', 'bepul', '30 kun', 'oylik abonement', 'narxni joyida aytadi']) {
       expect(text).toContain(fact);
     }
+    expect(text).not.toMatch(/15%|50 000|30%|naqd|kartasiga/);
     expect(text).toContain(
       'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
     );
-    expect(screen.getByText('2026-12-21')).toBeInTheDocument();
+    expect(screen.getByText('2026-12-24')).toBeInTheDocument();
   });
 
   it('explains how to delete the account on a public page', async () => {

@@ -65,13 +65,17 @@ describe('admin', () => {
     expect(res.body).toMatchObject({ code: 'FORBIDDEN', message: FORBIDDEN_MESSAGE });
   });
 
-  it('counts customers, masters and pending masters for the admin', async () => {
+  it('counts customers, masters, pending masters and active subscriptions for the admin', async () => {
     await registerUser(request(server), validCustomer);
     await createMaster(validMaster);
     await createMaster(secondMaster);
     await prisma.masterProfile.updateMany({
       where: { user: { phone: secondMaster.phone } },
       data: { status: 'APPROVED' },
+    });
+    await prisma.masterProfile.updateMany({
+      where: { user: { phone: validMaster.phone } },
+      data: { subscribedUntil: new Date(Date.now() - 60_000) },
     });
     await ensureAdmin(prisma, admin);
     const agent = request.agent(server);
@@ -85,7 +89,7 @@ describe('admin', () => {
       newOrders: 0,
       waitingOrders: 0,
       openComplaints: 0,
-      unpaidFees: 0,
+      activeSubscriptions: 1,
     });
   });
 

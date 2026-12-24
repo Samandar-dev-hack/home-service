@@ -20,7 +20,7 @@ describe('customer home', () => {
       within(trust)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Narx oldindan', 'Material alohida', 'Usta shaxsan tekshirilgan']);
+    ).toEqual(['Mijoz uchun bepul', 'Narxni usta joyida aytadi', 'Usta shaxsan tekshirilgan']);
   });
 
   it('shows how ordering works in three steps', async () => {
@@ -33,7 +33,7 @@ describe('customer home', () => {
     ).toEqual(['1Xizmatni tanlaysiz', '2Usta qabul qiladi', '3Ish tugagach tasdiqlaysiz']);
   });
 
-  it('leads the urgent call through choosing a section to the surcharged list', async () => {
+  it('leads the urgent call through choosing a section to the list without a surcharge', async () => {
     const router = renderAt('/mijoz');
     const urgent = await screen.findByRole('link', { name: /^Shoshilinch chaqiruv/ });
     expect(urgent).toHaveAttribute('href', '/mijoz/shoshilinch');
@@ -47,7 +47,10 @@ describe('customer home', () => {
     );
     await user.click(screen.getByRole('link', { name: /^Santexnik/ }));
     expect(router.state.location.pathname).toBe('/mijoz/xizmat/santexnika');
-    expect(await screen.findByText("Shoshilinch chaqiruv: narxlarga +30% qo'shilgan")).toBeInTheDocument();
+    expect(
+      await screen.findByText('Shoshilinch chaqiruv: usta navbatda birinchi keladi'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('main').textContent).not.toMatch(/30%|so'm/);
   });
 
   it('has a bottom menu that marks the current page', async () => {

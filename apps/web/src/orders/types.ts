@@ -1,5 +1,4 @@
 import type { CategorySlug } from '../catalog/categories';
-import type { PriceKind } from '../catalog/pricing';
 
 export const orderStatuses = [
   'NEW',
@@ -15,10 +14,6 @@ export const orderStatuses = [
 export type OrderStatus = (typeof orderStatuses)[number];
 
 export type QuoteStatus = 'SENT' | 'APPROVED' | 'DECLINED';
-
-export const paymentMethods = ['CASH', 'CARD'] as const;
-
-export type PaymentMethod = (typeof paymentMethods)[number];
 
 export type OrderQuote = { amount: number; note: string; status: QuoteStatus; sentAt: string };
 
@@ -61,15 +56,10 @@ export type OrderSummary = {
   urgent: boolean;
   timeSlot: TimeSlot;
   visitStart: string | null;
-  priceKind: PriceKind;
-  baseAmount: number;
-  surcharge: number;
-  total: number;
+  finalPrice: number | null;
   districtId: number;
   addressText: string;
   createdAt: string;
-  quote: OrderQuote | null;
-  paymentMethod: PaymentMethod;
   warrantyOf: number | null;
 };
 
@@ -85,7 +75,7 @@ export type OrderDetail = OrderSummary & {
   warrantyOrderId: number | null;
   warrantyUntil: string | null;
   canCallWarranty: boolean;
-  master: { fullName: string; phone: string | null; verified: boolean; payoutCard: string | null } | null;
+  master: { fullName: string; phone: string | null; verified: boolean } | null;
   etaMinutes: number | null;
   etaSetAt: string | null;
   cancelReason: string | null;
@@ -108,7 +98,6 @@ export type CreateOrderInput = {
   visit?: Visit;
   clientKey: string;
   phone: string;
-  paymentMethod: PaymentMethod;
   addressId?: number;
   address?: NewAddress & { save?: boolean };
 };

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAdminOverview } from '../admin/hooks';
 import { errorText } from '../api/errors';
-import { formatAmount } from '../catalog/categories';
 import { Button } from '../components/Button';
 import { AdminScreen } from '../components/CustomerScreen';
 import { Chevron } from '../components/icons';
@@ -72,12 +71,13 @@ export default function AdminHome() {
         </div>
       )}
       {data && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <Stat label={t.admin.newOrders} value={data.newOrders} />
           <Stat label={t.admin.waitingOrders} value={data.waitingOrders} alert={data.waitingOrders > 0} />
           <Stat label={t.admin.customers} value={data.customers} />
           <Stat label={t.admin.masters} value={data.masters} />
           <Stat label={t.admin.pendingMasters} value={data.pendingMasters} />
+          <Stat label={t.subscription.activeCount} value={data.activeSubscriptions} />
         </div>
       )}
       <nav aria-label={t.nav.label} className="grid gap-3 md:grid-cols-2">
@@ -104,14 +104,7 @@ export default function AdminHome() {
             </span>
           )}
         </NavCard>
-        <NavCard to="/admin/hisob-kitob" label={t.care.paymentsLink} strong>
-          {data && data.unpaidFees > 0 && (
-            <span className="flex h-8 items-center justify-center rounded-full bg-accent px-3 text-[15px] font-bold whitespace-nowrap text-on-accent tabular-nums">
-              <span aria-hidden="true">{t.categories.price.fixed(formatAmount(data.unpaidFees))}</span>
-              <span className="sr-only">{t.care.unpaidLabel(formatAmount(data.unpaidFees))}</span>
-            </span>
-          )}
-        </NavCard>
+        <NavCard to="/admin/hisob-kitob" label={t.care.paymentsLink} strong />
         <NavCard to="/admin/xizmatlar" label={t.admin.servicesLink} />
         <NavCard to="/admin/foydalanuvchilar" label={t.admin.usersLink} />
       </nav>

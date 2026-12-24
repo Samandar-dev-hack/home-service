@@ -30,16 +30,16 @@ export function useMasterProfile() {
   return useQuery({
     queryKey: MASTER_PROFILE_KEY,
     queryFn: fetchMasterProfile,
-    refetchInterval: (query) => (query.state.data?.debt?.blocked ? ORDER_REFRESH_MS : false),
+    refetchInterval: (query) => (query.state.data?.subscription?.active === false ? ORDER_REFRESH_MS : false),
   });
 }
 
-export function useMasterDebt() {
+export function useMasterSubscription() {
   return useQuery({
     queryKey: MASTER_PROFILE_KEY,
     queryFn: fetchMasterProfile,
     refetchInterval: ORDER_REFRESH_MS,
-    select: (profile) => profile.debt,
+    select: (profile) => profile.subscription,
   });
 }
 
@@ -63,9 +63,10 @@ function availablePath(position: Position | null): string {
   return `/master/orders/available?${query}`;
 }
 
-export function useAvailableOrders(position: Position | null) {
+export function useAvailableOrders(position: Position | null, enabled = true) {
   return useQuery({
     queryKey: [...AVAILABLE_KEY, position?.latitude ?? null, position?.longitude ?? null],
+    enabled,
     refetchInterval: ORDER_REFRESH_MS,
     placeholderData: keepPreviousData,
     retry: false,
@@ -90,7 +91,7 @@ export function useTakeOrder() {
       if (isApiCode(error, 'MASTER_NOT_APPROVED')) {
         return queryClient.invalidateQueries({ queryKey: MASTER_PROFILE_KEY });
       }
-      if (isApiCode(error, 'DEBT_LIMIT_REACHED')) {
+      if (isApiCode(error, 'SUBSCRIPTION_REQUIRED')) {
         void queryClient.invalidateQueries({ queryKey: AVAILABLE_KEY });
         return queryClient.invalidateQueries({ queryKey: MASTER_PROFILE_KEY });
       }

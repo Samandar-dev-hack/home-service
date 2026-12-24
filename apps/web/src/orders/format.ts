@@ -38,6 +38,11 @@ export function formatDay(iso: string, t: Dictionary): string {
   return `${dayMonth(clock, t)}, ${clock.getUTCFullYear()}`;
 }
 
+export function formatDayMonth(iso: string, t: Dictionary): string {
+  const date = parse(iso);
+  return date ? dayMonth(tashkentClock(date), t) : '';
+}
+
 export function formatTime(iso: string): string {
   const date = parse(iso);
   if (!date) {

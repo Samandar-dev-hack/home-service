@@ -14,7 +14,7 @@ import {
   toDetail,
   toSummary,
 } from './order.view';
-import { platformFee, priceOrder } from './pricing';
+import { priceOrder } from './pricing';
 
 type ResolvedPlace = {
   districtId: number;
@@ -40,7 +40,7 @@ export class OrdersService {
     if (!service) throw orderError('SERVICE_INVALID');
     const place = await this.resolvePlace(customerId, input.place);
     const contactPhone = input.phone ?? (await this.accountPhone(customerId));
-    const price = priceOrder(service.priceKind, service.amount, input.urgent);
+    const price = priceOrder(service.priceKind, service.amount);
     try {
       const id = await this.prisma.$transaction(async (tx) => {
         if (place.saveAddress) await this.addresses.saveIfRoom(tx, customerId, place.saveAddress);
@@ -61,7 +61,6 @@ export class OrdersService {
             latitude: place.latitude,
             longitude: place.longitude,
             clientKey: input.clientKey,
-            paymentMethod: input.paymentMethod,
             events: { create: { status: 'NEW', actorId: customerId } },
           },
           select: { id: true },
@@ -116,15 +115,14 @@ export class OrdersService {
   async confirm(customerId: number, id: number, body: unknown): Promise<OrderDetail> {
     const order = await this.prisma.order.findFirst({
       where: { id, customerId },
-      select: { baseAmount: true, surcharge: true, warrantyOfId: true },
+      select: { id: true },
     });
     if (!order) throw new NotFoundException();
     const paidAmount = parsePaidAmount(body);
-    const fee = order.warrantyOfId === null ? platformFee(order.baseAmount + order.surcharge) : 0;
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
         where: { id, customerId, status: 'DONE_BY_MASTER' },
-        data: { status: 'CONFIRMED', confirmedAt: new Date(), platformFee: fee, paidAmount },
+        data: { status: 'CONFIRMED', confirmedAt: new Date(), paidAmount },
       });
       if (count === 0) throw masterError('ORDER_WRONG_STATUS');
       await tx.orderEvent.create({ data: { orderId: id, status: 'CONFIRMED', actorId: customerId } });

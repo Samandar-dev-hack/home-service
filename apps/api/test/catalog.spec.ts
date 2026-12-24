@@ -21,6 +21,12 @@ const SERVICES = [
   { key: 'kafelGrout', category: 'kafel', priceKind: 'FROM', amount: 200000 },
   { key: 'kafelBath', category: 'kafel', priceKind: 'FROM', amount: 450000 },
   { key: 'kafelLay', category: 'kafel', priceKind: 'FROM', amount: 550000 },
+  { key: 'kafelBathtub', category: 'kafel', priceKind: 'ON_SITE', amount: null },
+  { key: 'kafelSink', category: 'kafel', priceKind: 'ON_SITE', amount: null },
+  { key: 'kafelToilet', category: 'kafel', priceKind: 'ON_SITE', amount: null },
+  { key: 'kafelWallToilet', category: 'kafel', priceKind: 'ON_SITE', amount: null },
+  { key: 'kafelMixer', category: 'kafel', priceKind: 'ON_SITE', amount: null },
+  { key: 'kafelMirror', category: 'kafel', priceKind: 'ON_SITE', amount: null },
   { key: 'kafelOther', category: 'kafel', priceKind: 'ON_SITE', amount: null },
 ];
 
@@ -54,7 +60,7 @@ describe('catalog and districts', () => {
     await prisma.$disconnect();
   });
 
-  it('lists the 18 services with their prices in order, without signing in', async () => {
+  it('lists the 24 services with their prices in order, without signing in', async () => {
     const res = await request(app.getHttpServer()).get('/api/catalog');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ services: SERVICES });
@@ -65,7 +71,7 @@ describe('catalog and districts', () => {
     const res = await request(app.getHttpServer()).get('/api/catalog');
     await prisma.service.update({ where: { key: 'elektrLamp' }, data: { active: true } });
     expect(res.body.services.map((s: { key: string }) => s.key)).not.toContain('elektrLamp');
-    expect(res.body.services).toHaveLength(17);
+    expect(res.body.services).toHaveLength(23);
   });
 
   it('lists the 12 Tashkent districts in order, without signing in', async () => {

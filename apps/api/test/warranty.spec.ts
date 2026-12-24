@@ -86,10 +86,7 @@ describe('warranty', () => {
       status: 'ACCEPTED',
       urgent: false,
       timeSlot: 'ASAP',
-      priceKind: 'FIXED',
-      baseAmount: 0,
-      surcharge: 0,
-      total: 0,
+      finalPrice: null,
       districtId: original.districtId,
       addressText: original.addressText,
       contactPhone: original.contactPhone,
@@ -97,11 +94,16 @@ describe('warranty', () => {
       longitude: original.longitude,
       description: 'Rozetka yana qizib ketdi',
       warrantyOf: originalId,
-      quote: null,
       master: { fullName: 'Jasur Karimov' },
       canCallWarranty: false,
     });
     const warrantyId = res.body.order.id;
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: warrantyId } })).toMatchObject({
+      priceKind: 'FIXED',
+      baseAmount: 0,
+      surcharge: 0,
+      total: 0,
+    });
     const events = await prisma.orderEvent.findMany({
       where: { orderId: warrantyId },
       orderBy: { id: 'asc' },
@@ -113,7 +115,11 @@ describe('warranty', () => {
     const originalView = await customer.agent.get(`/api/orders/${originalId}`);
     expect(originalView.body.order).toMatchObject({ warrantyOrderId: warrantyId, canCallWarranty: false });
     const masterView = await master.agent.get(`/api/master/orders/${warrantyId}`);
-    expect(masterView.body.order).toMatchObject({ status: 'ACCEPTED', total: 0, warrantyOf: originalId });
+    expect(masterView.body.order).toMatchObject({
+      status: 'ACCEPTED',
+      finalPrice: null,
+      warrantyOf: originalId,
+    });
     const masterList = await master.agent.get('/api/master/orders');
     expect(masterList.body.orders.find((o: { id: number }) => o.id === warrantyId).warrantyOf).toBe(
       originalId,

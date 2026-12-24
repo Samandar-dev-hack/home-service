@@ -1,12 +1,4 @@
-import {
-  OrderStatus,
-  PaymentMethod,
-  Prisma,
-  PriceKind,
-  QuoteStatus,
-  ServiceCategory,
-  TimeSlot,
-} from '@prisma/client';
+import { OrderStatus, Prisma, QuoteStatus, ServiceCategory, TimeSlot } from '@prisma/client';
 import { PERSON_SELECT, livePhone } from '../common/person';
 import { FINAL_STATUSES, complaintAllowed, reviewOpen, warrantyUntil } from './order.rules';
 
@@ -27,7 +19,7 @@ export const ORDER_DETAIL_INCLUDE = {
   photos: { orderBy: { id: 'asc' }, select: { id: true } },
   ...WORK_PHOTOS_INCLUDE,
   ...AFTER_CARE_INCLUDE,
-  master: { select: { ...PERSON_SELECT, masterProfile: { select: { verifiedAt: true, payoutCard: true } } } },
+  master: { select: { ...PERSON_SELECT, masterProfile: { select: { verifiedAt: true } } } },
   complaints: { where: { kind: 'TEXT', resolvedAt: null }, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -64,6 +56,16 @@ export function toQuote(order: QuoteFields): QuoteView | null {
   };
 }
 
+const PRICED_STATUSES: readonly OrderStatus[] = ['DONE_BY_MASTER', 'CONFIRMED'];
+
+export function finalPrice(order: {
+  status: OrderStatus;
+  baseAmount: number;
+  surcharge: number;
+}): number | null {
+  return PRICED_STATUSES.includes(order.status) ? order.baseAmount + order.surcharge : null;
+}
+
 export type OrderSummary = {
   id: number;
   serviceKey: string;
@@ -72,15 +74,10 @@ export type OrderSummary = {
   urgent: boolean;
   timeSlot: TimeSlot;
   visitStart: string | null;
-  priceKind: PriceKind;
-  baseAmount: number;
-  surcharge: number;
-  total: number;
+  finalPrice: number | null;
   districtId: number;
   addressText: string;
   createdAt: string;
-  quote: QuoteView | null;
-  paymentMethod: PaymentMethod;
   warrantyOf: number | null;
 };
 
@@ -96,7 +93,7 @@ export type OrderDetail = OrderSummary & {
   warrantyOrderId: number | null;
   warrantyUntil: string | null;
   canCallWarranty: boolean;
-  master: { fullName: string; phone: string | null; verified: boolean; payoutCard: string | null } | null;
+  master: { fullName: string; phone: string | null; verified: boolean } | null;
   etaMinutes: number | null;
   etaSetAt: string | null;
   cancelReason: string | null;
@@ -119,15 +116,10 @@ export function toSummary(order: OrderRow): OrderSummary {
     urgent: order.urgent,
     timeSlot: order.timeSlot,
     visitStart: order.visitStart ? order.visitStart.toISOString() : null,
-    priceKind: order.priceKind,
-    baseAmount: order.baseAmount,
-    surcharge: order.surcharge,
-    total: order.total,
+    finalPrice: finalPrice(order),
     districtId: order.districtId,
     addressText: order.addressText,
     createdAt: order.createdAt.toISOString(),
-    quote: toQuote(order),
-    paymentMethod: order.paymentMethod,
     warrantyOf: order.warrantyOfId,
   };
 }
@@ -155,10 +147,6 @@ export function toDetail(order: OrderDetailRow, now = new Date()): OrderDetail {
           fullName: order.master.fullName,
           phone: showPhone ? livePhone(order.master) : null,
           verified: Boolean(order.master.masterProfile?.verifiedAt),
-          payoutCard:
-            showPhone && order.paymentMethod === 'CARD'
-              ? (order.master.masterProfile?.payoutCard ?? null)
-              : null,
         }
       : null,
     etaMinutes: order.etaMinutes,

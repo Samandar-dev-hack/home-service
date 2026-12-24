@@ -23,19 +23,14 @@ const REAL_TIMERS = [
 
 const SUMMARY_KEYS = [
   'addressText',
-  'baseAmount',
   'category',
   'createdAt',
   'districtId',
+  'finalPrice',
   'id',
-  'paymentMethod',
-  'priceKind',
-  'quote',
   'serviceKey',
   'status',
-  'surcharge',
   'timeSlot',
-  'total',
   'urgent',
   'visitStart',
   'warrantyOf',
@@ -69,18 +64,11 @@ const DETAIL_KEYS = [
 
 describe('order pricing', () => {
   it('uses the fixed amount without urgency', () => {
-    expect(priceOrder('FIXED', 60000, false)).toEqual({ baseAmount: 60000, surcharge: 0, total: 60000 });
-  });
-
-  it('adds 30% for an urgent call, rounded to 1 000', () => {
-    expect(priceOrder('FIXED', 60000, true)).toEqual({ baseAmount: 60000, surcharge: 18000, total: 78000 });
-    expect(priceOrder('FROM', 125000, true)).toEqual({ baseAmount: 125000, surcharge: 38000, total: 163000 });
-    expect(priceOrder('FROM', 121000, true)).toEqual({ baseAmount: 121000, surcharge: 36000, total: 157000 });
+    expect(priceOrder('FIXED', 60000)).toEqual({ baseAmount: 60000, surcharge: 0, total: 60000 });
   });
 
   it('charges the 50 000 inspection fee when the price is set on site', () => {
-    expect(priceOrder('ON_SITE', null, false)).toEqual({ baseAmount: 50000, surcharge: 0, total: 50000 });
-    expect(priceOrder('ON_SITE', null, true)).toEqual({ baseAmount: 50000, surcharge: 15000, total: 65000 });
+    expect(priceOrder('ON_SITE', null)).toEqual({ baseAmount: 50000, surcharge: 0, total: 50000 });
   });
 });
 
@@ -146,10 +134,7 @@ describe('orders', () => {
       urgent: false,
       timeSlot: 'TODAY',
       visitStart: null,
-      priceKind: 'FIXED',
-      baseAmount: 60000,
-      surcharge: 0,
-      total: 60000,
+      finalPrice: null,
       districtId,
       addressText: 'Bunyodkor, 12, 45 (Korzinka yonida)',
       createdAt: expect.any(String),
@@ -159,8 +144,6 @@ describe('orders', () => {
       events: [{ status: 'NEW', createdAt: expect.any(String) }],
       photos: [],
       workPhotos: [],
-      quote: null,
-      paymentMethod: 'CASH',
       warrantyOf: null,
       review: null,
       canReview: false,
@@ -185,67 +168,49 @@ describe('orders', () => {
     expect(events).toEqual([expect.objectContaining({ status: 'NEW', actorId: id })]);
     expect(await prisma.address.count()).toBe(0);
     expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({
+      priceKind: 'FIXED',
+      baseAmount: 60000,
+      surcharge: 0,
+      total: 60000,
       paymentMethod: 'CASH',
     });
   });
 
-  it('stores the chosen payment method', async () => {
+  it('stores the catalog price of FROM and ON_SITE orders, adds nothing for urgency and forces ASAP', async () => {
     const { agent } = await signedIn(server, customerA);
-    const card = await place(agent, { paymentMethod: 'CARD' });
-    expect(card.paymentMethod).toBe('CARD');
-    expect(await prisma.order.findUniqueOrThrow({ where: { id: card.id } })).toMatchObject({
-      paymentMethod: 'CARD',
-    });
-    const cash = await place(agent, { paymentMethod: 'CASH' });
-    expect(cash.paymentMethod).toBe('CASH');
-    const list = await agent.get('/api/orders');
-    expect(list.body.orders.map((o: { paymentMethod: string }) => o.paymentMethod)).toEqual(['CASH', 'CARD']);
-  });
-
-  it('prices FROM, ON_SITE and urgent orders and forces ASAP when urgent', async () => {
-    const { agent } = await signedIn(server, customerA);
+    const stored = (id: number) => prisma.order.findUniqueOrThrow({ where: { id } });
     const from = await place(agent, { serviceKey: 'santexnikaLeak' });
-    expect(from).toMatchObject({
+    expect(from.category).toBe('santexnika');
+    expect(await stored(from.id)).toMatchObject({
       priceKind: 'FROM',
       baseAmount: 120000,
       surcharge: 0,
       total: 120000,
-      category: 'santexnika',
     });
     const tiles = await place(agent, { serviceKey: 'kafelLay' });
-    expect(tiles).toMatchObject({
-      serviceKey: 'kafelLay',
-      priceKind: 'FROM',
-      baseAmount: 550000,
-      surcharge: 0,
-      total: 550000,
-      category: 'kafel',
-    });
+    expect(tiles).toMatchObject({ serviceKey: 'kafelLay', category: 'kafel' });
+    expect(await stored(tiles.id)).toMatchObject({ priceKind: 'FROM', baseAmount: 550000, total: 550000 });
     const onSite = await place(agent, {
       serviceKey: 'elektrOther',
       description: 'Uyda chiroq miltillayapti',
     });
-    expect(onSite).toMatchObject({ priceKind: 'ON_SITE', baseAmount: 50000, surcharge: 0, total: 50000 });
-    const urgent = await place(agent, { urgent: true, timeSlot: 'TOMORROW' });
-    expect(urgent).toMatchObject({
-      urgent: true,
-      timeSlot: 'ASAP',
-      baseAmount: 60000,
-      surcharge: 18000,
-      total: 78000,
+    expect(await stored(onSite.id)).toMatchObject({
+      priceKind: 'ON_SITE',
+      baseAmount: 50000,
+      surcharge: 0,
+      total: 50000,
     });
+    const urgent = await place(agent, { urgent: true, timeSlot: 'TOMORROW' });
+    expect(urgent).toMatchObject({ urgent: true, timeSlot: 'ASAP', finalPrice: null });
+    expect(await stored(urgent.id)).toMatchObject({ baseAmount: 60000, surcharge: 0, total: 60000 });
     const urgentOnSite = await place(agent, {
       serviceKey: 'santexnikaOther',
       urgent: true,
       timeSlot: undefined,
       description: 'Quvurdan suv sizyapti',
     });
-    expect(urgentOnSite).toMatchObject({
-      timeSlot: 'ASAP',
-      baseAmount: 50000,
-      surcharge: 15000,
-      total: 65000,
-    });
+    expect(urgentOnSite.timeSlot).toBe('ASAP');
+    expect(await stored(urgentOnSite.id)).toMatchObject({ baseAmount: 50000, surcharge: 0, total: 50000 });
   });
 
   it('stores a scheduled visit as a UTC instant and shows it in the list and the detail', async () => {
@@ -260,7 +225,6 @@ describe('orders', () => {
         timeSlot: 'SCHEDULED',
         visitStart: '2026-12-17T05:00:00.000Z',
         urgent: false,
-        surcharge: 0,
       });
       const row = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
       expect(row).toMatchObject({ timeSlot: 'SCHEDULED', visitStart: new Date('2026-12-17T05:00:00.000Z') });
@@ -293,7 +257,7 @@ describe('orders', () => {
         timeSlot: 'SCHEDULED',
         visit: { date: '2026-12-18', startHour: 14 },
       });
-      expect(urgent).toMatchObject({ timeSlot: 'ASAP', visitStart: null, surcharge: 18000 });
+      expect(urgent).toMatchObject({ timeSlot: 'ASAP', visitStart: null });
     } finally {
       jest.useRealTimers();
     }
@@ -458,9 +422,6 @@ describe('orders', () => {
       [{ timeSlot: 'SCHEDULED', visit: { date: 20261218, startHour: '10' } }, 400, 'TIME_INVALID'],
       [{ timeSlot: 'SCHEDULED', visit: { date: { y: 2026 }, startHour: [10] } }, 400, 'TIME_INVALID'],
       [{ urgent: 'yes' }, 400, 'BAD_REQUEST'],
-      [{ paymentMethod: 'BITCOIN' }, 400, 'BAD_REQUEST'],
-      [{ paymentMethod: 'card' }, 400, 'BAD_REQUEST'],
-      [{ paymentMethod: 1 }, 400, 'BAD_REQUEST'],
       [{ clientKey: 'short' }, 400, 'BAD_REQUEST'],
       [{ clientKey: 'x'.repeat(65) }, 400, 'BAD_REQUEST'],
       [{ clientKey: 12345678 }, 400, 'BAD_REQUEST'],
@@ -576,7 +537,6 @@ describe('orders', () => {
         fullName: 'Jasur Karimov',
         phone: '+998901112233',
         verified: false,
-        payoutCard: null,
       });
       expect(res.body.order).toMatchObject({ etaMinutes: null, etaSetAt: null });
     }
@@ -586,37 +546,6 @@ describe('orders', () => {
       fullName: 'Jasur Karimov',
       phone: null,
       verified: false,
-      payoutCard: null,
-    });
-  });
-
-  it("shows the master's payout card only for a card order once the master has accepted", async () => {
-    const a = await signedIn(server, customerA);
-    const master = await signedIn(server, masterA);
-    await prisma.masterProfile.update({
-      where: { userId: master.id },
-      data: { payoutCard: '8600123412341234' },
-    });
-    const card = await place(a.agent, { paymentMethod: 'CARD' });
-    const cash = await place(a.agent);
-    await prisma.order.updateMany({ data: { masterId: master.id, status: 'ACCEPTED' } });
-    expect((await a.agent.get(`/api/orders/${card.id}`)).body.order.master).toMatchObject({
-      phone: '+998901112233',
-      payoutCard: '8600123412341234',
-    });
-    expect((await a.agent.get(`/api/orders/${cash.id}`)).body.order.master).toMatchObject({
-      phone: '+998901112233',
-      payoutCard: null,
-    });
-    await prisma.order.update({ where: { id: card.id }, data: { status: 'CANCELLED' } });
-    expect((await a.agent.get(`/api/orders/${card.id}`)).body.order.master).toMatchObject({
-      phone: null,
-      payoutCard: null,
-    });
-    await prisma.masterProfile.update({ where: { userId: master.id }, data: { payoutCard: null } });
-    await prisma.order.update({ where: { id: card.id }, data: { status: 'DONE_BY_MASTER' } });
-    expect((await a.agent.get(`/api/orders/${card.id}`)).body.order.master).toMatchObject({
-      payoutCard: null,
     });
   });
 
@@ -631,7 +560,6 @@ describe('orders', () => {
       fullName: 'Jasur Karimov',
       phone: '+998901112233',
       verified: false,
-      payoutCard: null,
     });
     await prisma.masterProfile.update({ where: { userId: master.id }, data: { verifiedAt: new Date() } });
     const verified = await a.agent.get(`/api/orders/${order.id}`);
@@ -639,7 +567,6 @@ describe('orders', () => {
       fullName: 'Jasur Karimov',
       phone: '+998901112233',
       verified: true,
-      payoutCard: null,
     });
     expect(JSON.stringify(verified.body)).not.toContain('verifiedAt');
     await prisma.masterProfile.delete({ where: { userId: master.id } });

@@ -34,7 +34,7 @@ async function fill() {
   await user.click(screen.getByRole('checkbox', { name: 'Yunusobod' }));
   await user.click(screen.getByRole('checkbox', { name: "Pasport ko'rildi" }));
   await user.click(screen.getByRole('checkbox', { name: 'Mahorati tekshirildi' }));
-  await user.click(screen.getByRole('checkbox', { name: 'Shartnoma (15%) imzolandi' }));
+  await user.click(screen.getByRole('checkbox', { name: 'Shartnoma imzolandi' }));
 }
 
 const submit = () => user.click(screen.getByRole('button', { name: "Ustani ro'yxatga olish" }));
@@ -60,7 +60,7 @@ describe('new master form', () => {
       within(sections)
         .getAllByRole('checkbox')
         .map((box) => box.parentElement?.textContent),
-    ).toEqual(['Elektrik', 'Santexnik', 'Kafel']);
+    ).toEqual(['Elektrik', 'Santexnik', 'Kafel va hammom']);
     const districts = screen.getByRole('group', { name: 'Ish tumanlari' });
     expect(await within(districts).findByRole('checkbox', { name: 'Chilonzor' })).not.toBeChecked();
     const checks = screen.getByRole('group', { name: 'Tekshiruv' });

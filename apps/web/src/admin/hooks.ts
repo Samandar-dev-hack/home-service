@@ -4,8 +4,8 @@ import type { MasterStatus } from '../auth/types';
 import type { CategorySlug } from '../catalog/categories';
 import type { PriceKind } from '../catalog/pricing';
 import { ORDER_REFRESH_MS } from '../orders/hooks';
-import type { Rating } from '../master/types';
-import type { OrderQuote, OrderReview, OrderStatus, PaymentMethod, TimeSlot } from '../orders/types';
+import type { Rating, Subscription } from '../master/types';
+import type { OrderQuote, OrderReview, OrderStatus, TimeSlot } from '../orders/types';
 
 export type Overview = {
   customers: number;
@@ -14,7 +14,7 @@ export type Overview = {
   newOrders: number;
   waitingOrders: number;
   openComplaints: number;
-  unpaidFees: number;
+  activeSubscriptions: number;
 };
 
 export type Person = { id: number; fullName: string; phone: string | null };
@@ -37,7 +37,6 @@ export type AdminOrderSummary = {
   customer: Person;
   master: Person | null;
   quote: OrderQuote | null;
-  paymentMethod: PaymentMethod;
   warrantyOf: number | null;
 };
 
@@ -60,8 +59,6 @@ export type AdminOrderDetail = AdminOrderSummary & {
   surcharge: number;
   materialsAmount: number | null;
   paidAmount: number | null;
-  platformFee: number | null;
-  feePaidAt: string | null;
   masterNote: string | null;
   cancelReason: string | null;
   etaMinutes: number | null;
@@ -71,7 +68,7 @@ export type AdminOrderDetail = AdminOrderSummary & {
   events: AdminOrderEvent[];
 };
 
-export type Candidate = Contact & { active: number; debtBlocked: boolean };
+export type Candidate = Contact & { active: number; subscriptionBlocked: boolean };
 
 export const orderGroups = ['waiting', 'new', 'active', 'done', 'cancelled'] as const;
 
@@ -108,7 +105,19 @@ export type AdminMaster = {
   suspendReason: string | null;
   activeOrders: number;
   createdAt: string;
+  subscription: Subscription;
 };
+
+export type MasterPayment = {
+  id: number;
+  amount: number;
+  startsAt: string;
+  endsAt: string;
+  createdAt: string;
+  createdBy: string | null;
+};
+
+export type AdminMasterDetail = AdminMaster & { payments?: MasterPayment[] };
 
 export type ComplaintKind = 'TEXT' | 'LOW_RATING';
 
@@ -127,22 +136,16 @@ export type AdminComplaint = {
   resolvedAt: string | null;
 };
 
-export type PaymentOrder = {
+export type SubscriptionPayment = {
   id: number;
-  serviceKey: string;
-  confirmedAt: string | null;
-  workAmount: number;
-  platformFee: number;
-  feePaidAt: string | null;
+  master: Person;
+  amount: number;
+  startsAt: string;
+  endsAt: string;
+  createdAt: string;
 };
 
-export type MasterPayments = {
-  master: Person;
-  unpaidTotal: number;
-  limit: number;
-  blocked: boolean;
-  orders: PaymentOrder[];
-};
+export type SubscriptionPayments = { payments: SubscriptionPayment[]; monthTotal: number };
 
 export const OVERVIEW_KEY = ['admin-overview'];
 const ORDERS_KEY = ['admin-orders'];
@@ -150,7 +153,7 @@ const ORDER_LISTS_KEY = [...ORDERS_KEY, 'list'];
 const SERVICES_KEY = ['admin-services'];
 const USERS_KEY = ['admin-users'];
 const COMPLAINTS_KEY = ['admin-complaints'];
-const PAYMENTS_KEY = ['admin-payments'];
+export const PAYMENTS_KEY = ['admin-payments'];
 
 export const WAITING_MINUTES = 15;
 
@@ -281,28 +284,10 @@ export function useResolveComplaint() {
   });
 }
 
-export function useUnpaidFees() {
+export function useSubscriptionPayments() {
   return useQuery({
-    queryKey: [...PAYMENTS_KEY, 'unpaid'],
-    queryFn: async () => (await api<{ masters: MasterPayments[] }>('/admin/payments?unpaid=1')).masters,
-  });
-}
-
-export function useMarkFeePaid() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (orderId: number) =>
-      (
-        await api<{ order: { id: number; platformFee: number; feePaidAt: string | null } }>(
-          `/admin/orders/${orderId}/fee-paid`,
-          { method: 'POST' },
-        )
-      ).order,
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY }),
-        queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY }),
-      ]),
+    queryKey: PAYMENTS_KEY,
+    queryFn: () => api<SubscriptionPayments>('/admin/payments'),
   });
 }
 

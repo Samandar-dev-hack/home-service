@@ -181,7 +181,7 @@ describe('master page of the admin', () => {
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Avval uchta tekshiruvni belgilang');
     expect(calls(fetchMock, 'POST', '/admin/masters/2/approve')).toHaveLength(0);
     await user.click(within(dialog).getByRole('checkbox', { name: 'Mahorati tekshirildi' }));
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Shartnoma (15%) imzolandi' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Shartnoma imzolandi' }));
     await user.click(within(dialog).getByRole('button', { name: 'Tasdiqlash' }));
     expect(await screen.findByText('Jasur Karimov tasdiqlandi')).toBeInTheDocument();
     expect(bodyOf(calls(fetchMock, 'POST', '/admin/masters/2/approve')[0])).toEqual({

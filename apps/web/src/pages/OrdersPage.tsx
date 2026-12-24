@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { isServiceKey } from '../catalog/hooks';
-import { priceText, shownPriceKind } from '../catalog/pricing';
+import { formatAmount } from '../catalog/categories';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { CustomerScreen } from '../components/CustomerScreen';
 import { LoadError, Loading } from '../components/QueryState';
@@ -89,15 +89,13 @@ export default function OrdersPage() {
                       )}
                       {order.warrantyOf !== null && <WarrantyBadge />}
                     </span>
-                    <span className="font-semibold text-ink tabular-nums">
-                      {order.warrantyOf !== null
-                        ? t.warranty.free
-                        : priceText(
-                            shownPriceKind(order.priceKind, order.quote?.status ?? null),
-                            order.total,
-                            t,
-                          )}
-                    </span>
+                    {(order.warrantyOf !== null || order.finalPrice !== null) && (
+                      <span className="font-semibold text-ink tabular-nums">
+                        {order.warrantyOf !== null
+                          ? t.warranty.free
+                          : t.categories.price.fixed(formatAmount(order.finalPrice ?? 0))}
+                      </span>
+                    )}
                   </span>
                 </span>
               </Link>

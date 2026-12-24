@@ -4,11 +4,12 @@ const ERRORS = {
   MASTER_NOT_APPROVED: { status: 403, message: 'Arizangiz hali tasdiqlanmagan' },
   ORDER_TAKEN: { status: 409, message: 'Buyurtmani boshqa usta oldi' },
   MASTER_BUSY: { status: 409, message: "Avval faol buyurtmalaringizni tugating (ko'pi bilan 3 ta)" },
-  DEBT_LIMIT_REACHED: {
+  SUBSCRIPTION_REQUIRED: {
     status: 409,
-    message: "Platforma ulushi bo'yicha qarzingiz chegaradan oshdi. To'lagach yangi buyurtmalar ochiladi",
+    message: "Abonementingiz faol emas. Yangi buyurtmalarni ko'rish uchun abonementni yangilang",
   },
-  MASTER_DEBT_LIMIT: { status: 409, message: 'Ustaning platforma oldidagi qarzi chegaradan oshgan' },
+  MASTER_SUBSCRIPTION_REQUIRED: { status: 409, message: 'Ustaning abonementi faol emas' },
+  SUBSCRIPTION_AMOUNT_INVALID: { status: 400, message: 'Summani yozing: 0 dan 10 000 000 gacha' },
   ORDER_WRONG_STATUS: { status: 409, message: "Buyurtma holati o'zgargan. Sahifani yangilang" },
   CATEGORY_INVALID: { status: 400, message: "Kamida bitta bo'limni tanlang" },
   DISTRICTS_INVALID: { status: 400, message: 'Kamida bitta tumanni tanlang' },
@@ -18,7 +19,6 @@ const ERRORS = {
     status: 400,
     message: 'Ish narxini yozing: 1 000 dan 50 000 000 gacha, 1 000 ga karrali',
   },
-  CARD_INVALID: { status: 400, message: "Karta raqami 16 ta raqamdan iborat bo'lishi kerak" },
   WORK_PHOTO_LIMIT: { status: 409, message: "Ko'pi bilan 4 ta ish rasmi" },
   CHECKS_REQUIRED: { status: 400, message: 'Avval uchta tekshiruvni belgilang' },
   REASON_INVALID: { status: 400, message: 'Sababni yozing (3–300 belgi)' },

@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { errorText } from '../api/errors';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
-import { priceText } from '../catalog/pricing';
 import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, MasterScreen } from '../components/CustomerScreen';
@@ -17,7 +16,7 @@ import { pause } from '../motion';
 import { districtName, formatDate, visitLabel } from '../orders/format';
 import type { MasterNotice } from './MasterAvailablePage';
 
-const LEAVING_CODES = ['ORDER_TAKEN', 'DEBT_LIMIT_REACHED'];
+const LEAVING_CODES = ['ORDER_TAKEN', 'SUBSCRIPTION_REQUIRED'];
 
 function LockIcon() {
   return (
@@ -98,8 +97,8 @@ export default function MasterAvailableOrderPage() {
         if (isApiCode(error, 'ORDER_TAKEN')) {
           navigate('/usta', { replace: true, state: { notice: 'taken' } satisfies MasterNotice });
         }
-        if (isApiCode(error, 'DEBT_LIMIT_REACHED')) {
-          navigate('/usta', { replace: true, state: { notice: 'debt' } satisfies MasterNotice });
+        if (isApiCode(error, 'SUBSCRIPTION_REQUIRED')) {
+          navigate('/usta', { replace: true, state: { notice: 'subscription' } satisfies MasterNotice });
         }
       },
     });
@@ -133,16 +132,11 @@ export default function MasterAvailableOrderPage() {
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {order.urgent && (
-            <span className="inline-flex h-7 items-center rounded-full bg-[#dc2626] px-3 text-[13px] font-semibold text-white">
-              {t.orders.urgent}
-            </span>
-          )}
-          <span className="font-display text-2xl font-bold tabular-nums">
-            {priceText(order.priceKind, order.total, t)}
+        {order.urgent && (
+          <span className="inline-flex h-7 items-center self-start rounded-full bg-[#dc2626] px-3 text-[13px] font-semibold text-white">
+            {t.orders.urgent}
           </span>
-        </div>
+        )}
       </section>
 
       <section className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">

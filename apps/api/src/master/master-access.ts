@@ -20,12 +20,19 @@ export type MasterAccess = {
   status: MasterStatus;
   categories: ServiceCategory[];
   districtIds: number[];
+  subscribedUntil: Date | null;
 };
 
 export async function loadMasterAccess(prisma: PrismaService, userId: number): Promise<MasterAccess | null> {
   const profile = await prisma.masterProfile.findUnique({
     where: { userId },
-    select: { id: true, status: true, categories: true, districts: { select: { districtId: true } } },
+    select: {
+      id: true,
+      status: true,
+      categories: true,
+      subscribedUntil: true,
+      districts: { select: { districtId: true } },
+    },
   });
   if (!profile) return null;
   return {
@@ -33,6 +40,7 @@ export async function loadMasterAccess(prisma: PrismaService, userId: number): P
     status: profile.status,
     categories: profile.categories,
     districtIds: profile.districts.map((district) => district.districtId),
+    subscribedUntil: profile.subscribedUntil,
   };
 }
 

@@ -71,7 +71,7 @@ describe('help page', () => {
       'Narx qanday belgilanadi?',
       'Shoshilinch chaqiruv nima?',
       'Usta qachon keladi?',
-      'Katta ishda narx qanday kelishiladi?',
+      'Narx qanday kelishiladi?',
       "Pulni qanday to'layman?",
       'Kafolat bormi?',
       "Usta ishidan norozi bo'lsam-chi?",
@@ -81,11 +81,9 @@ describe('help page', () => {
     expect(prices).not.toHaveAttribute('open');
     await user.click(questions[0]);
     expect(prices).toHaveAttribute('open');
-    expect(prices).toHaveTextContent('50 000');
-    expect(questions[7].closest('details')).toHaveTextContent('15%');
-    expect(questions[3].closest('details')).toHaveTextContent(
-      "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat kelishilgan ish narxini to'laysiz.",
-    );
+    expect(prices).toHaveTextContent("Usta kelib ishni ko'radi va narxni joyida aytadi");
+    expect(faq.textContent).not.toMatch(/50 000|15%|30%|naqd|karta/);
+    expect(questions[7].closest('details')).toHaveTextContent('oylik abonement');
     expect(questions[5].closest('details')).toHaveTextContent(
       'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
     );

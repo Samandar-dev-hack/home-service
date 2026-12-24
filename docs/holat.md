@@ -2,7 +2,7 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-24** (qisqa buyurtma jarayoni, naqd/karta to'lov, Kafel bo'limi).
+> Oxirgi yangilanish: **2026-12-24** (ustalar abonementi, mijozga narxsiz buyurtma, «Kafel va hammom»).
 
 ## Qisqacha
 
@@ -46,6 +46,7 @@ cookie alohida. Lokal: `http://panel.localhost:5190`. **Panel endi faqat ustalar
 | `src/auth/` | Ro'yxatdan o'tish (faqat mijoz) va kirish (telefon + parol), parolni o'zgartirish, `mustChangePassword` (parol o'zgarmaguncha `PASSWORD_CHANGE_REQUIRED`), to'xtatilgan ustaga `ACCOUNT_SUSPENDED`, chiqish, `me`, `AuthGuard` (`sessionVersion`), `RolesGuard`, throttle, xato jadvali `auth.errors.ts`, `phone.ts` |
 | `src/admin/` | `GET /api/admin/overview` (buyurtmalar va 15 daqiqadan ko'p kutayotganlar soni bilan), `ensureAdmin` |
 | `src/admin/admin-orders.service.ts` | Admin buyurtmalari: ro'yxat (kutayotganlar tepada), tafsilot, mos ustalar, ustaga belgilash (`ASSIGNED`), bekor qilish |
+| `src/master/subscription.ts`, `src/admin/admin-payments.service.ts` | Abonement: faolmi, necha kun qoldi, «+1 oy» muddati; admin abonement to'lovlari ro'yxati va oy jami |
 | `src/admin/admin-services.service.ts`, `admin-users.service.ts` | Xizmat narxlarini o'zgartirish; foydalanuvchi qidirish va yangi parol berish |
 | `src/catalog/` | `GET /api/catalog` (xizmatlar va narxlar bazadan), `GET /api/districts` (Toshkentning 12 tumani) |
 | `src/addresses/` | Mijoz manzillari: ro'yxat, qo'shish, o'chirish (ko'pi bilan 10) |
@@ -80,7 +81,7 @@ cookie alohida. Lokal: `http://panel.localhost:5190`. **Panel endi faqat ustalar
 | `src/catalog/` | `categories.ts` (bo'limlar tuzilmasi), `hooks.ts` (`useCatalog`, `useDistricts`), `pricing.ts` (ko'rik 50 000, shoshilinch +30%) |
 | `src/orders/`, `src/addresses/` | Buyurtma va manzil hooklari, turlar, `format.ts` (sana va oy nomlari lug'atdan, Toshkent soati, kelish oralig'i) |
 | `src/components/AddressFields.tsx` | Manzil shakli: «Joylashuvimni aniqlash» (tuman va ko'chani to'ldiradi), uy raqami |
-| `src/pages/OrderPage.tsx` | Buyurtma berish (bitta sahifa): manzil, aloqa telefoni, vaqt (kun + 2 soatlik oraliq), narx → «Buyurtma berish» |
+| `src/pages/OrderPage.tsx` | Buyurtma berish (bitta sahifa): manzil, aloqa telefoni, vaqt (kun + 2 soatlik oraliq), «Narxni usta aytadi» → «Buyurtma berish» |
 | `src/pages/OrdersPage.tsx`, `OrderStatusPage.tsx`, `ProfilePage.tsx`, `UrgentPage.tsx` | Buyurtmalarim, holat (tarix, «~N daqiqa», usta, bekor qilish), profil va manzillar, shoshilinch chaqiruv |
 | `src/master/`, `src/pages/Master*.tsx` | Usta ekranlari: ariza, kutish, yangi buyurtmalar (joylashuv, masofa), buyurtmani olish, mening buyurtmalarim, holat tugmalari, Yandex Xarita va yo'l, manzil bosilsa Yandex Go taksi, profil |
 | `src/panel/` | **Ustalar paneli** (`panel.` manzili): `host.ts` (`isPanelHost`, `panelUrl`, `appUrl`), `mode.tsx`, `PanelShell` (yon menyu ≥ 1024 px, tor ekranda pastki menyu), kirish, mijozga «Bu sayt ustalar uchun», adminni asosiy saytga o'tkazish (`AdminToApp`); usta sahifalari shu qobiqda. Admin ustalar sahifalari shu papkada, lekin asosiy saytda `/admin/ustalar`: `MastersPage` (jadval, qidiruv, filtr), `NewMasterPage` (uchta tekshiruv belgisi, bir martalik parol), `MasterDetailPage` (tahrirlash, yangi parol, to'xtatish, qayta yoqish, tasdiqlash) |
@@ -104,6 +105,20 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Ustalar abonementi va narxsiz buyurtma** (2026-12-24, Samandar: «faqat ustalardan abonement olamiz», «narxni usta
+  belgilaydi»; dizayn `docs/rejalar/2026-12-24-abonement.md`, reja `…-abonement-reja.md`): 15% ulush, qarz chegarasi,
+  «To'landi» va naqd/karta tanlovi, ustaning to'lov kartasi olib tashlandi. Usta 30 kunlik abonement oladi: admin pulni
+  olib usta sahifasida **«+1 oy»** bosadi (summa, 0 = bepul oy; muddat eski muddatdan davom etadi), tarix
+  `SubscriptionPayment` da, `MasterProfile.subscribedUntil` (migratsiya `20261224090000_subscription`,
+  `src/master/subscription.ts`). Abonementsiz usta yangi buyurtmalarni ko'rmaydi va ololmaydi
+  (`SUBSCRIPTION_REQUIRED`), admin unga belgilay olmaydi (kafolat chaqiruvi mustasno); olgan ishini tugatadi. Usta
+  ilovasida `components/SubscriptionNotice.tsx` («…gacha», 3 kun qolganda ogohlantirish, tugagan bo'lsa blok). Admin:
+  ustalar jadvalida «Abonement» ustuni, usta sahifasida abonement va tarix, «Hisob-kitob» → «Abonementlar» (oy jami,
+  `GET /api/admin/payments`), bosh sahifada faol abonementlar soni. Mijoz hech qayerda narx ko'rmaydi («Narxni usta
+  joyida, ishni ko'rib aytadi»), shoshilinchga qo'shimcha yo'q; usta «Tugatdim» da ish narxini har doim yozadi
+  (kafolat ishida yozmaydi), mijoz uni «Ish narxi» sifatida ko'radi (`finalPrice`). Katalog narxlari faqat admin uchun
+  ichki. «Kafel» → **«Kafel va hammom»**: vanna, rakovina, unitaz, osma unitaz, smesitel, oyna/javoncha (narxsiz,
+  migratsiya `20261224090100_bath_services`). Matnlar 6 tilda qayta yozildi. Bazadagi eski ustunlar tarix uchun qoldi.
 - **Bitta admin panel** (2026-12-24, Samandar: «ikkita admin panel bo'lib qolgan, bitta qilish kerak»): ustalar
   ro'yxati, yangi usta va usta sahifasi asosiy saytga ko'chdi (`/admin/ustalar`, `/admin/ustalar/yangi`,
   `/admin/ustalar/:id`). Admin yon menyusida «Ustalar» bandi (Buyurtmalardan keyin), telefonda admin bosh sahifasidagi
@@ -228,12 +243,12 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
    eng katta foyda, BotFather tokeni Samandardan; har buyurtmadan keyin nazorat xabari; keyin Click/Payme orqali usta
    balansi va onlayn to'lov, «mening ustam», tavsiya chegirmasi, korxonalar bilan shartnoma. Tadqiqot hisoboti
    faqat lokal: `docs/tadqiqot/` (git'ga tushmaydi — repo ochiq, hisobotda zaif joylar yozilgan).
-5. Kichik: admin narxni o'zgartirsa, mijoz sahifasi eski narxni 5 daqiqagacha ko'rsatishi mumkin (katalog keshi);
-   admin buyurtma sahifasida platforma ulushi qatori yo'q (faqat Hisob-kitob sahifasida).
+5. Abonement narxini Samandar belgilaydi (hozir admin har safar summani o'zi yozadi). Ustalar yozgan narxlar
+   to'plangach, o'z narxlarimizni shu ma'lumotdan qo'yish (admin «Xizmatlar» sahifasidagi ichki narxlar shu uchun).
 
 ## Ochiq savollar (Samandar)
 
-1. Usta haqi: 15% ulush yetarlimi yoki baho uchun bonus ham bo'ladimi?
+1. Abonement oyiga qancha bo'ladi va yangi ustaga birinchi oy bepulmi?
 2. Qo'llab-quvvatlash telefoni va Telegram manzili.
 
 ## Ishga tushirishdan oldin (5-bosqich)

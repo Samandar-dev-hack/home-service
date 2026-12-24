@@ -2,19 +2,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router';
 import { isServiceKey, useDistricts } from '../catalog/hooks';
-import { priceText } from '../catalog/pricing';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { MasterScreen, useCardList } from '../components/CustomerScreen';
-import { DebtNotice, debtLevel } from '../components/DebtNotice';
 import { CheckIcon, PinIcon } from '../components/icons';
 import { LoadError, Loading } from '../components/QueryState';
+import { SubscriptionNotice } from '../components/SubscriptionNotice';
 import { useLanguage, useT } from '../i18n/LanguageProvider';
 import { formatKm } from '../master/format';
-import { isApiCode, MASTER_PROFILE_KEY, useAvailableOrders, useMasterDebt } from '../master/hooks';
+import { isApiCode, MASTER_PROFILE_KEY, useAvailableOrders, useMasterSubscription } from '../master/hooks';
 import { useMasterLocation } from '../master/location';
 import { districtName, visitLabel } from '../orders/format';
 
-export type MasterNotice = { notice?: 'taken' | 'released' | 'debt' } | null;
+export type MasterNotice = { notice?: 'taken' | 'released' | 'subscription' } | null;
 
 function LocationLine() {
   const t = useT();
@@ -61,20 +60,20 @@ export default function MasterAvailablePage() {
   const { language } = useLanguage();
   const queryClient = useQueryClient();
   const location = useMasterLocation();
-  const orders = useAvailableOrders(location.position);
+  const subscription = useMasterSubscription();
+  const ended = subscription.data?.active === false;
+  const orders = useAvailableOrders(location.position, !ended);
   const districts = useDistricts();
   const notice = (useLocation().state as MasterNotice)?.notice;
   const { supported, status, locate } = location;
   const notApproved = isApiCode(orders.error, 'MASTER_NOT_APPROVED');
   const cardList = useCardList();
-  const debt = useMasterDebt();
-  const paused = debtLevel(debt.data) === 'blocked';
 
   useEffect(() => {
-    if (supported && status === 'idle') {
+    if (supported && status === 'idle' && !ended) {
       locate();
     }
-  }, [supported, status, locate]);
+  }, [supported, status, locate, ended]);
 
   useEffect(() => {
     if (notApproved) {
@@ -97,26 +96,22 @@ export default function MasterAvailablePage() {
             {notice === 'released' && <CheckIcon size={18} />}
             {notice === 'taken'
               ? t.errors.ORDER_TAKEN
-              : notice === 'debt'
-                ? t.errors.DEBT_LIMIT_REACHED
+              : notice === 'subscription'
+                ? t.errors.SUBSCRIPTION_REQUIRED
                 : t.master.order.released}
           </p>
         )}
       </div>
-      <DebtNotice debt={debt.data} />
-      <LocationLine />
-      {orders.isPending ? (
+      <SubscriptionNotice subscription={subscription.data} />
+      {ended ? null : <LocationLine />}
+      {ended ? null : orders.isPending ? (
         <Loading />
       ) : orders.isError && !orders.data ? (
         <LoadError error={orders.error} onRetry={() => orders.refetch()} />
       ) : orders.data.length === 0 ? (
         <section className="glass rise box-border flex flex-col items-center gap-2 rounded-[24px] px-5 py-8 text-center">
-          <p className="m-0 font-display text-xl font-semibold">
-            {paused ? t.debt.paused : t.master.available.empty}
-          </p>
-          <p className="m-0 text-base leading-snug text-muted">
-            {paused ? t.debt.pausedHint : t.master.available.emptyHint}
-          </p>
+          <p className="m-0 font-display text-xl font-semibold">{t.master.available.empty}</p>
+          <p className="m-0 text-base leading-snug text-muted">{t.master.available.emptyHint}</p>
         </section>
       ) : (
         <ul className={cardList}>
@@ -161,9 +156,6 @@ export default function MasterAvailablePage() {
                         </span>
                       )}
                       <span>{visitLabel(order, t, new Date())}</span>
-                    </span>
-                    <span className="font-semibold text-ink tabular-nums">
-                      {priceText(order.priceKind, order.total, t)}
                     </span>
                   </span>
                 </Link>

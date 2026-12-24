@@ -64,7 +64,7 @@ describe('warranty orders for the master', () => {
     fetchMock = stubFetch();
   });
 
-  const warranty = masterOrder({ id: 15, warrantyOf: 9, total: 0, baseAmount: 0 });
+  const warranty = masterOrder({ id: 15, warrantyOf: 9 });
 
   it('marks a warranty order as free in the list', async () => {
     master({ 'GET /master/orders': { orders: [warranty] } });
@@ -88,7 +88,7 @@ describe('master earnings', () => {
     fetchMock = stubFetch();
   });
 
-  it('shows the totals and every confirmed order with the fee and the net', async () => {
+  it('shows the work total and every confirmed order with no fee or net', async () => {
     master({
       'GET /master/earnings': {
         orders: [
@@ -98,9 +98,6 @@ describe('master earnings', () => {
             confirmedAt: '2026-12-18T10:00:00.000Z',
             workAmount: 78000,
             materialsAmount: null,
-            platformFee: 12000,
-            net: 66000,
-            feePaid: false,
           },
           {
             id: 8,
@@ -108,36 +105,30 @@ describe('master earnings', () => {
             confirmedAt: '2026-12-17T10:00:00.000Z',
             workAmount: 100000,
             materialsAmount: 40000,
-            platformFee: 15000,
-            net: 85000,
-            feePaid: true,
           },
         ],
-        totals: { work: 178000, fees: 27000, net: 151000, unpaidFees: 12000 },
+        totals: { work: 178000 },
       },
     });
     renderAt('/usta/daromad');
     expect(await screen.findByRole('heading', { name: 'Daromadim', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Daromad' })).toHaveAttribute('aria-current', 'page');
-    const totals = await screen.findByRole('list', { name: 'Jami' });
-    expect(plain(totals.textContent)).toContain("Ish haqi178 000 so'm");
-    expect(plain(totals.textContent)).toContain("Platforma ulushi27 000 so'm");
-    expect(plain(totals.textContent)).toContain("Sof daromad151 000 so'm");
-    expect(plain(totals.textContent)).toContain("To'lanmagan ulush12 000 so'm");
-    const rows = within(screen.getByRole('list', { name: 'Bajarilgan ishlar' })).getAllByRole('listitem');
+    const rows = within(await screen.findByRole('list', { name: 'Bajarilgan ishlar' })).getAllByRole(
+      'listitem',
+    );
+    const main = plain(screen.getByRole('main').textContent);
+    expect(main).toContain("Jami ish haqi178 000 so'm");
+    expect(main).not.toMatch(/Ulush|Sof|To'lanmagan|Platforma ulushi/);
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent('Buyurtma №12');
-    expect(plain(rows[0].textContent)).toContain("Ulush: 12 000 so'm");
-    expect(plain(rows[0].textContent)).toContain("Sof: 66 000 so'm");
-    expect(rows[0]).toHaveTextContent("To'lanmagan");
+    expect(plain(rows[0].textContent)).toContain("Ish haqi: 78 000 so'm");
     expect(plain(rows[1].textContent)).toContain("Material: 40 000 so'm");
-    expect(rows[1]).toHaveTextContent("To'langan");
     expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', '/usta/buyurtmalar/12');
   });
 
   it('says when there is no finished work yet', async () => {
     master({
-      'GET /master/earnings': { orders: [], totals: { work: 0, fees: 0, net: 0, unpaidFees: 0 } },
+      'GET /master/earnings': { orders: [], totals: { work: 0 } },
     });
     renderAt('/usta/daromad');
     expect(await screen.findByText("Hali bajarilgan ish yo'q")).toBeInTheDocument();

@@ -10,9 +10,8 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { DesktopHero, DesktopSections } from '../components/DesktopHome';
 import { HelpLink } from '../components/HelpLink';
 import { LegalLinks } from '../components/LegalLinks';
-import { CheckIcon, ShieldIcon, WarningIcon } from '../components/icons';
+import { CheckIcon, Chevron, ShieldIcon, WarningIcon } from '../components/icons';
 import { PageTitle } from '../components/PageTitle';
-import { PriceLegend, PriceTag } from '../components/PriceTag';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 import { LoadError, Loading } from '../components/QueryState';
@@ -66,7 +65,7 @@ function Services() {
                     <span data-name className="min-w-0 flex-1 text-[15px] leading-snug font-semibold">
                       {isServiceKey(service.key) && t.categories.services[service.key]}
                     </span>
-                    <PriceTag service={service} urgent={false} />
+                    <Chevron className="text-muted" />
                   </Link>
                 </li>
               ))}
@@ -166,7 +165,6 @@ export default function GuestHome() {
               <p className="m-0 text-sm leading-snug text-muted">{t.guest.servicesHint}</p>
             </div>
             <Services />
-            <PriceLegend />
             <p className="m-0 text-sm leading-snug text-muted">{t.categories.priceNote}</p>
           </section>
 

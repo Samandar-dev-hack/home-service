@@ -18,32 +18,33 @@ const master: SessionUser = {
 };
 
 const plumbingServices = [
-  "Kran almashtirish yoki ta'mirlash100 000 so'm",
-  "Quvur oqishi120 000 so'mdan",
-  "Unitaz va rakovina150 000 so'mdan",
-  "Suv isitgich o'rnatish yoki ta'mirlash250 000 so'mdan",
-  "Tiqilib qolgan quvur100 000 so'm",
-  "Boshqa muammoKo'rik 50 000 so'm",
+  "Kran almashtirish yoki ta'mirlash",
+  'Quvur oqishi',
+  'Unitaz va rakovina',
+  "Suv isitgich o'rnatish yoki ta'mirlash",
+  'Tiqilib qolgan quvur',
+  'Boshqa muammo',
 ];
 
 const tileServices = [
-  "Vanna/dush germetigini almashtirish150 000 so'm",
-  "Singan kafelni almashtirish (3 donagacha)200 000 so'mdan",
-  "Choklarni yangilash (zatirka, ~3 m² gacha)200 000 so'mdan",
-  "Vanna ekranini kafel bilan qoplash450 000 so'mdan",
-  "Kafel yotqizish (devor yoki pol, 4 m² gacha)550 000 so'mdan",
-  "Boshqa — usta ko'rib aytadiKo'rik 50 000 so'm",
+  'Vanna/dush germetigini almashtirish',
+  'Singan kafelni almashtirish (3 donagacha)',
+  'Choklarni yangilash (zatirka, ~3 m² gacha)',
+  'Vanna ekranini kafel bilan qoplash',
+  'Kafel yotqizish (devor yoki pol, 4 m² gacha)',
+  "Vanna o'rnatish",
+  "Rakovina o'rnatish",
+  "Unitaz o'rnatish",
+  "Osma unitaz o'rnatish (installyatsiya bilan)",
+  "Smesitel o'rnatish",
+  'Oyna yoki javoncha osish',
+  "Boshqa — usta ko'rib aytadi",
 ];
 
 function serviceTexts() {
-  return within(screen.getByRole('list', { name: /^(Elektrik|Santexnik|Kafel)$/ }))
+  return within(screen.getByRole('list', { name: /^(Elektrik|Santexnik|Kafel va hammom)$/ }))
     .getAllByRole('link')
-    .map((link) =>
-      `${link.querySelector('[data-name]')?.textContent ?? ''}${link.querySelector('[data-price]')?.textContent ?? ''}`.replace(
-        / /g,
-        ' ',
-      ),
-    );
+    .map((link) => link.querySelector('[data-name]')?.textContent ?? '');
 }
 
 describe('customer categories', () => {
@@ -51,14 +52,14 @@ describe('customer categories', () => {
     fetchMock = stubFetch();
   });
 
-  it('shows the Elektrik, Santexnik and Kafel sections as links', async () => {
+  it('shows the Elektrik, Santexnik and Kafel va hammom sections as links', async () => {
     mockApi(fetchMock, {});
     renderAt('/mijoz');
     const electric = await screen.findByRole('link', { name: /^Elektrik/ });
     const plumbing = screen.getByRole('link', { name: /^Santexnik/ });
     const tiles = screen.getByRole('link', { name: /^Kafel/ });
     expect(tiles).toHaveAttribute('href', '/mijoz/xizmat/kafel');
-    expect(tiles).toHaveAccessibleName(/^Kafel\s?Kafel yotqizish, choklar, germetik$/);
+    expect(tiles).toHaveAccessibleName(/^Kafel va hammom\s?Kafel, vanna, unitaz, smesitel$/);
     expect(electric).toHaveAttribute('href', '/mijoz/xizmat/elektr');
     expect(electric).toHaveAccessibleName(/^Elektrik\s?Rozetka, chiroq, avtomat, sim$/);
     expect(plumbing).toHaveAttribute('href', '/mijoz/xizmat/santexnika');
@@ -85,7 +86,7 @@ describe('customer categories', () => {
     expect(document.title).toBe('Elektrik · Home Service');
   });
 
-  it('opens the plumbing page with its six services and prices from the server', async () => {
+  it('opens the plumbing page with its six services from the server and no prices', async () => {
     mockApi(fetchMock, {});
     renderAt('/mijoz');
     await user.click(await screen.findByRole('link', { name: /^Santexnik/ }));
@@ -95,59 +96,36 @@ describe('customer categories', () => {
     expect(calls(fetchMock, 'GET', '/catalog')).toHaveLength(1);
   });
 
-  it('opens the tile page with its six services and prices from the server', async () => {
+  it('opens the tile and bathroom page with its twelve services from the server', async () => {
     mockApi(fetchMock, {});
     const router = renderAt('/mijoz');
     await user.click(await screen.findByRole('link', { name: /^Kafel/ }));
-    expect(await screen.findByRole('heading', { name: 'Kafel', level: 1 })).toBeInTheDocument();
-    expect(document.title).toBe('Kafel · Home Service');
+    expect(await screen.findByRole('heading', { name: 'Kafel va hammom', level: 1 })).toBeInTheDocument();
+    expect(document.title).toBe('Kafel va hammom · Home Service');
     await waitFor(() => expect(serviceTexts()).toEqual(tileServices));
     await user.click(screen.getByRole('link', { name: /^Kafel yotqizish/ }));
     expect(router.state.location.pathname).toBe('/mijoz/buyurtma');
     expect(router.state.location.search).toBe('?xizmat=kafelLay');
   });
 
-  it('shows the price the server sends, not a built-in one', async () => {
-    mockApi(fetchMock, {
-      'GET /catalog': {
-        services: catalog.map((service) =>
-          service.key === 'elektrSocket' ? { ...service, amount: 70000 } : service,
-        ),
-      },
-    });
-    renderAt('/mijoz/xizmat/elektr');
-    await waitFor(() => expect(serviceTexts()[0]).toBe("Rozetka yoki kalit almashtirish70 000 so'm"));
-  });
-
-  it('shows the labour price next to each electrical service', async () => {
+  it('shows no price next to the services and says the master names it on site', async () => {
     mockApi(fetchMock, {});
     renderAt('/mijoz/xizmat/elektr');
     expect(await screen.findByRole('heading', { name: 'Elektrik', level: 1 })).toBeInTheDocument();
     await waitFor(() =>
       expect(serviceTexts()).toEqual([
-        "Rozetka yoki kalit almashtirish60 000 so'm",
-        "Chiroq yoki qandil o'rnatish100 000 so'm",
-        "Avtomatni tekshirish va almashtirish80 000 so'm",
-        "Sim ta'miri, qisqa tutashuv100 000 so'm",
-        "Yangi liniya tortish150 000 so'mdan",
-        "Boshqa muammoKo'rik 50 000 so'm",
+        'Rozetka yoki kalit almashtirish',
+        "Chiroq yoki qandil o'rnatish",
+        'Avtomatni tekshirish va almashtirish',
+        "Sim ta'miri, qisqa tutashuv",
+        'Yangi liniya tortish',
+        'Boshqa muammo',
       ]),
     );
-    expect(screen.getByText("Narx — ustaning ish haqi. Material alohida to'lanadi.")).toBeInTheDocument();
+    expect(screen.getByRole('main').textContent).not.toMatch(/so'm|Ko'rik/);
     expect(
-      screen.getByText(
-        "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat kelishilgan ish narxini to'laysiz.",
-      ),
+      screen.getByText("Narxni usta joyida, ishni ko'rib aytadi. Material alohida to'lanadi."),
     ).toBeInTheDocument();
-  });
-
-  it('says nothing about the inspection fee when no service of the section is priced on site', async () => {
-    mockApi(fetchMock, {
-      'GET /catalog': { services: catalog.filter((service) => service.priceKind !== 'ON_SITE') },
-    });
-    renderAt('/mijoz/xizmat/elektr');
-    await waitFor(() => expect(serviceTexts()).toHaveLength(5));
-    expect(screen.queryByText(/ko'rik haqi alohida olinmaydi/)).not.toBeInTheDocument();
   });
 
   it('opens the order page when a service is tapped', async () => {
@@ -158,20 +136,14 @@ describe('customer categories', () => {
     expect(router.state.location.search).toBe('?xizmat=elektrLine');
   });
 
-  it('shows the +30% banner and surcharged prices for an urgent call', async () => {
+  it('shows the urgent banner without a surcharge for an urgent call', async () => {
     mockApi(fetchMock, {});
     const router = renderAt('/mijoz/xizmat/elektr?shoshilinch=1');
-    expect(await screen.findByText("Shoshilinch chaqiruv: narxlarga +30% qo'shilgan")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(serviceTexts()).toEqual([
-        "Rozetka yoki kalit almashtirish78 000 so'm",
-        "Chiroq yoki qandil o'rnatish130 000 so'm",
-        "Avtomatni tekshirish va almashtirish104 000 so'm",
-        "Sim ta'miri, qisqa tutashuv130 000 so'm",
-        "Yangi liniya tortish195 000 so'mdan",
-        "Boshqa muammoKo'rik 65 000 so'm",
-      ]),
-    );
+    expect(
+      await screen.findByText('Shoshilinch chaqiruv: usta navbatda birinchi keladi'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(serviceTexts()).toHaveLength(6));
+    expect(screen.getByRole('main').textContent).not.toMatch(/30%|so'm/);
     await user.click(screen.getByRole('link', { name: /^Rozetka/ }));
     expect(router.state.location.search).toBe('?xizmat=elektrSocket&shoshilinch=1');
   });

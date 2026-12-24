@@ -60,7 +60,7 @@ describe('admin services', () => {
     const agent = await adminAgent();
     const res = await agent.get('/api/admin/services');
     expect(res.status).toBe(200);
-    expect(res.body.services).toHaveLength(18);
+    expect(res.body.services).toHaveLength(24);
     expect(res.body.services.slice(0, 2)).toEqual([
       {
         key: 'elektrSocket',
@@ -121,7 +121,7 @@ describe('admin services', () => {
       priceKind: 'FROM',
       amount: 75000,
     });
-    const order = await customer.agent.get(`/api/orders/${placed.body.order.id}`);
+    const order = await agent.get(`/api/admin/orders/${placed.body.order.id}`);
     expect(order.body.order).toMatchObject({ priceKind: 'FIXED', baseAmount: 60000, total: 60000 });
     const onSite = await agent
       .patch('/api/admin/services/elektrSocket')

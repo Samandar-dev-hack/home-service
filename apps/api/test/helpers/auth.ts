@@ -23,7 +23,9 @@ export async function createMaster(
         passwordHash: await bcrypt.hash(body.password, cost),
         fullName: body.fullName,
         role: 'MASTER',
-        masterProfile: { create: { categories } },
+        masterProfile: {
+          create: { categories, subscribedUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
+        },
       },
       select: { id: true },
     });
@@ -46,6 +48,21 @@ export async function signedIn(server: Parameters<typeof request.agent>[0], body
   return { agent, id: res.body.user.id as number };
 }
 
-export const customerA = { phone: '+998901234567', password: 'parol12345', fullName: 'Ali Valiyev', role: 'CUSTOMER' };
-export const customerB = { phone: '+998907654321', password: 'parol12345', fullName: 'Vali Aliyev', role: 'CUSTOMER' };
-export const masterA = { phone: '+998901112233', password: 'parol12345', fullName: 'Jasur Karimov', role: 'MASTER' };
+export const customerA = {
+  phone: '+998901234567',
+  password: 'parol12345',
+  fullName: 'Ali Valiyev',
+  role: 'CUSTOMER',
+};
+export const customerB = {
+  phone: '+998907654321',
+  password: 'parol12345',
+  fullName: 'Vali Aliyev',
+  role: 'CUSTOMER',
+};
+export const masterA = {
+  phone: '+998901112233',
+  password: 'parol12345',
+  fullName: 'Jasur Karimov',
+  role: 'MASTER',
+};

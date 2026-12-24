@@ -5,7 +5,7 @@ import { SupportContacts } from '../components/SupportContacts';
 import type { Dictionary } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
 
-const LEGAL_UPDATED = '2026-12-21';
+const LEGAL_UPDATED = '2026-12-24';
 
 type LegalDocument = Dictionary['legal']['privacy'];
 

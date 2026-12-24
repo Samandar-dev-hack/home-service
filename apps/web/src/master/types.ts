@@ -1,11 +1,10 @@
 import type { MasterStatus } from '../auth/types';
 import type { CategorySlug } from '../catalog/categories';
-import type { PriceKind } from '../catalog/pricing';
-import type { OrderQuote, OrderReview, OrderStatus, PaymentMethod, TimeSlot } from '../orders/types';
+import type { OrderReview, OrderStatus, TimeSlot } from '../orders/types';
 
 export type Rating = { average: number | null; count: number };
 
-export type MasterDebt = { amount: number; limit: number; blocked: boolean };
+export type Subscription = { until: string | null; active: boolean; daysLeft: number };
 
 export type MasterProfile = {
   status: MasterStatus;
@@ -15,14 +14,12 @@ export type MasterProfile = {
   documents: Array<{ id: number }>;
   appliedAt: string | null;
   rating: Rating;
-  debt: MasterDebt;
-  payoutCard: string | null;
+  subscription: Subscription;
 };
 
 export type MasterProfileInput = {
   districtIds: number[];
   about: string;
-  payoutCard?: string | null;
 };
 
 export type AvailableOrder = {
@@ -32,8 +29,6 @@ export type AvailableOrder = {
   urgent: boolean;
   timeSlot: TimeSlot;
   visitStart: string | null;
-  priceKind: PriceKind;
-  total: number;
   districtId: number;
   description: string;
   photos: Array<{ id: number }>;
@@ -49,16 +44,13 @@ export type MasterOrderSummary = {
   urgent: boolean;
   timeSlot: TimeSlot;
   visitStart: string | null;
-  total: number;
+  finalPrice: number | null;
   districtId: number;
   createdAt: string;
   warrantyOf: number | null;
 };
 
 export type MasterOrder = MasterOrderSummary & {
-  priceKind: PriceKind;
-  baseAmount: number;
-  surcharge: number;
   description: string;
   addressText: string | null;
   latitude: number | null;
@@ -66,8 +58,6 @@ export type MasterOrder = MasterOrderSummary & {
   customer: { fullName: string; phone: string | null };
   photos: Array<{ id: number }>;
   workPhotos: Array<{ id: number }>;
-  quote: OrderQuote | null;
-  paymentMethod: PaymentMethod;
   review: OrderReview | null;
   warrantyOrderId: number | null;
   events: Array<{ status: OrderStatus; createdAt: string }>;
@@ -83,14 +73,11 @@ export type EarningOrder = {
   confirmedAt: string | null;
   workAmount: number;
   materialsAmount: number | null;
-  platformFee: number;
-  net: number;
-  feePaid: boolean;
 };
 
 export type Earnings = {
   orders: EarningOrder[];
-  totals: { work: number; fees: number; net: number; unpaidFees: number };
+  totals: { work: number };
 };
 
 export type Position = { latitude: number; longitude: number };

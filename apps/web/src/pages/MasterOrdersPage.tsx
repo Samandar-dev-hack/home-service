@@ -76,11 +76,13 @@ export default function MasterOrdersPage() {
                       )}
                       {order.warrantyOf !== null && <WarrantyBadge />}
                     </span>
-                    <span className="font-semibold text-ink tabular-nums">
-                      {order.warrantyOf !== null
-                        ? t.warranty.free
-                        : t.categories.price.fixed(formatAmount(order.total))}
-                    </span>
+                    {(order.warrantyOf !== null || order.finalPrice !== null) && (
+                      <span className="font-semibold text-ink tabular-nums">
+                        {order.warrantyOf !== null
+                          ? t.warranty.free
+                          : t.categories.price.fixed(formatAmount(order.finalPrice ?? 0))}
+                      </span>
+                    )}
                   </span>
                 </span>
               </Link>

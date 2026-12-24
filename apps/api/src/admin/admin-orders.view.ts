@@ -1,12 +1,4 @@
-import {
-  OrderStatus,
-  PaymentMethod,
-  Prisma,
-  PriceKind,
-  Role,
-  ServiceCategory,
-  TimeSlot,
-} from '@prisma/client';
+import { OrderStatus, Prisma, PriceKind, Role, ServiceCategory, TimeSlot } from '@prisma/client';
 import {
   AFTER_CARE_INCLUDE,
   QuoteView,
@@ -55,7 +47,6 @@ export type AdminOrderSummary = {
   customer: Person;
   master: Person | null;
   quote: QuoteView | null;
-  paymentMethod: PaymentMethod;
   warrantyOf: number | null;
 };
 
@@ -68,8 +59,6 @@ export type AdminOrderDetail = AdminOrderSummary & {
   baseAmount: number;
   surcharge: number;
   materialsAmount: number | null;
-  platformFee: number | null;
-  feePaidAt: string | null;
   paidAmount: number | null;
   masterNote: string | null;
   cancelReason: string | null;
@@ -102,7 +91,6 @@ export function toAdminSummary(order: SummaryRow, now: Date): AdminOrderSummary 
     customer: toPerson(order.customer),
     master: order.master ? toPerson(order.master) : null,
     quote: toQuote(order),
-    paymentMethod: order.paymentMethod,
     warrantyOf: order.warrantyOfId,
   };
 }
@@ -118,8 +106,6 @@ export function toAdminDetail(order: DetailRow, now: Date): AdminOrderDetail {
     baseAmount: order.baseAmount,
     surcharge: order.surcharge,
     materialsAmount: order.materialsAmount,
-    platformFee: order.platformFee,
-    feePaidAt: order.feePaidAt ? order.feePaidAt.toISOString() : null,
     paidAmount: order.paidAmount,
     masterNote: order.masterNote,
     cancelReason: order.cancelReason,

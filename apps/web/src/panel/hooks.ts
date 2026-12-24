@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { OVERVIEW_KEY, type AdminMaster } from '../admin/hooks';
+import { OVERVIEW_KEY, PAYMENTS_KEY, type AdminMaster, type AdminMasterDetail } from '../admin/hooks';
 import { api, ApiError } from '../api/client';
 import type { MasterStatus } from '../auth/types';
 import type { CategorySlug } from '../catalog/categories';
@@ -69,14 +69,17 @@ export function useMaster(id: number) {
     queryKey: detailKey(id),
     enabled: Number.isInteger(id) && id > 0,
     retry: false,
-    queryFn: async () => (await api<{ master: AdminMaster }>(`/admin/masters/${id}`)).master,
+    queryFn: async () => (await api<{ master: AdminMasterDetail }>(`/admin/masters/${id}`)).master,
   });
 }
 
 function useRemember() {
   const queryClient = useQueryClient();
   return (master: AdminMaster) => {
-    queryClient.setQueryData(detailKey(master.userId), master);
+    queryClient.setQueryData<AdminMasterDetail>(detailKey(master.userId), (old) => ({
+      ...master,
+      payments: old?.payments,
+    }));
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: MASTERS_KEY }),
       queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY }),
@@ -132,6 +135,29 @@ export function useMasterStep(id: number) {
       if (error instanceof ApiError && STALE_CODES.includes(error.code)) {
         void queryClient.invalidateQueries({ queryKey: MASTERS_KEY });
       }
+    },
+  });
+}
+
+export const SUBSCRIPTION_AMOUNT_MAX = 10_000_000;
+
+export function useAddSubscription(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (amount: number) =>
+      (
+        await api<{ master: AdminMasterDetail }>(`/admin/masters/${id}/subscription`, {
+          method: 'POST',
+          body: { amount },
+        })
+      ).master,
+    onSuccess: (master) => {
+      queryClient.setQueryData(detailKey(master.userId), master);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: [...MASTERS_KEY, 'list'] }),
+        queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY }),
+        queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY }),
+      ]);
     },
   });
 }

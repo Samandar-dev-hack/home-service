@@ -28,7 +28,6 @@ const SUMMARY_KEYS = [
   'districtId',
   'id',
   'master',
-  'paymentMethod',
   'priceKind',
   'quote',
   'serviceKey',
@@ -42,7 +41,6 @@ const SUMMARY_KEYS = [
 ].sort();
 const MASTER_ORDER_KEYS = [
   'addressText',
-  'baseAmount',
   'category',
   'createdAt',
   'customer',
@@ -51,21 +49,17 @@ const MASTER_ORDER_KEYS = [
   'etaMinutes',
   'etaSetAt',
   'events',
+  'finalPrice',
   'id',
   'latitude',
   'longitude',
   'masterNote',
   'materialsAmount',
-  'paymentMethod',
   'photos',
-  'priceKind',
-  'quote',
   'review',
   'serviceKey',
   'status',
-  'surcharge',
   'timeSlot',
-  'total',
   'urgent',
   'visitStart',
   'warrantyOf',
@@ -214,7 +208,6 @@ describe('admin orders', () => {
         customer: { id: customer.id, fullName: customerA.fullName, phone: customerA.phone },
         master: null,
         quote: null,
-        paymentMethod: 'CASH',
         warrantyOf: null,
       });
       expect(res.body.orders[2].waitingMinutes).toBe(5);
@@ -306,11 +299,7 @@ describe('admin orders', () => {
     it('shows the full order with the history and who acted', async () => {
       const customer = await signedIn(server, customerA);
       const master = await approvedMaster(masterA);
-      const orderId = await place(
-        customer.agent,
-        { paymentMethod: 'CARD' },
-        { latitude: 41.28, longitude: 69.2 },
-      );
+      const orderId = await place(customer.agent, {}, { latitude: 41.28, longitude: 69.2 });
       await master.agent.post(`/api/master/orders/${orderId}/take`);
       const { agent } = await adminAgent();
       const res = await agent.get(`/api/admin/orders/${orderId}`);
@@ -338,14 +327,11 @@ describe('admin orders', () => {
         baseAmount: 60000,
         surcharge: 0,
         materialsAmount: null,
-        platformFee: null,
-        feePaidAt: null,
         paidAmount: null,
         masterNote: null,
         cancelReason: null,
         etaMinutes: null,
         quote: null,
-        paymentMethod: 'CARD',
         warrantyOf: null,
         review: null,
         warrantyOrderId: null,
@@ -381,8 +367,20 @@ describe('admin orders', () => {
       expect(res.status).toBe(200);
       expect(res.body).toEqual({
         masters: [
-          { id: free.id, fullName: masterB.fullName, phone: masterB.phone, active: 0, debtBlocked: false },
-          { id: busyOne.id, fullName: masterA.fullName, phone: masterA.phone, active: 1, debtBlocked: false },
+          {
+            id: free.id,
+            fullName: masterB.fullName,
+            phone: masterB.phone,
+            active: 0,
+            subscriptionBlocked: false,
+          },
+          {
+            id: busyOne.id,
+            fullName: masterA.fullName,
+            phone: masterA.phone,
+            active: 1,
+            subscriptionBlocked: false,
+          },
         ],
       });
       for (let i = 0; i < 2; i += 1) {
@@ -432,7 +430,7 @@ describe('admin orders', () => {
       const seen = await customer.agent.get(`/api/orders/${orderId}`);
       expect(seen.body.order).toMatchObject({
         status: 'ACCEPTED',
-        master: { fullName: masterA.fullName, phone: masterA.phone, verified: false, payoutCard: null },
+        master: { fullName: masterA.fullName, phone: masterA.phone, verified: false },
       });
     });
 
@@ -537,7 +535,7 @@ describe('admin orders', () => {
       }
       const foreign = await other.agent.post(`/api/master/orders/${orderId}/finish`).send({});
       expect(foreign.status).toBe(404);
-      const res = await master.agent.post(`/api/master/orders/${orderId}/finish`).send({});
+      const res = await master.agent.post(`/api/master/orders/${orderId}/finish`).send({ amount: 60_000 });
       expect(res.status).toBe(200);
       expect(Object.keys(res.body.order).sort()).toEqual(MASTER_ORDER_KEYS);
       expect(res.body.order).toMatchObject({
@@ -691,7 +689,7 @@ describe('admin orders', () => {
       newOrders: 2,
       waitingOrders: 1,
       openComplaints: 0,
-      unpaidFees: 0,
+      activeSubscriptions: 1,
     });
   });
 });

@@ -18,11 +18,12 @@ function plain(text: string | null | undefined): string {
 function done(overrides: Partial<OrderDetail> = {}): OrderDetail {
   return orderDetail({
     status: 'DONE_BY_MASTER',
-    master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true, payoutCard: null },
+    master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true },
     canCancel: false,
     canConfirm: true,
     materialsAmount: 25000,
     masterNote: 'Rozetka almashtirildi',
+    finalPrice: 60000,
     ...overrides,
   });
 }
@@ -63,7 +64,7 @@ describe('the verified badge of the master', () => {
       'GET /orders/9': {
         order: done({
           canConfirm: false,
-          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false, payoutCard: null },
+          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
         }),
       },
     });
@@ -87,7 +88,7 @@ describe('the confirm dialog with the paid amount', () => {
     renderAt('/mijoz/buyurtmalar/9');
     const dialog = await openDialog();
     expect(dialog).toHaveTextContent('Rozetka yoki kalit almashtirish');
-    expect(plain(dialog.textContent)).toContain("Ish haqi: 60 000 so'm");
+    expect(plain(dialog.textContent)).toContain("Ish narxi: 60 000 so'm");
     expect(plain(dialog.textContent)).toContain("Material: 25 000 so'm");
     const field = within(dialog).getByLabelText(PAID_LABEL);
     expect(field).toHaveAttribute('inputmode', 'numeric');
@@ -200,11 +201,11 @@ describe('the confirm dialog with the paid amount', () => {
 
   it('shows a free warranty job instead of a labour price', async () => {
     mockApi(fetchMock, {
-      'GET /orders/9': { order: done({ warrantyOf: 4, baseAmount: 0, total: 0, materialsAmount: null }) },
+      'GET /orders/9': { order: done({ warrantyOf: 4, finalPrice: null, materialsAmount: null }) },
     });
     renderAt('/mijoz/buyurtmalar/9');
     const dialog = await openDialog();
     expect(dialog).toHaveTextContent('Bepul — kafolat');
-    expect(dialog).not.toHaveTextContent('Ish haqi:');
+    expect(dialog).not.toHaveTextContent('Ish narxi:');
   });
 });

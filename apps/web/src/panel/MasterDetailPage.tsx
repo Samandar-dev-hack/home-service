@@ -1,9 +1,9 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams } from 'react-router';
-import { useResetPassword, type AdminMaster } from '../admin/hooks';
+import { useResetPassword, type AdminMaster, type AdminMasterDetail } from '../admin/hooks';
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
-import type { CategorySlug } from '../catalog/categories';
+import { formatAmount, type CategorySlug } from '../catalog/categories';
 import { useDistricts } from '../catalog/hooks';
 import { Button } from '../components/Button';
 import { BackLink, Screen } from '../components/CustomerScreen';
@@ -17,11 +17,14 @@ import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { RatingLine } from '../components/Stars';
 import { useT } from '../i18n/LanguageProvider';
+import { digitsOnly } from '../master/format';
 import { formatDate, formatDay } from '../orders/format';
 import {
   allChecked,
   masterDocumentUrl,
   noChecks,
+  SUBSCRIPTION_AMOUNT_MAX,
+  useAddSubscription,
   useMaster,
   useMasterStep,
   useUpdateMaster,
@@ -36,7 +39,7 @@ import {
   orderedCategories,
 } from './parts';
 
-type Open = 'edit' | 'password' | 'suspend' | 'resume' | 'approve' | 'reject';
+type Open = 'edit' | 'password' | 'suspend' | 'resume' | 'approve' | 'reject' | 'subscription';
 
 const outlineButton =
   'press box-border flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-brand-ink bg-surface px-4 text-base font-semibold text-brand-ink';
@@ -252,7 +255,148 @@ function ApproveDialog({
   );
 }
 
-function Details({ master }: { master: AdminMaster }) {
+function SubscriptionDialog({
+  master,
+  onDone,
+  onClose,
+}: {
+  master: AdminMasterDetail;
+  onDone: (next: AdminMasterDetail) => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const ids = useId();
+  const add = useAddSubscription(master.userId);
+  const last = master.payments?.[0]?.amount;
+  const [amount, setAmount] = useState(last === undefined ? '' : String(last));
+  const [invalid, setInvalid] = useState(false);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const errorId = `${ids}-error`;
+  const refused =
+    invalid || (add.error instanceof ApiError && add.error.code === 'SUBSCRIPTION_AMOUNT_INVALID');
+  const message = invalid
+    ? t.errors.SUBSCRIPTION_AMOUNT_INVALID
+    : add.error
+      ? errorText(add.error, t)
+      : undefined;
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (add.isPending) {
+      return;
+    }
+    const value = Number(amount);
+    if (amount === '' || value > SUBSCRIPTION_AMOUNT_MAX) {
+      setInvalid(true);
+      fieldRef.current?.focus();
+      return;
+    }
+    add.mutate(value, { onSuccess: onDone });
+  };
+
+  return (
+    <Dialog title={t.subscription.addTitle} busy={add.isPending} onClose={onClose} initialFocus={fieldRef}>
+      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+        <p className="m-0 text-base leading-snug font-semibold">{master.fullName}</p>
+        <Field
+          ref={fieldRef}
+          label={t.subscription.amount}
+          name="amount"
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={amount ? formatAmount(Number(amount)) : ''}
+          onChange={(event) => {
+            setAmount(digitsOnly(event.target.value));
+            setInvalid(false);
+          }}
+          hint={t.subscription.amountHint}
+          aria-invalid={refused || undefined}
+          describedBy={refused ? errorId : undefined}
+        />
+        <FormError id={errorId} message={message} />
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="outline" onClick={onClose} disabled={add.isPending}>
+            {t.orders.cancelClose}
+          </Button>
+          <Button type="submit" variant="primary" busy={add.isPending} disabled={add.isPending}>
+            {t.subscription.enable}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function SubscriptionSection({
+  master,
+  onAdd,
+}: {
+  master: AdminMasterDetail;
+  onAdd: (event: { currentTarget: HTMLButtonElement }) => void;
+}) {
+  const t = useT();
+  const ids = useId();
+  const labels = t.subscription;
+  const { active, until } = master.subscription;
+  const payments = master.payments ?? [];
+  return (
+    <section
+      aria-labelledby={`${ids}-title`}
+      className="glass box-border flex flex-col gap-4 rounded-[22px] p-4 sm:p-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 id={`${ids}-title`} className="m-0 font-display text-lg leading-snug font-semibold">
+            {labels.title}
+          </h2>
+          <p className={`m-0 text-base font-semibold tabular-nums ${active ? 'text-ok' : 'text-error'}`}>
+            {active && until
+              ? labels.activeUntil(formatDay(until, t))
+              : until
+                ? labels.endedOn(formatDay(until, t))
+                : labels.none}
+          </p>
+        </div>
+        <button type="button" onClick={onAdd} className={`${outlineButton} sm:w-auto sm:px-6`}>
+          {labels.add}
+        </button>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 id={`${ids}-history`} className="m-0 text-sm font-normal text-muted">
+          {labels.history}
+        </h3>
+        {payments.length === 0 ? (
+          <p className="m-0 text-base text-muted">{labels.noPayments}</p>
+        ) : (
+          <ul aria-labelledby={`${ids}-history`} className="m-0 flex list-none flex-col gap-2 p-0">
+            {payments.map((payment) => (
+              <li
+                key={payment.id}
+                className="box-border flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-[16px] border border-line bg-surface px-4 py-3"
+              >
+                <span className="font-display text-lg font-bold tabular-nums">
+                  {payment.amount === 0
+                    ? labels.free
+                    : t.categories.price.fixed(formatAmount(payment.amount))}
+                </span>
+                <span className="text-base tabular-nums">
+                  {labels.period(formatDay(payment.startsAt, t), formatDay(payment.endsAt, t))}
+                </span>
+                <span className="w-full text-sm text-muted tabular-nums">
+                  {formatDate(payment.createdAt, t)}
+                  {payment.createdBy && ` · ${labels.by(payment.createdBy)}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Details({ master }: { master: AdminMasterDetail }) {
   const t = useT();
   const ids = useId();
   const districts = useDistricts();
@@ -454,6 +598,17 @@ function Details({ master }: { master: AdminMaster }) {
         </section>
       </div>
 
+      <SubscriptionSection master={master} onAdd={show('subscription')} />
+
+      {open === 'subscription' && (
+        <SubscriptionDialog
+          master={master}
+          onDone={(next) =>
+            finish(t.subscription.added(next.subscription.until ? formatDay(next.subscription.until, t) : ''))
+          }
+          onClose={close}
+        />
+      )}
       {open === 'edit' && <EditDialog master={master} onSaved={() => finish(labels.saved)} onClose={close} />}
       {open === 'password' && <PasswordDialog master={master} onClose={close} />}
       {open === 'suspend' && (

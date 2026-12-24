@@ -20,19 +20,13 @@ import { parseId } from '../common/parse';
 import { MasterDocumentsService } from '../master/master-documents.service';
 import { parseSuspendReason } from '../master/master.dto';
 import { WorkPhotosService } from '../master/work-photos.service';
-import { AdminMasterView } from '../master/master.view';
+import { AdminMasterDetail, AdminMasterView } from '../master/master.view';
 import { PrismaService } from '../prisma/prisma.service';
 import { AdminComplaint, AdminComplaintsService, parseComplaintFilter } from './admin-complaints.service';
 import { AdminMastersService, parseMasterStatus } from './admin-masters.service';
 import { AdminOrdersService, Candidate, OrderCounts } from './admin-orders.service';
 import { AdminOrderDetail, AdminOrderSummary, waitCutoff } from './admin-orders.view';
-import {
-  AdminPaymentsService,
-  UNPAID_FEE_WHERE,
-  FeeMark,
-  MasterPayments,
-  parseUnpaid,
-} from './admin-payments.service';
+import { AdminPaymentsService, SubscriptionPayments } from './admin-payments.service';
 import { AdminService, AdminServicesService } from './admin-services.service';
 import { AdminUser, AdminUsersService, UserCounts } from './admin-users.service';
 import {
@@ -42,6 +36,7 @@ import {
   parseOrderGroup,
   parseOrderStatus,
   parsePrice,
+  parseSubscriptionAmount,
   parseUserQuery,
   parseUserRole,
   parseWaiting,
@@ -55,7 +50,7 @@ export type AdminOverview = {
   newOrders: number;
   waitingOrders: number;
   openComplaints: number;
-  unpaidFees: number;
+  activeSubscriptions: number;
 };
 
 @Controller('admin')
@@ -77,21 +72,33 @@ export class AdminController {
   @Get('overview')
   async overview(): Promise<AdminOverview> {
     const cutoff = waitCutoff(new Date());
-    const [customers, masters, pendingMasters, newOrders, waitingOrders, openComplaints, fees] =
-      await Promise.all([
-        this.prisma.user.count({ where: { role: 'CUSTOMER' } }),
-        this.prisma.user.count({ where: { role: 'MASTER' } }),
-        this.prisma.masterProfile.count({ where: { status: 'PENDING' } }),
-        this.prisma.order.count({ where: { status: 'NEW' } }),
-        this.prisma.order.count({ where: { status: 'NEW', createdAt: { lt: cutoff } } }),
-        this.prisma.complaint.count({ where: { resolvedAt: null } }),
-        this.prisma.order.aggregate({
-          where: UNPAID_FEE_WHERE,
-          _sum: { platformFee: true },
-        }),
-      ]);
-    const unpaidFees = fees._sum.platformFee ?? 0;
-    return { customers, masters, pendingMasters, newOrders, waitingOrders, openComplaints, unpaidFees };
+    const now = new Date();
+    const [
+      customers,
+      masters,
+      pendingMasters,
+      newOrders,
+      waitingOrders,
+      openComplaints,
+      activeSubscriptions,
+    ] = await Promise.all([
+      this.prisma.user.count({ where: { role: 'CUSTOMER' } }),
+      this.prisma.user.count({ where: { role: 'MASTER' } }),
+      this.prisma.masterProfile.count({ where: { status: 'PENDING' } }),
+      this.prisma.order.count({ where: { status: 'NEW' } }),
+      this.prisma.order.count({ where: { status: 'NEW', createdAt: { lt: cutoff } } }),
+      this.prisma.complaint.count({ where: { resolvedAt: null } }),
+      this.prisma.masterProfile.count({ where: { subscribedUntil: { gt: now }, user: { role: 'MASTER' } } }),
+    ]);
+    return {
+      customers,
+      masters,
+      pendingMasters,
+      newOrders,
+      waitingOrders,
+      openComplaints,
+      activeSubscriptions,
+    };
   }
 
   @Get('complaints')
@@ -106,14 +113,8 @@ export class AdminController {
   }
 
   @Get('payments')
-  async listPayments(@Query('unpaid') unpaid: unknown): Promise<{ masters: MasterPayments[] }> {
-    return { masters: await this.payments.list(parseUnpaid(unpaid)) };
-  }
-
-  @Post('orders/:id/fee-paid')
-  @HttpCode(200)
-  async markFeePaid(@Param('id') id: string): Promise<{ order: FeeMark }> {
-    return { order: await this.payments.markPaid(parseId(id)) };
+  listPayments(): Promise<SubscriptionPayments> {
+    return this.payments.list();
   }
 
   @Get('orders')
@@ -213,8 +214,19 @@ export class AdminController {
   }
 
   @Get('masters/:userId')
-  async master(@Param('userId') userId: string): Promise<{ master: AdminMasterView }> {
-    return { master: await this.masters.get(parseId(userId)) };
+  async master(@Param('userId') userId: string): Promise<{ master: AdminMasterDetail }> {
+    return { master: await this.masters.detail(parseId(userId)) };
+  }
+
+  @Post('masters/:userId/subscription')
+  @HttpCode(200)
+  async extendSubscription(
+    @CurrentUser() user: SessionUser,
+    @Param('userId') userId: string,
+    @Body() body: unknown,
+  ): Promise<{ master: AdminMasterDetail }> {
+    const id = parseId(userId);
+    return { master: await this.masters.extendSubscription(user.id, id, parseSubscriptionAmount(body)) };
   }
 
   @Patch('masters/:userId')

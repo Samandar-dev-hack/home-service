@@ -24,10 +24,8 @@ const AVAILABLE_KEYS = [
   'districtId',
   'id',
   'photos',
-  'priceKind',
   'serviceKey',
   'timeSlot',
-  'total',
   'urgent',
   'visitStart',
 ].sort();
@@ -35,11 +33,11 @@ const SUMMARY_KEYS = [
   'category',
   'createdAt',
   'districtId',
+  'finalPrice',
   'id',
   'serviceKey',
   'status',
   'timeSlot',
-  'total',
   'urgent',
   'visitStart',
   'warrantyOf',
@@ -47,7 +45,6 @@ const SUMMARY_KEYS = [
 const ORDER_KEYS = [
   ...SUMMARY_KEYS,
   'addressText',
-  'baseAmount',
   'customer',
   'description',
   'etaMinutes',
@@ -57,12 +54,8 @@ const ORDER_KEYS = [
   'longitude',
   'masterNote',
   'materialsAmount',
-  'paymentMethod',
   'photos',
-  'priceKind',
-  'quote',
   'review',
-  'surcharge',
   'warrantyOrderId',
   'workPhotos',
 ].sort();
@@ -192,8 +185,7 @@ describe('master', () => {
           documents: [],
           appliedAt: null,
           rating: { average: null, count: 0 },
-          debt: { amount: 0, limit: 300_000, blocked: false },
-          payoutCard: null,
+          subscription: { until: expect.any(String), active: true, daysLeft: 30 },
         },
       });
     });
@@ -214,34 +206,13 @@ describe('master', () => {
           documents: [],
           appliedAt: null,
           rating: { average: null, count: 0 },
-          debt: { amount: 0, limit: 300_000, blocked: false },
-          payoutCard: null,
+          subscription: { until: expect.any(String), active: true, daysLeft: 30 },
         },
       });
       const again = await agent.put('/api/master/profile').send({ districtIds: [olmazor] });
       expect(again.body.profile).toMatchObject({ categories: ['elektr'], districtIds: [olmazor], about: '' });
       expect(await prisma.masterDistrict.count()).toBe(1);
       expect((await agent.get('/api/master/profile')).body).toEqual(again.body);
-    });
-
-    it('saves, keeps and clears the payout card and rejects a wrong one', async () => {
-      const { agent } = await signedIn(server, masterA);
-      const saved = await agent
-        .put('/api/master/profile')
-        .send({ districtIds: [chilonzor], payoutCard: '8600 1234-5678 9012' });
-      expect(saved.status).toBe(200);
-      expect(saved.body.profile.payoutCard).toBe('8600123456789012');
-      const kept = await agent.put('/api/master/profile').send({ districtIds: [chilonzor] });
-      expect(kept.body.profile.payoutCard).toBe('8600123456789012');
-      for (const payoutCard of ['8600 1234', '8600123456789012345', 'abcd123456789012', 8600123456789012]) {
-        const bad = await agent.put('/api/master/profile').send({ districtIds: [chilonzor], payoutCard });
-        expect(bad.status).toBe(400);
-        expect(bad.body).toMatchObject({ code: 'CARD_INVALID' });
-      }
-      const cleared = await agent
-        .put('/api/master/profile')
-        .send({ districtIds: [chilonzor], payoutCard: '' });
-      expect(cleared.body.profile.payoutCard).toBeNull();
     });
 
     it('ignores categories, status and other fields sent by the master', async () => {
@@ -252,13 +223,20 @@ describe('master', () => {
         { categories: ['gaz'] },
         { categories: 'santexnika' },
         { status: 'APPROVED', verifiedAt: '2026-12-01T00:00:00.000Z', fullName: 'Boshqa Ism' },
+        { payoutCard: '8600123456789012' },
+        { payoutCard: 'abcd' },
       ]) {
         const res = await agent.put('/api/master/profile').send({ districtIds: [chilonzor], ...extra });
         expect(res.status).toBe(200);
         expect(res.body.profile).toMatchObject({ status: 'PENDING', categories: ['elektr'] });
       }
       const row = await prisma.masterProfile.findUniqueOrThrow({ where: { userId: id } });
-      expect(row).toMatchObject({ status: 'PENDING', categories: ['elektr'], verifiedAt: null });
+      expect(row).toMatchObject({
+        status: 'PENDING',
+        categories: ['elektr'],
+        verifiedAt: null,
+        payoutCard: null,
+      });
       expect((await agent.get('/api/auth/me')).body.user.fullName).toBe(masterA.fullName);
     });
 
@@ -366,8 +344,6 @@ describe('master', () => {
         urgent: false,
         timeSlot: 'TODAY',
         visitStart: null,
-        priceKind: 'FIXED',
-        total: 60000,
         districtId: chilonzor,
         description: 'Rozetka ishlamayapti',
         photos: [{ id: expect.any(Number) }],
@@ -467,12 +443,9 @@ describe('master', () => {
         urgent: false,
         timeSlot: 'TODAY',
         visitStart: null,
-        total: 60000,
+        finalPrice: null,
         districtId: chilonzor,
         createdAt: expect.any(String),
-        priceKind: 'FIXED',
-        baseAmount: 60000,
-        surcharge: 0,
         description: 'Rozetka kuydi',
         addressText: 'Bunyodkor, 12, 45',
         latitude: 41.31,
@@ -480,8 +453,6 @@ describe('master', () => {
         customer: { fullName: 'Ali Valiyev', phone: customerA.phone },
         photos: [],
         workPhotos: [],
-        quote: null,
-        paymentMethod: 'CASH',
         review: null,
         warrantyOf: null,
         warrantyOrderId: null,
@@ -503,7 +474,6 @@ describe('master', () => {
         fullName: 'Jasur Karimov',
         phone: masterA.phone,
         verified: false,
-        payoutCard: null,
       });
       const repeat = await master.agent.post(`/api/master/orders/${orderId}/take`);
       expect(repeat.status).toBe(200);
@@ -576,10 +546,11 @@ describe('master', () => {
       expect(seen.body.order).toMatchObject({ status: 'ACCEPTED', canCancel: true });
       const finished = await master.agent
         .post(`/api/master/orders/${orderId}/finish`)
-        .send({ note: '  Rozetka almashtirildi  ', materialsAmount: 45000 });
+        .send({ note: '  Rozetka almashtirildi  ', materialsAmount: 45000, amount: 120_000 });
       expect(finished.status).toBe(200);
       expect(finished.body.order).toMatchObject({
         status: 'DONE_BY_MASTER',
+        finalPrice: 120_000,
         masterNote: 'Rozetka almashtirildi',
         materialsAmount: 45000,
       });
@@ -595,6 +566,7 @@ describe('master', () => {
       const view = await customer.agent.get(`/api/orders/${orderId}`);
       expect(view.body.order).toMatchObject({
         canConfirm: true,
+        finalPrice: 120_000,
         materialsAmount: 45000,
         masterNote: 'Rozetka almashtirildi',
       });
@@ -610,7 +582,7 @@ describe('master', () => {
       const orderId = await takenBy(master, customer);
       const res = await master.agent
         .post(`/api/master/orders/${orderId}/finish`)
-        .send({ note: '   ', materialsAmount: null });
+        .send({ note: '   ', materialsAmount: null, amount: 60_000 });
       expect(res.status).toBe(200);
       expect(res.body.order).toMatchObject({
         status: 'DONE_BY_MASTER',
@@ -624,9 +596,10 @@ describe('master', () => {
       const master = await approvedMaster(masterA);
       const orderId = await takenBy(master, customer);
       const wrong = { code: 'ORDER_WRONG_STATUS', message: "Buyurtma holati o'zgargan. Sahifani yangilang" };
-      expect((await master.agent.post(`/api/master/orders/${orderId}/finish`).send({})).status).toBe(200);
+      const done = { amount: 60_000 };
+      expect((await master.agent.post(`/api/master/orders/${orderId}/finish`).send(done)).status).toBe(200);
       for (const res of [
-        await master.agent.post(`/api/master/orders/${orderId}/finish`).send({}),
+        await master.agent.post(`/api/master/orders/${orderId}/finish`).send(done),
         await master.agent.post(`/api/master/orders/${orderId}/release`).send({ reason: 'Vaqtim yetmaydi' }),
       ]) {
         expect(res.status).toBe(409);
@@ -637,7 +610,7 @@ describe('master', () => {
         (await customer.agent.post(`/api/orders/${cancelledId}/cancel`).send({ reason: 'Fikrimdan qaytdim' }))
           .status,
       ).toBe(200);
-      const afterCancel = await master.agent.post(`/api/master/orders/${cancelledId}/finish`).send({});
+      const afterCancel = await master.agent.post(`/api/master/orders/${cancelledId}/finish`).send(done);
       expect(afterCancel.status).toBe(409);
       expect(afterCancel.body).toEqual(wrong);
       expect((await prisma.order.findUniqueOrThrow({ where: { id: cancelledId } })).status).toBe('CANCELLED');
@@ -658,68 +631,29 @@ describe('master', () => {
         .send({ amount: 220_000, note: 'Yangi liniya 12 metr' });
       expect(done.status).toBe(200);
       const seen = (await customer.agent.get(`/api/orders/${orderId}`)).body.order;
-      expect(seen).toMatchObject({
-        status: 'DONE_BY_MASTER',
-        priceKind: 'FROM',
-        baseAmount: 220_000,
-        total: 220_000,
-        quote: { amount: 220_000, status: 'APPROVED' },
-        canConfirm: true,
-      });
+      expect(seen).toMatchObject({ status: 'DONE_BY_MASTER', finalPrice: 220_000, canConfirm: true });
     });
 
-    it('adds the urgent 30% to the final price, rounded to 1 000', async () => {
-      const customer = await signedIn(server, customerA);
-      const master = await approvedMaster(masterA);
-      const orderId = await place(customer.agent, {
-        serviceKey: 'elektrLine',
-        urgent: true,
-        timeSlot: 'ASAP',
-      });
-      await master.agent.post(`/api/master/orders/${orderId}/take`);
-      const done = await master.agent.post(`/api/master/orders/${orderId}/finish`).send({ amount: 155_000 });
-      expect(done.body.order).toMatchObject({ baseAmount: 155_000, surcharge: 47_000, total: 202_000 });
-    });
-
-    it('needs no price when finishing a fixed-price job', async () => {
+    it('asks the final price when finishing a fixed-price job too and stores it as the agreed price', async () => {
       const customer = await signedIn(server, customerA);
       const master = await approvedMaster(masterA);
       const orderId = await takenBy(master, customer);
+      const missing = await master.agent.post(`/api/master/orders/${orderId}/finish`).send({});
+      expect(missing.status).toBe(400);
+      expect(missing.body).toMatchObject({ code: 'QUOTE_INVALID' });
       const done = await master.agent.post(`/api/master/orders/${orderId}/finish`).send({ amount: 90_000 });
       expect(done.status).toBe(200);
+      expect(done.body.order.finalPrice).toBe(90_000);
       const seen = (await customer.agent.get(`/api/orders/${orderId}`)).body.order;
-      expect(seen).toMatchObject({ total: 60_000, quote: null });
-    });
-
-    it("shows the master's card to a customer who pays by card, and only then", async () => {
-      const customer = await signedIn(server, customerA);
-      const master = await approvedMaster(masterA);
-      await master.agent
-        .put('/api/master/profile')
-        .send({ districtIds: [chilonzor], payoutCard: '8600123456789012' });
-      const card = await place(customer.agent, { paymentMethod: 'CARD' });
-      const cash = await place(customer.agent);
-      expect((await customer.agent.get(`/api/orders/${card}`)).body.order).toMatchObject({
-        paymentMethod: 'CARD',
-        master: null,
+      expect(seen.finalPrice).toBe(90_000);
+      const row = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
+      expect(row).toMatchObject({
+        baseAmount: 90_000,
+        surcharge: 0,
+        total: 90_000,
+        quoteAmount: 90_000,
+        quoteStatus: 'APPROVED',
       });
-      await master.agent.post(`/api/master/orders/${card}/take`);
-      await master.agent.post(`/api/master/orders/${cash}/take`);
-      expect((await customer.agent.get(`/api/orders/${card}`)).body.order.master.payoutCard).toBe(
-        '8600123456789012',
-      );
-      const cashView = (await customer.agent.get(`/api/orders/${cash}`)).body.order;
-      expect(cashView).toMatchObject({ paymentMethod: 'CASH', master: { payoutCard: null } });
-      expect((await master.agent.get(`/api/master/orders/${card}`)).body.order.paymentMethod).toBe('CARD');
-      const bad = await customer.agent.post('/api/orders').send({
-        serviceKey: 'elektrSocket',
-        description: 'Rozetka kuydi',
-        timeSlot: 'TODAY',
-        clientKey: 'master-key-bad-pay',
-        paymentMethod: 'CRYPTO',
-        address: { districtId: chilonzor, street: 'Bunyodkor', house: '12' },
-      });
-      expect(bad.status).toBe(400);
     });
 
     it('validates the materials, note and release reason', async () => {
@@ -744,7 +678,7 @@ describe('master', () => {
       expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).status).toBe('ACCEPTED');
       const edge = await master.agent
         .post(`/api/master/orders/${orderId}/finish`)
-        .send({ materialsAmount: 100_000_000 });
+        .send({ materialsAmount: 100_000_000, amount: 60_000 });
       expect(edge.status).toBe(200);
     });
 

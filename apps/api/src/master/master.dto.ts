@@ -22,7 +22,7 @@ const QUOTE_MIN = 1_000;
 const QUOTE_MAX = 50_000_000;
 const QUOTE_STEP = 1_000;
 
-export type ProfileInput = { districtIds: number[]; about: string; payoutCard?: string | null };
+export type ProfileInput = { districtIds: number[]; about: string };
 export type Location = { latitude: number; longitude: number } | null;
 export type FinishInput = { note: string | null; materialsAmount: number | null; amount: number | null };
 
@@ -54,21 +54,11 @@ export function parseAbout(value: unknown): string {
   return trimmed;
 }
 
-function parsePayoutCard(value: unknown): string | null | undefined {
-  if (value === undefined) return undefined;
-  if (value === null || value === '') return null;
-  if (!isText(value)) throw masterError('CARD_INVALID');
-  const digits = value.replace(/[\s-]/g, '');
-  if (!/^\d{16}$/.test(digits)) throw masterError('CARD_INVALID');
-  return digits;
-}
-
 export function parseProfile(body: unknown): ProfileInput {
   const raw = asRecord(body);
   return {
     districtIds: parseDistrictIds(raw.districtIds),
     about: parseAbout(raw.about),
-    payoutCard: parsePayoutCard(raw.payoutCard),
   };
 }
 

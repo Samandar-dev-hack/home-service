@@ -55,6 +55,7 @@ describe('database', () => {
         'OrderWorkPhoto',
         'Review',
         'Service',
+        'SubscriptionPayment',
         'User',
       ].sort(),
     );
@@ -195,6 +196,6 @@ describe('database', () => {
   it('keeps the seeded districts and services when the database is reset', async () => {
     await resetDb(prisma);
     expect(await prisma.district.count()).toBe(12);
-    expect(await prisma.service.count()).toBe(18);
+    expect(await prisma.service.count()).toBe(24);
   });
 });

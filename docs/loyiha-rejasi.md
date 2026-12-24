@@ -25,12 +25,12 @@ qurmaydi, lekin poydevor shularga tayyor bo'ladi (2-bo'limdagi «Poydevor» qato
 | Nomi | Home Service | Samandar qarori |
 | Ko'rinishi | Yorqin ko'k va sariq, logo: uy ichida chaqmoq (`dizayn/` papkasi) | Samandar qarori |
 | Server tili | Node.js | Samandar qarori |
-| Obuna | Birinchi versiyada yo'q, keyingi bosqichga | Samandar qarori |
+| Obuna | **Ustalar oylik abonementi** (2026-12-24): faqat ustadan pul olinadi, 30 kun; admin pulni olib «+1 oy» bosadi. Abonementsiz usta yangi buyurtmalarni ko'rmaydi (olgan ishini tugatadi, kafolat chaqiruvi keladi). Reja `docs/rejalar/2026-12-24-abonement.md` | Samandar qarori |
 | Xizmatlar | Birinchi versiyada elektr va santexnika (2026-12-15) | Samandar qarori |
 | Rollar | Mijoz, usta, admin | Topshiriqdan |
-| Narx | Har xizmatning belgilangan narxi bor, mijoz buyurtmadan oldin ko'radi; katta ishga usta smeta yozadi | Taklif |
-| To'lov | Onlayn to'lov yo'q. Mijoz ustaga to'laydi, admin belgilaydi | Taklif |
-| Platforma daromadi | Har buyurtmadan foiz, ustaning platformaga qarzi sifatida yoziladi | Taklif |
+| Narx | **Mijozga narx ko'rsatilmaydi** (2026-12-24): usta joyida ishni ko'rib aytadi va «Tugatdim» da yozadi. Ustalar yozgan narxlar yig'iladi, keyin o'z narxlarimiz shu kirim-chiqimga qarab qo'yiladi. Katalog narxlari faqat ichki ma'lumot | Samandar qarori |
+| To'lov | Onlayn to'lov yo'q. Mijoz ustaga o'zi kelishgan usulda to'laydi; naqd/karta tanlovi olib tashlandi (2026-12-24) | Samandar qarori |
+| Platforma daromadi | Faqat ustalar abonementi. 15% ulush va qarz chegarasi 2026-12-24 da olib tashlandi | Samandar qarori |
 | Usta belgilash | **Usta o'zi tanlaydi** (2026-12-16): yangi buyurtmalarni o'z bo'limi va tumanlari bo'yicha, masofasi bilan ko'radi va birinchi qabul qilgan oladi; hech kim olmasa admin qo'lda belgilaydi | Samandar qarori |
 | Qamrov | Toshkent shahri, tumanlar ro'yxati bilan | Samandar qarori |
 | Til | 6 til: o'zbek (asosiy), qozoq, qirg'iz, tojik, rus, ingliz — bayroqli til tugmasi; tun/kun ko'rinishi (2026-12-15) | Samandar qarori |
@@ -111,6 +111,8 @@ Yangi → Usta qabul qildi → Usta yo'lda → Ish bajarilmoqda → Usta tugatdi
 - Usta hujjatlarini faqat admin ko'radi.
 - Material har doim alohida to'lanadi va hisobotda ko'rinadi.
 - Xavfli holatda («hid kelyapti», «uchqun chiqyapti») mijozga darrov yozuv chiqadi: avtomatni o'chiring.
+- **2026-12-24 dan:** shoshilinch buyurtmaga qo'shimcha haq va ko'rik haqi mijozga ko'rsatilmaydi va qo'shilmaydi
+  (narxni usta aytadi). Quyidagi ikki band tarix uchun.
 - **Shoshilinch chaqiruv** (2026-12-16, Samandar): alohida tugma; buyurtma navbatda birinchi turadi, narxiga **+30%**
   ustama qo'shiladi (Samandar qarori, 2026-12-16). Mijoz ustamani buyurtmadan oldin ko'radi: «60 000 + 18 000 = 78 000
   so'm». «Boshqa muammo»da ko'rik narxiga ham qo'llanadi (50 000 → 65 000). Material ustamaga kirmaydi.

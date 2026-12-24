@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus, Prisma } from '@prisma/client';
-import { masterDebt, masterDebts } from '../master/debt';
+import { isSubscribed } from '../master/subscription';
 import { ACTIVE_STATUSES, MAX_ACTIVE, activeCounts, eligibleMasterWhere } from '../master/master-access';
 import { masterError } from '../master/master.errors';
 import { parseCancelReason } from '../orders/order.dto';
@@ -33,7 +33,7 @@ export type Candidate = {
   fullName: string;
   phone: string;
   active: number;
-  debtBlocked: boolean;
+  subscriptionBlocked: boolean;
 };
 
 @Injectable()
@@ -104,18 +104,18 @@ export class AdminOrdersService {
     if (order.status !== 'NEW' || order.masterId !== null) return [];
     const profiles = await this.prisma.masterProfile.findMany({
       where: eligibleMasterWhere(order),
-      select: { user: { select: { id: true, fullName: true, phone: true } } },
+      select: { subscribedUntil: true, user: { select: { id: true, fullName: true, phone: true } } },
     });
-    const masterIds = profiles.map((profile) => profile.user.id);
-    const [active, debts] = await Promise.all([
-      activeCounts(this.prisma, masterIds),
-      masterDebts(this.prisma, masterIds),
-    ]);
+    const active = await activeCounts(
+      this.prisma,
+      profiles.map((profile) => profile.user.id),
+    );
+    const now = new Date();
     return profiles
-      .map(({ user }) => ({
+      .map(({ user, subscribedUntil }) => ({
         ...user,
         active: active.get(user.id) ?? 0,
-        debtBlocked: order.warrantyOfId === null && (debts.get(user.id)?.blocked ?? false),
+        subscriptionBlocked: order.warrantyOfId === null && !isSubscribed(subscribedUntil, now),
       }))
       .filter((master) => master.active < MAX_ACTIVE)
       .sort((a, b) => a.active - b.active || a.fullName.localeCompare(b.fullName) || a.id - b.id);
@@ -124,13 +124,14 @@ export class AdminOrdersService {
   async assign(adminId: number, id: number, masterId: number): Promise<AdminOrderDetail> {
     const order = await this.findOrder(id);
     await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT "id" FROM "MasterProfile" WHERE "userId" = ${masterId} FOR UPDATE`;
+      const [locked] = await tx.$queryRaw<{ subscribedUntil: Date | null }[]>`
+        SELECT "subscribedUntil" FROM "MasterProfile" WHERE "userId" = ${masterId} FOR UPDATE`;
       const eligible = await tx.masterProfile.count({
         where: { userId: masterId, ...eligibleMasterWhere(order) },
       });
       if (eligible === 0) throw orderError('MASTER_NOT_ELIGIBLE');
-      if (order.warrantyOfId === null && (await masterDebt(tx, masterId)).blocked)
-        throw masterError('MASTER_DEBT_LIMIT');
+      if (order.warrantyOfId === null && !isSubscribed(locked?.subscribedUntil ?? null))
+        throw masterError('MASTER_SUBSCRIPTION_REQUIRED');
       const active = await tx.order.count({ where: { masterId, status: { in: [...ACTIVE_STATUSES] } } });
       if (active >= MAX_ACTIVE) throw masterError('MASTER_BUSY');
       const { count } = await tx.order.updateMany({

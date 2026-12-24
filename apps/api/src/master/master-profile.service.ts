@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { masterDebt } from './debt';
+import { subscriptionView } from './subscription';
 import { assertDistricts } from './master-access';
 import { ProfileInput } from './master.dto';
 import { OwnProfileView, PROFILE_INCLUDE, toProfile } from './master.view';
@@ -16,11 +16,8 @@ export class MasterProfileService {
       include: PROFILE_INCLUDE,
     });
     if (!profile) throw new NotFoundException();
-    const [rating, debt] = await Promise.all([
-      ratingOf(this.prisma, userId),
-      masterDebt(this.prisma, userId),
-    ]);
-    return { ...toProfile(profile, rating), debt, payoutCard: profile.payoutCard };
+    const rating = await ratingOf(this.prisma, userId);
+    return { ...toProfile(profile, rating), subscription: subscriptionView(profile.subscribedUntil) };
   }
 
   async update(userId: number, input: ProfileInput): Promise<OwnProfileView> {
@@ -31,7 +28,7 @@ export class MasterProfileService {
       if (!locked) throw new NotFoundException();
       await tx.masterProfile.update({
         where: { id: locked.id },
-        data: { about: input.about, payoutCard: input.payoutCard },
+        data: { about: input.about },
       });
       await tx.masterDistrict.deleteMany({ where: { masterProfileId: locked.id } });
       await tx.masterDistrict.createMany({

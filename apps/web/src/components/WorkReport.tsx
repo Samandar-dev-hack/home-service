@@ -3,15 +3,17 @@ import { formatAmount } from '../catalog/categories';
 import { useT } from '../i18n/LanguageProvider';
 
 export function WorkReport({
+  finalPrice = null,
   materialsAmount,
   note,
 }: {
+  finalPrice?: number | null;
   materialsAmount: number | null;
   note: string | null;
 }) {
   const t = useT();
   const id = useId();
-  if (materialsAmount === null && !note) {
+  if (finalPrice === null && materialsAmount === null && !note) {
     return null;
   }
   return (
@@ -19,6 +21,11 @@ export function WorkReport({
       <h2 id={id} className="m-0 text-base font-semibold">
         {t.orders.report}
       </h2>
+      {finalPrice !== null && (
+        <p className="m-0 font-display text-xl font-bold text-brand-ink tabular-nums">
+          {t.orders.finalPrice(formatAmount(finalPrice))}
+        </p>
+      )}
       {materialsAmount !== null && (
         <p className="m-0 text-base font-medium tabular-nums">
           {t.orders.materialsLine(formatAmount(materialsAmount))}

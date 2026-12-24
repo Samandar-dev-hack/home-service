@@ -1,23 +1,14 @@
-import {
-  MasterStatus,
-  OrderStatus,
-  PaymentMethod,
-  Prisma,
-  PriceKind,
-  ServiceCategory,
-  TimeSlot,
-} from '@prisma/client';
+import { MasterStatus, OrderStatus, Prisma, ServiceCategory, TimeSlot } from '@prisma/client';
 import {
   AFTER_CARE_INCLUDE,
-  QuoteView,
   ReviewView,
   WORK_PHOTOS_INCLUDE,
+  finalPrice,
   latestWarrantyId,
-  toQuote,
   toReview,
 } from '../orders/order.view';
 import { PERSON_SELECT, livePhone } from '../common/person';
-import { MasterDebt } from './debt';
+import { SubscriptionView, subscriptionView } from './subscription';
 import { ACTIVE_STATUSES } from './master-access';
 
 export const PROFILE_INCLUDE = {
@@ -58,7 +49,7 @@ export type MasterProfileView = {
   rating: Rating;
 };
 
-export type OwnProfileView = MasterProfileView & { debt: MasterDebt; payoutCard: string | null };
+export type OwnProfileView = MasterProfileView & { subscription: SubscriptionView };
 
 export type Rating = { average: number | null; count: number };
 
@@ -76,8 +67,20 @@ export type AdminMasterView = MasterProfileView & {
   suspendedAt: string | null;
   suspendReason: string | null;
   activeOrders: number;
+  subscription: SubscriptionView;
   createdAt: string;
 };
+
+export type SubscriptionPaymentView = {
+  id: number;
+  amount: number;
+  startsAt: string;
+  endsAt: string;
+  createdAt: string;
+  createdBy: string | null;
+};
+
+export type AdminMasterDetail = AdminMasterView & { payments: SubscriptionPaymentView[] };
 
 export type AvailableOrder = {
   id: number;
@@ -86,8 +89,6 @@ export type AvailableOrder = {
   urgent: boolean;
   timeSlot: TimeSlot;
   visitStart: string | null;
-  priceKind: PriceKind;
-  total: number;
   districtId: number;
   description: string;
   photos: Array<{ id: number }>;
@@ -103,16 +104,13 @@ export type MasterOrderSummary = {
   urgent: boolean;
   timeSlot: TimeSlot;
   visitStart: string | null;
-  total: number;
+  finalPrice: number | null;
   districtId: number;
   createdAt: string;
   warrantyOf: number | null;
 };
 
 export type MasterOrder = MasterOrderSummary & {
-  priceKind: PriceKind;
-  baseAmount: number;
-  surcharge: number;
   description: string;
   addressText: string | null;
   latitude: number | null;
@@ -120,8 +118,6 @@ export type MasterOrder = MasterOrderSummary & {
   customer: { fullName: string; phone: string | null };
   photos: Array<{ id: number }>;
   workPhotos: Array<{ id: number }>;
-  quote: QuoteView | null;
-  paymentMethod: PaymentMethod;
   review: ReviewView | null;
   warrantyOrderId: number | null;
   events: Array<{ status: OrderStatus; createdAt: string }>;
@@ -157,6 +153,7 @@ export function toAdminMaster(
     suspendedAt: profile.suspendedAt ? profile.suspendedAt.toISOString() : null,
     suspendReason: profile.suspendReason,
     activeOrders,
+    subscription: subscriptionView(profile.subscribedUntil),
     createdAt: profile.createdAt.toISOString(),
   };
 }
@@ -169,8 +166,6 @@ export function toAvailable(order: AvailableRow, distanceKm: number | null): Ava
     urgent: order.urgent,
     timeSlot: order.timeSlot,
     visitStart: order.visitStart ? order.visitStart.toISOString() : null,
-    priceKind: order.priceKind,
-    total: order.total,
     districtId: order.districtId,
     description: order.description,
     photos: order.photos.map((photo) => ({ id: photo.id })),
@@ -188,7 +183,7 @@ export function toMasterSummary(order: OrderRow): MasterOrderSummary {
     urgent: order.urgent,
     timeSlot: order.timeSlot,
     visitStart: order.visitStart ? order.visitStart.toISOString() : null,
-    total: order.total,
+    finalPrice: finalPrice(order),
     districtId: order.districtId,
     createdAt: order.createdAt.toISOString(),
     warrantyOf: order.warrantyOfId,
@@ -199,9 +194,6 @@ export function toMasterOrder(order: MasterOrderRow): MasterOrder {
   const hidden = order.status === 'CANCELLED';
   return {
     ...toMasterSummary(order),
-    priceKind: order.priceKind,
-    baseAmount: order.baseAmount,
-    surcharge: order.surcharge,
     description: order.description,
     addressText: hidden ? null : order.addressText,
     latitude: hidden ? null : order.latitude,
@@ -213,8 +205,6 @@ export function toMasterOrder(order: MasterOrderRow): MasterOrder {
     },
     photos: order.photos.map((photo) => ({ id: photo.id })),
     workPhotos: order.workPhotos.map((photo) => ({ id: photo.id })),
-    quote: toQuote(order),
-    paymentMethod: order.paymentMethod,
     review: toReview(order),
     warrantyOrderId: latestWarrantyId(order),
     events: order.events.map((event) => ({ status: event.status, createdAt: event.createdAt.toISOString() })),

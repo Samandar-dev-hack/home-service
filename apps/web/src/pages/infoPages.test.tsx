@@ -41,6 +41,7 @@ describe('information pages', () => {
     await screen.findByRole('heading', { level: 1, name: uz.info.masters.title });
     const text = screen.getByRole('main').textContent ?? '';
     expect(text).not.toMatch(/15%|300 000|ulush/);
+    expect(text).toContain('oylik abonement');
     expect(within(screen.getByRole('main')).getByText(uz.info.masters.steps[1])).toBeInTheDocument();
   });
 
@@ -79,10 +80,13 @@ describe('information page facts', () => {
     mockApi(fetchMock, guest);
   });
 
-  it('tells first-time customers that declining an estimate still costs the inspection fee', async () => {
+  it('tells first-time customers that ordering is free and the master names the price on site', async () => {
     renderAt('/buyurtma-berish');
     await screen.findByRole('heading', { level: 1, name: uz.info.orderGuide.title });
-    expect(screen.getByRole('main').textContent).toContain("Rad etsangiz, faqat ko'rik haqi");
+    const text = screen.getByRole('main').textContent ?? '';
+    expect(text).toContain('Buyurtma berish bepul');
+    expect(text).toContain('narxni joyida aytadi');
+    expect(text).not.toMatch(/50 000|30%|naqd|karta/);
   });
 
   it('does not tell masters that every job gets a rating', async () => {
