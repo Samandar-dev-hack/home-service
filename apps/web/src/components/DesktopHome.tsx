@@ -9,6 +9,7 @@ import { CategoryIcon } from './CategoryIcon';
 import { PriceTag } from './PriceTag';
 import { LoadError, Loading } from './QueryState';
 import { ServiceSearch } from './ServiceSearch';
+import { DistrictsBlock, HomeFaq, HomeStatsBlock, RecentJobs } from './Showcase';
 
 const moreBase =
   'flex min-h-11 items-center self-start text-base font-semibold underline-offset-4 hover:underline';
@@ -178,6 +179,8 @@ export function DesktopSections() {
         <DesktopServices role={undefined} />
         <p className="m-0 text-sm leading-snug text-muted">{t.categories.priceNote}</p>
       </Block>
+      <RecentJobs large />
+      <HomeStatsBlock large />
       <Block title={t.site.home.stepsTitle} id="desktop-steps">
         <ol className="m-0 grid list-none grid-cols-4 gap-8 p-0">
           {steps.map((text, index) => (
@@ -198,6 +201,7 @@ export function DesktopSections() {
           {t.site.home.more}
         </Link>
       </Block>
+      <DistrictsBlock large />
       <div className="grid grid-cols-3 gap-6">
         <InfoCard
           title={t.site.home.mastersTitle}
@@ -218,6 +222,7 @@ export function DesktopSections() {
           tone="brand"
         />
       </div>
+      <HomeFaq large />
     </>
   );
 }

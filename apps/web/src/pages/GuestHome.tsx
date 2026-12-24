@@ -13,6 +13,7 @@ import { LegalLinks } from '../components/LegalLinks';
 import { CheckIcon, ShieldIcon, WarningIcon } from '../components/icons';
 import { PriceTag } from '../components/PriceTag';
 import { PageTitle } from '../components/PageTitle';
+import { DistrictsBlock, HomeFaq, HomeStatsBlock, MastersCta, RecentJobs } from '../components/Showcase';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 import { LoadError, Loading } from '../components/QueryState';
@@ -169,6 +170,9 @@ export default function GuestHome() {
             <p className="m-0 text-sm leading-snug text-muted">{t.categories.priceNote}</p>
           </section>
 
+          <RecentJobs />
+          <HomeStatsBlock />
+
           <section aria-labelledby="guest-how" className="flex flex-col gap-3">
             <h2 id="guest-how" className="m-0 font-display text-[22px] leading-snug font-bold tracking-tight">
               {t.home.howTitle}
@@ -204,12 +208,17 @@ export default function GuestHome() {
             </ul>
           </section>
 
+          <DistrictsBlock />
+          <HomeFaq />
+
           <section className="glass box-border flex flex-col gap-3 rounded-[22px] p-4">
             <p className="m-0 text-base leading-snug">{t.guest.ctaHint}</p>
             <Link to="/royxatdan-otish" className={primaryLink}>
               {t.guest.cta}
             </Link>
           </section>
+
+          <MastersCta />
 
           <HelpLink />
         </main>

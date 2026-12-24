@@ -184,6 +184,7 @@ describe('guest home on a computer', () => {
     renderAt('/');
     const hero = await screen.findByRole('heading', { level: 1, name: uz.site.home.headline, hidden: true });
     const desktop = hero.closest('[data-desktop-home]') as HTMLElement;
+    await within(desktop).findByRole('heading', { level: 2, name: uz.showcase.districtsTitle, hidden: true });
     expect(desktop.className).toContain('hidden');
     expect(desktop.className).toContain('lg:block');
     const headings = within(desktop)
@@ -193,9 +194,11 @@ describe('guest home on a computer', () => {
       uz.site.home.aboutTitle,
       uz.site.home.servicesTitle,
       uz.site.home.stepsTitle,
+      uz.showcase.districtsTitle,
       uz.site.home.mastersTitle,
       uz.site.home.orderTitle,
       uz.site.home.warrantyTitle,
+      uz.showcase.faqTitle,
     ]);
     const hrefs = within(desktop)
       .getAllByRole('link', { name: uz.site.home.more, hidden: true })

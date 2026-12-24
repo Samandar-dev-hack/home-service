@@ -1244,4 +1244,21 @@ export const ru: Dictionary = {
     MASTER_SUBSCRIPTION_REQUIRED: 'У мастера нет активной подписки',
     SUBSCRIPTION_AMOUNT_INVALID: 'Укажите сумму: от 0 до 10 000 000',
   },
+  showcase: {
+    jobsTitle: 'Последние выполненные работы',
+    jobsHint: 'Работы, которые наши мастера недавно сделали и клиенты подтвердили',
+    jobPrice: (amount: string) => `Цена работы: ${amount} сум`,
+    statsLabel: 'В цифрах',
+    statJobs: 'выполненных работ',
+    statMasters: 'проверенных мастеров',
+    statRating: (count: number) => `средняя оценка, отзывов: ${count}`,
+    districtsTitle: 'В каких районах работаем',
+    districtsHint: '12 районов Ташкента: мастер приедет из ближайшего района',
+    faqTitle: 'Частые вопросы',
+    faqMore: 'Все вопросы',
+    mastersTitle: 'Хотите работать мастером?',
+    mastersText:
+      'Если вы опытный электрик, сантехник или плиточник, получайте заказы своего района в приложении. Месячная подписка — 69 000 сум.',
+    mastersCta: 'Подробнее',
+  },
 };

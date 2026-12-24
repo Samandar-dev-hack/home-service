@@ -1243,4 +1243,21 @@ export const ky: Dictionary = {
     MASTER_SUBSCRIPTION_REQUIRED: 'Устанын абонементи активдүү эмес',
     SUBSCRIPTION_AMOUNT_INVALID: 'Сумманы жазыңыз: 0дөн 10 000 000го чейин',
   },
+  showcase: {
+    jobsTitle: 'Акыркы аткарылган иштер',
+    jobsHint: 'Усталарыбыз жакында аткарган жана кардар ырастаган иштер',
+    jobPrice: (amount: string) => `Иштин баасы: ${amount} сум`,
+    statsLabel: 'Сандар менен',
+    statJobs: 'аткарылган иш',
+    statMasters: 'текшерилген уста',
+    statRating: (count: number) => `орточо баа, ${count} пикир`,
+    districtsTitle: 'Кайсы райондордо иштейбиз',
+    districtsHint: 'Ташкенттин 12 району: уста сизге жакын райондон келет',
+    faqTitle: 'Көп берилүүчү суроолор',
+    faqMore: 'Бардык суроолор',
+    mastersTitle: 'Уста болуп иштегиңиз келеби?',
+    mastersText:
+      'Тажрыйбалуу электрик, сантехник же плиткачы болсоңуз, районуңуздагы буйрутмаларды тиркемеден алыңыз. Айлык жазылуу — 69 000 сум.',
+    mastersCta: 'Кеңири',
+  },
 };

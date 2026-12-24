@@ -4,6 +4,8 @@
 
 ## 2026-12-24
 
+- Samandar: gigexchange sahifasidan qo'shimchalar — mehmon bosh sahifasiga so'nggi ishlar, raqamlar, tumanlar,
+  savollar va ustalarga taklif; ochiq `GET /api/recent-jobs`. Web 536 test, build; brauzerda telefon va kompyuter.
 - Samandar: «narxlarini qaytarib qo'ysang» — katalog narxi mijozga taxminiy narx sifatida qaytdi (bo'limlar, bosh
   sahifa, buyurtma sahifasi); yakuniy narxni usta aytadi, abonement o'zgarmadi. Web 531 test, build; brauzerda tekshirildi.
 - Samandar: pul faqat ustalardan — oylik abonement; mijozga narx va to'lov tanlovi yo'q, narxni usta joyida aytadi.

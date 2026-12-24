@@ -1243,4 +1243,21 @@ export const tg: Dictionary = {
     MASTER_SUBSCRIPTION_REQUIRED: 'Обунаи усто фаъол нест',
     SUBSCRIPTION_AMOUNT_INVALID: 'Маблағро нависед: аз 0 то 10 000 000',
   },
+  showcase: {
+    jobsTitle: 'Корҳои охирини иҷрошуда',
+    jobsHint: 'Корҳое, ки устоҳои мо ба наздикӣ иҷро карданд ва мизоҷ тасдиқ кард',
+    jobPrice: (amount: string) => `Нархи кор: ${amount} сӯм`,
+    statsLabel: 'Бо рақамҳо',
+    statJobs: 'кори иҷрошуда',
+    statMasters: 'устои санҷидашуда',
+    statRating: (count: number) => `баҳои миёна, ${count} фикр`,
+    districtsTitle: 'Дар кадом ноҳияҳо кор мекунем',
+    districtsHint: '12 ноҳияи Тошканд: усто аз ноҳияи наздик меояд',
+    faqTitle: 'Саволҳои зиёд додашаванда',
+    faqMore: 'Ҳамаи саволҳо',
+    mastersTitle: 'Мехоҳед усто шуда кор кунед?',
+    mastersText:
+      'Агар электрик, сантехник ё кафелчии ботаҷриба бошед, фармоишҳои ноҳияи худро дар барнома гиред. Обунаи моҳона — 69 000 сӯм.',
+    mastersCta: 'Муфассал',
+  },
 };

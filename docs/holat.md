@@ -68,6 +68,7 @@ cookie alohida. Lokal: `http://panel.localhost:5190`. **Panel endi faqat ustalar
 | `src/components/PageTitle.tsx`, `RouteFocus.tsx` | Har sahifaning tarjima qilingan `<title>` i; sahifa almashganda fokus `h1` ga |
 | `src/components/SiteHeader.tsx`, `SiteFooter.tsx`, `src/site/nav.ts` | Kompyuter (≥ 1024 px) sayt menyusi (rolga qarab bandlar, `GuestSiteHeader` — so'rovsiz) va footer; `Screen` ularni `hidden lg:block` ichida qo'yadi, telefon sarlavhasi va pastki menyu `lg:hidden` |
 | `src/components/DesktopHome.tsx`, `ServiceSearch.tsx` | Kompyuter bosh sahifasi (2-variant): ko'k bosh qism, xizmat qidiruvi, xizmatlar, to'rt qadam, ustalar / birinchi buyurtma / kafolat bloklari |
+| `src/components/Showcase.tsx` (web), `catalog/catalog.controller.ts` `GET /api/recent-jobs` (API) | Mehmon bosh sahifasi bloklari: so'nggi 12 tasdiqlangan ish (xizmat, tuman, sana, narx, yulduz — shaxsiy ma'lumotsiz, kafolat chaqiruvlarisiz), raqamlar (10 ta ishdan keyin ko'rinadi), tumanlar, 4 ta savol, «Usta bo'lib ishlamoqchimisiz?» |
 | `src/pages/InfoPages.tsx`, `src/components/InfoPage.tsx` | `/biz-haqimizda`, `/qanday-ishlaydi`, `/buyurtma-berish`, `/ustalar-uchun`, `/kafolat` (telefonda ham) |
 | `src/chunkReload.ts`, `src/components/RouteError.tsx` | Yangilanishdan keyin eski tab o'chgan faylni so'rasa — bir marta qayta yuklash (10 s); o'z xato sahifamiz |
 | `src/components/Splash.tsx`, `Backdrop.tsx`, `Confetti.tsx`, `src/motion.ts`, `src/app.css` | Ochilish ekrani, ko'k-sariq tuman va 3D sharlar, konfetti, `glass`/`rise`/`press` uslublari, narx sanash; «harakatni kamaytirish»da o'chadi |
@@ -105,6 +106,11 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Bosh sahifa bloklari** (2026-12-24, Samandar: gigexchange.com «Best Home Services Apps» sahifasini o'rganib
+  qo'shimchalarini qo'shish): undagi so'nggi ishlar lentasi, statistika, davlatlar ro'yxati, FAQ va «Join as a Pro»
+  g'oyalari bizning uslubda — «So'nggi bajarilgan ishlar» lentasi, «Raqamlarda» (ish, usta, o'rtacha baho; 10 ta
+  ishdan kam bo'lsa yashirin), «Qaysi tumanlarda ishlaymiz», 4 ta savol + «Barcha savollar», ustalarga taklif
+  (69 000 so'm). Telefon va kompyuter mehmon bosh sahifasida. wmtips.com sahifasi bot tekshiruvi sabab o'qilmadi.
 - **Katalog narxlari mijozga qaytdi** (2026-12-24, Samandar: «narxlarini qaytarib qo'ysang»): bo'lim sahifasi, mehmon
   va kompyuter bosh sahifasida har xizmat yonida narx belgisi (`components/PriceTag.tsx`: aniq, «dan» yoki «Usta ko'rib
   aytadi»), buyurtma sahifasida o'sha narx va «Yakuniy narxni usta joyida aytadi». Shoshilinch +30% va ko'rik haqi

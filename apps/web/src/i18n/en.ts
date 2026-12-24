@@ -1245,4 +1245,21 @@ export const en: Dictionary = {
     MASTER_SUBSCRIPTION_REQUIRED: "The specialist's subscription is not active",
     SUBSCRIPTION_AMOUNT_INVALID: 'Enter an amount from 0 to 10 000 000',
   },
+  showcase: {
+    jobsTitle: 'Recently finished jobs',
+    jobsHint: 'Jobs our technicians finished recently and customers confirmed',
+    jobPrice: (amount: string) => `Job price: ${amount} UZS`,
+    statsLabel: 'In numbers',
+    statJobs: 'jobs done',
+    statMasters: 'verified technicians',
+    statRating: (count: number) => `average rating, ${count} reviews`,
+    districtsTitle: 'Districts we cover',
+    districtsHint: 'All 12 districts of Tashkent: the technician comes from one near you',
+    faqTitle: 'Frequently asked questions',
+    faqMore: 'All questions',
+    mastersTitle: 'Want to work as a technician?',
+    mastersText:
+      'If you are an experienced electrician, plumber or tiler, get jobs in your district through the app. Monthly subscription: 69 000 UZS.',
+    mastersCta: 'Learn more',
+  },
 };

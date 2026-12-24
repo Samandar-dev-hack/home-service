@@ -1237,4 +1237,21 @@ export const uz = {
     MASTER_SUBSCRIPTION_REQUIRED: 'Ustaning abonementi faol emas',
     SUBSCRIPTION_AMOUNT_INVALID: 'Summani yozing: 0 dan 10 000 000 gacha',
   },
+  showcase: {
+    jobsTitle: "So'nggi bajarilgan ishlar",
+    jobsHint: 'Ustalarimiz yaqinda bajargan va mijoz tasdiqlagan ishlar',
+    jobPrice: (amount: string) => `Ish narxi: ${amount} so'm`,
+    statsLabel: 'Raqamlarda',
+    statJobs: 'bajarilgan ish',
+    statMasters: 'tekshirilgan usta',
+    statRating: (count: number) => `o'rtacha baho, ${count} ta fikr`,
+    districtsTitle: 'Qaysi tumanlarda ishlaymiz',
+    districtsHint: 'Toshkentning 12 tumani: usta sizga yaqin tumandan keladi',
+    faqTitle: "Ko'p so'raladigan savollar",
+    faqMore: 'Barcha savollar',
+    mastersTitle: "Usta bo'lib ishlamoqchimisiz?",
+    mastersText:
+      "Tajribali elektrik, santexnik yoki kafelchi bo'lsangiz, tumaningizdagi buyurtmalarni ilovada oling. Oylik abonement — 69 000 so'm.",
+    mastersCta: 'Batafsil',
+  },
 };
