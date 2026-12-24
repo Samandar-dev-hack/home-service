@@ -1267,4 +1267,13 @@ export const uz = {
       "Tajribali elektrik, santexnik yoki kafelchi bo'lsangiz, tumaningizdagi buyurtmalarni ilovada oling. Oylik abonement — 69 000 so'm.",
     mastersCta: 'Batafsil',
   },
+  telegram: {
+    title: 'Telegram xabarlari',
+    hint: 'Buyurtmalar va chat xabarlari haqida Telegramda xabar olasiz.',
+    connect: 'Telegramni ulash',
+    afterOpen: "Telegramda «Start» ni bosing, so'ng shu sahifani yangilang",
+    openBot: 'Telegramni ochish',
+    linked: 'Telegram ulangan',
+    unlink: 'Uzish',
+  },
 };

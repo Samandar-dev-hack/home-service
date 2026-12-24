@@ -29,6 +29,7 @@ model User {
   sessionVersion       Int                   @default(0)
   mustChangePassword   Boolean               @default(false)
   deletedAt            DateTime?
+  telegramChatId       String?               @unique
   createdAt            DateTime              @default(now())
   masterProfile        MasterProfile?
   addresses            Address[]
@@ -39,6 +40,17 @@ model User {
   orderEvents          OrderEvent[]
   reviews              Review[]
   orderMessages        OrderMessage[]
+  telegramLinks        TelegramLink[]
+}
+
+model TelegramLink {
+  code      String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model MasterProfile {

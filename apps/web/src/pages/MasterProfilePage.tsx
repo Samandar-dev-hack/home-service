@@ -11,6 +11,7 @@ import { HelpLink, PasswordLink } from '../components/HelpLink';
 import { LegalLinks } from '../components/LegalLinks';
 import { MasterSummary } from '../components/MasterSummary';
 import { LoadError, Loading } from '../components/QueryState';
+import { TelegramSection } from '../components/TelegramSection';
 import { useT } from '../i18n/LanguageProvider';
 import { useMasterProfile } from '../master/hooks';
 import { formatPhone, initialsOf } from '../orders/format';
@@ -100,6 +101,7 @@ export default function MasterProfilePage() {
         </>
       )}
 
+      <TelegramSection />
       <PasswordLink />
       <HelpLink />
       <LegalLinks />

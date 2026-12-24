@@ -1274,4 +1274,13 @@ export const ru: Dictionary = {
       'Если вы опытный электрик, сантехник или плиточник, получайте заказы своего района в приложении. Месячная подписка — 69 000 сум.',
     mastersCta: 'Подробнее',
   },
+  telegram: {
+    title: 'Уведомления в Telegram',
+    hint: 'Получайте уведомления о заказах и сообщениях чата в Telegram.',
+    connect: 'Подключить Telegram',
+    afterOpen: 'Нажмите «Start» в Telegram, затем обновите эту страницу',
+    openBot: 'Открыть Telegram',
+    linked: 'Telegram подключён',
+    unlink: 'Отключить',
+  },
 };

@@ -4,6 +4,7 @@ import { AddressInput, addressText } from '../addresses/address.dto';
 import { AddressesService } from '../addresses/addresses.service';
 import { masterError } from '../master/master.errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { OrderNoticesService } from '../telegram/order-notices.service';
 import { OrderInput, PlaceInput, parseCancelReason, parsePaidAmount } from './order.dto';
 import { orderError } from './order.errors';
 import {
@@ -31,6 +32,7 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly addresses: AddressesService,
+    private readonly notices: OrderNoticesService,
   ) {}
 
   async create(customerId: number, input: OrderInput): Promise<PlacedOrder> {
@@ -67,6 +69,7 @@ export class OrdersService {
         });
         return order.id;
       });
+      this.notices.placed(id);
       return { created: true, order: await this.detail(customerId, id) };
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -109,6 +112,7 @@ export class OrdersService {
         data: { orderId: id, status: 'CANCELLED', actorId: customerId, note: cancelReason },
       });
     });
+    this.notices.cancelled(id);
     return this.detail(customerId, id);
   }
 

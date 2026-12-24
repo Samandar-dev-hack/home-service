@@ -19,6 +19,7 @@ import { HelpLink, PasswordLink } from '../components/HelpLink';
 import { LegalLinks } from '../components/LegalLinks';
 import { CheckIcon } from '../components/icons';
 import { LoadError, Loading } from '../components/QueryState';
+import { TelegramSection } from '../components/TelegramSection';
 import { useT } from '../i18n/LanguageProvider';
 import { addressLine, formatPhone, initialsOf } from '../orders/format';
 import { AccentPicker } from '../components/AccentPicker';
@@ -153,6 +154,7 @@ export default function ProfilePage() {
         )}
       </section>
 
+      <TelegramSection />
       <PasswordLink />
       <HelpLink />
       <LegalLinks />

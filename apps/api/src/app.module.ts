@@ -8,9 +8,20 @@ import { HealthController } from './health.controller';
 import { MasterModule } from './master/master.module';
 import { OrdersModule } from './orders/orders.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { TelegramModule } from './telegram/telegram.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, AdminModule, CatalogModule, AddressesModule, OrdersModule, GeoModule, MasterModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    AdminModule,
+    CatalogModule,
+    AddressesModule,
+    OrdersModule,
+    GeoModule,
+    MasterModule,
+    TelegramModule,
+  ],
   controllers: [HealthController],
 })
 export class AppModule {}

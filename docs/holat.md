@@ -106,6 +106,13 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Telegram bildirishnomalari** (2026-12-24, reja `docs/rejalar/2026-12-24-chat-telegram.md`): profil sahifasida
+  «Telegramni ulash» (bir martalik kod, 15 daqiqa, `/start <kod>`), «Uzish», bot `/stop`. Mijozga: usta oldi, ish
+  tugadi, ustadan chat xabari. Ustaga: tumani/bo'limiga yangi buyurtma (faqat tasdiqlangan va abonementi faol),
+  admin belgiladi, mijoz bekor qildi, mijozdan chat xabari. `src/telegram/`, migratsiya `20261224160000_telegram`.
+  Muhit: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `APP_URL`, `PANEL_URL`
+  (`TELEGRAM_POLLING=1` lokal). **Serverda hali o'chiq**: Samandar @BotFather'da bot ochib, `.env` ga yozishi va
+  `setWebhook` chaqirishi kerak (`docs/ishga-tushirish.md`).
 - **Buyurtma chati** (2026-12-24, Samandar: gigexchange funksiyalari «barini qil»; reja
   `docs/rejalar/2026-12-24-chat-telegram.md`): mijoz va biriktirilgan usta buyurtma sahifasida yozishadi, admin
   o'qiydi. Faol holatlarda yoziladi, keyin faqat o'qiladi; 10 s da yangilanadi, oxirgi 200 xabar. API

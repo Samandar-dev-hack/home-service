@@ -6,6 +6,7 @@ import { masterError } from '../master/master.errors';
 import { parseCancelReason } from '../orders/order.dto';
 import { orderError } from '../orders/order.errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { OrderNoticesService } from '../telegram/order-notices.service';
 import type { OrderGroup } from './admin.dto';
 import {
   ADMIN_DETAIL_INCLUDE,
@@ -38,7 +39,10 @@ export type Candidate = {
 
 @Injectable()
 export class AdminOrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notices: OrderNoticesService,
+  ) {}
 
   async listGroup(group: OrderGroup | null): Promise<AdminOrderSummary[]> {
     if (group === null) return this.list(null, false);
@@ -141,6 +145,7 @@ export class AdminOrdersService {
       if (count === 0) throw masterError('ORDER_TAKEN');
       await tx.orderEvent.create({ data: { orderId: id, status: 'ACCEPTED', actorId: adminId } });
     });
+    this.notices.assigned(id);
     return this.detail(id);
   }
 

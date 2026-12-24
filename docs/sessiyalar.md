@@ -4,6 +4,8 @@
 
 ## 2026-12-24
 
+- Telegram bildirishnomalari (ulash, 7 hodisa). API 382 test, web 549 test, build; brauzerda profil sahifasi
+  (funksiya o'chiq holatda yashirin). Chat brauzerda tekshirilmadi — faqat testlar.
 - Buyurtma chati (mijoz ↔ usta, admin o'qiydi). API 362 test, web 544 test, build. Hujjat tasdiqlash, xavfsiz
   to'lov va narx takliflari qilinmadi — sabablari rejada.
 - Samandar: gigexchange sahifasidan qo'shimchalar — mehmon bosh sahifasiga so'nggi ishlar, raqamlar, tumanlar,

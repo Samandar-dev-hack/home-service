@@ -85,6 +85,75 @@ Sayt `/api` so'rovlarini API ga o'zi yo'naltiradi.
 Windows birinchi marta «Node.js ga ruxsat berilsinmi?» deb so'rasa, faqat o'zingizning tarmog'ingiz uchun ruxsat
 bering. Tarmoq yoki kompyuter manzili o'zgarsa, terminaldagi yangi `Network` manzilini oching.
 
+## Telegram bildirishnomalari
+
+Bot mijozga (usta buyurtmani oldi, ishni tugatdi, ustadan chat xabari) va ustaga (tumani va bo'limiga yangi
+buyurtma — faqat tasdiqlangan, abonementi faol usta; admin buyurtma belgiladi; mijoz bekor qildi; mijozdan chat
+xabari) buyurtma havolasi bilan xabar yuboradi. `TELEGRAM_BOT_TOKEN` yoki `TELEGRAM_BOT_USERNAME` bo'sh bo'lsa
+funksiya butunlay o'chiq: hech narsa yuborilmaydi, profil sahifasida «Telegramni ulash» bloki ko'rinmaydi.
+
+### Bot ochish (Samandar, bir marta)
+
+1. Telegramda @BotFather ni oching → `/newbot` → bot nomini (masalan «Home Service») va `bot` bilan tugaydigan
+   foydalanuvchi nomini yozing.
+2. BotFather bergan tokenni hech kimga yubormang va git'ga qo'shmang.
+3. Webhook uchun tasodifiy maxfiy so'z oling (faqat `A-Z`, `a-z`, `0-9`, `_`, `-`):
+
+   ```
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+### Serverdagi `.env`
+
+Serverda API ning `.env` fayliga (PM2 ishlatadigan) quyidagilarni yozing va API ni qayta yoqing:
+
+```
+TELEGRAM_BOT_TOKEN=<BotFather bergan token>
+TELEGRAM_BOT_USERNAME=<bot foydalanuvchi nomi, @ siz>
+TELEGRAM_WEBHOOK_SECRET=<3-qadamdagi maxfiy so'z>
+APP_URL=https://<sayt manzili>
+PANEL_URL=https://<ustalar paneli manzili>
+```
+
+`APP_URL` — mijoz xabarlaridagi havolalar uchun (bo'sh bo'lsa `http://localhost:5190`). `PANEL_URL` — usta
+xabarlaridagi havolalar uchun (bo'sh bo'lsa `APP_URL` ishlatiladi). Serverda `TELEGRAM_POLLING` yozilmaydi.
+
+### Webhook'ni ulash (bir marta)
+
+Serverda yoki o'z kompyuteringizda, qiymatlarni o'zingiznikiga almashtirib:
+
+```
+curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+  -d "url=https://<sayt manzili>/api/telegram/webhook" \
+  -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>" \
+  -d "allowed_updates=[\"message\"]"
+```
+
+Javob `{"ok":true,...}` bo'lishi kerak. Tekshirish: `curl "https://api.telegram.org/bot<TOKEN>/getWebhookInfo"`.
+Telegram har so'rovda `X-Telegram-Bot-Api-Secret-Token` sarlavhasini yuboradi; u `.env` dagi bilan mos kelmasa API
+403 qaytaradi.
+
+### Ulash qanday ishlaydi
+
+Profil sahifasida «Telegramni ulash» → sayt 15 daqiqalik bir martalik havola (`https://t.me/<bot>?start=<kod>`)
+ochadi → Telegramda «Start» → bot «Telegram ulandi» deydi, sahifani yangilasangiz «Telegram ulangan» chiqadi.
+«Uzish» tugmasi yoki botga `/stop` xabarlarni o'chiradi. Foydalanuvchi botni bloklasa, ulanish o'zi uziladi.
+
+### Lokal sinov
+
+Lokal kompyuterga Telegram webhook yubora olmaydi, shuning uchun `getUpdates` rejimi bor. Ishlayotgan saytning
+botini ishlatmang: sinov uchun @BotFather'da alohida bot oching (webhook ulangan botda `getUpdates` 409 xato beradi).
+`apps/api/.env` ga:
+
+```
+TELEGRAM_BOT_TOKEN=<sinov boti tokeni>
+TELEGRAM_BOT_USERNAME=<sinov boti nomi>
+TELEGRAM_POLLING=1
+```
+
+API ni qayta ishga tushiring (`pnpm dev:api`), saytda profilga kirib «Telegramni ulash» ni bosing. Avtomatik
+testlar Telegram'ga ulanmaydi: `fetch` almashtiriladi va bu sozlamalar faqat `test/telegram.spec.ts` ichida yoqiladi.
+
 ## Testlar
 
 - Hammasi: `pnpm test`

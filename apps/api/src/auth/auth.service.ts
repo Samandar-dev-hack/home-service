@@ -101,6 +101,7 @@ export class AuthService {
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
       if ((await tx.order.count({ where: active })) > 0) throw authError('ACCOUNT_HAS_ACTIVE_ORDERS');
       await tx.address.deleteMany({ where: { userId } });
+      await tx.telegramLink.deleteMany({ where: { userId } });
       const profile = await tx.masterProfile.findUnique({ where: { userId }, select: { id: true } });
       if (profile) await tx.masterProfile.delete({ where: { id: profile.id } });
       await tx.user.update({
@@ -111,6 +112,7 @@ export class AuthService {
           passwordHash,
           sessionVersion: { increment: 1 },
           deletedAt: new Date(),
+          telegramChatId: null,
         },
       });
       return profile?.id ?? null;

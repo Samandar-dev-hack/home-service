@@ -3,6 +3,7 @@ import { OrderStatus, Prisma } from '@prisma/client';
 import { parseMessage } from '../orders/order.dto';
 import { orderError } from '../orders/order.errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { OrderNoticesService } from '../telegram/order-notices.service';
 
 const OPEN_STATUSES: readonly OrderStatus[] = [
   'ASSIGNED',
@@ -42,7 +43,10 @@ function orderWhere(viewer: ChatViewer, orderId: number): Prisma.OrderWhereInput
 
 @Injectable()
 export class OrderChatService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notices: OrderNoticesService,
+  ) {}
 
   async read(viewer: ChatViewer, orderId: number): Promise<OrderChat> {
     const order = await this.prisma.order.findFirst({
@@ -87,6 +91,7 @@ export class OrderChatService {
         data: { orderId, senderId: sender.userId, fromMaster: sender.side === 'master', text },
       });
     });
+    this.notices.message(orderId, sender.side, text);
     return this.read(sender, orderId);
   }
 }

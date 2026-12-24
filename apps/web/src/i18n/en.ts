@@ -1275,4 +1275,13 @@ export const en: Dictionary = {
       'If you are an experienced electrician, plumber or tiler, get jobs in your district through the app. Monthly subscription: 69 000 UZS.',
     mastersCta: 'Learn more',
   },
+  telegram: {
+    title: 'Telegram notifications',
+    hint: 'Get updates about your orders and chat messages in Telegram.',
+    connect: 'Connect Telegram',
+    afterOpen: 'Tap “Start” in Telegram, then refresh this page',
+    openBot: 'Open Telegram',
+    linked: 'Telegram connected',
+    unlink: 'Disconnect',
+  },
 };

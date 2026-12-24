@@ -37,6 +37,7 @@ describe('database', () => {
         'phone',
         'role',
         'sessionVersion',
+        'telegramChatId',
       ].sort(),
     );
     const tables = await prisma.$queryRaw<{ table_name: string }[]>`
@@ -57,6 +58,7 @@ describe('database', () => {
         'Review',
         'Service',
         'SubscriptionPayment',
+        'TelegramLink',
         'User',
       ].sort(),
     );

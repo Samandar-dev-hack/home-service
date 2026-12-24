@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MasterStatus, OrderStatus, Prisma, PriceKind } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { OrderNoticesService } from '../telegram/order-notices.service';
 import { isSubscribed } from './subscription';
 import { distanceKm } from './distance';
 import {
@@ -49,7 +50,10 @@ function compareOwn(a: MasterOrderSummary, b: MasterOrderSummary): number {
 
 @Injectable()
 export class MasterOrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notices: OrderNoticesService,
+  ) {}
 
   async available(userId: number, location: Location): Promise<AvailableOrder[]> {
     const access = await this.approvedAccess(userId);
@@ -76,7 +80,7 @@ export class MasterOrdersService {
       select: { id: true },
     });
     if (!visible) throw new NotFoundException();
-    await this.prisma.$transaction(async (tx) => {
+    const taken = await this.prisma.$transaction(async (tx) => {
       const [locked] = await tx.$queryRaw<{ status: MasterStatus; subscribedUntil: Date | null }[]>`
         SELECT "status", "subscribedUntil" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
       if (locked?.status !== 'APPROVED') throw masterError('MASTER_NOT_APPROVED');
@@ -84,7 +88,7 @@ export class MasterOrdersService {
         where: { id: orderId },
         select: { masterId: true, status: true },
       });
-      if (current?.masterId === userId && current.status === 'ACCEPTED') return;
+      if (current?.masterId === userId && current.status === 'ACCEPTED') return false;
       if (!isSubscribed(locked.subscribedUntil)) throw masterError('SUBSCRIPTION_REQUIRED');
       const active = await tx.order.count({
         where: { masterId: userId, status: { in: [...ACTIVE_STATUSES] } },
@@ -96,7 +100,9 @@ export class MasterOrdersService {
       });
       if (count === 0) throw masterError('ORDER_TAKEN');
       await tx.orderEvent.create({ data: { orderId, status: 'ACCEPTED', actorId: userId } });
+      return true;
     });
+    if (taken) this.notices.taken(orderId);
     return this.detail(userId, orderId);
   }
 
@@ -138,6 +144,7 @@ export class MasterOrdersService {
       data: { status: 'DONE_BY_MASTER', doneAt: new Date(), masterNote: note, materialsAmount, ...price },
       note: null,
     });
+    this.notices.finished(orderId);
     return this.detail(userId, orderId);
   }
 
