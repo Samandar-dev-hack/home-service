@@ -50,3 +50,18 @@ describe('installChunkReload', () => {
     spy.mockRestore();
   });
 });
+
+describe('installChunkReload inside the 10 second window', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('lets the import fail normally instead of hiding the error', () => {
+    let now = 1_000_000;
+    const { win, reload } = fakeWindow();
+    installChunkReload(win, () => now);
+    fire(win);
+    now += 3_000;
+    const second = fire(win);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(second.defaultPrevented).toBe(false);
+  });
+});

@@ -25,3 +25,23 @@ describe('site header bar', () => {
     expect(bar.className).not.toMatch(/(^|\s)h-\[76px\]/);
   });
 });
+
+describe('site header links on the auth pages', () => {
+  it('keeps the next page on the login link and hides the call button that points to this page', () => {
+    const next = encodeURIComponent('/mijoz/buyurtma?xizmat=elektrSocket');
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AppProviders>
+          <MemoryRouter initialEntries={[`/royxatdan-otish?next=${next}`]}>
+            <GuestSiteHeader />
+          </MemoryRouter>
+        </AppProviders>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole('link', { name: uz.site.nav.login })).toHaveAttribute(
+      'href',
+      `/kirish?next=${next}`,
+    );
+    expect(screen.queryByRole('link', { name: uz.site.nav.call })).toBeNull();
+  });
+});

@@ -20,12 +20,12 @@ function remember(at: number): void {
 export function installChunkReload(win: Window, now: () => number = Date.now): void {
   let memory = 0;
   win.addEventListener('vite:preloadError', (event) => {
-    event.preventDefault();
     const at = now();
     const previous = Math.max(lastReload(), memory);
     if (at - previous < WINDOW_MS) {
       return;
     }
+    event.preventDefault();
     memory = at;
     remember(at);
     win.location.reload();

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, type Mock } from 'vitest';
 import { withNext } from '../auth/next';
 import { uz } from '../i18n/uz';
-import { mockApi, renderAt, stubFetch } from '../testing';
+import { json, mockApi, renderAt, stubFetch } from '../testing';
 import { ServiceSearch } from './ServiceSearch';
 
 let fetchMock: Mock;
@@ -66,5 +66,25 @@ describe('service search panel', () => {
     expect(router.state.location.pathname + router.state.location.search).toBe(
       '/mijoz/buyurtma?xizmat=elektrSocket',
     );
+  });
+});
+
+describe('service search focus and errors', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  it('moves focus to the service field when nothing is chosen', async () => {
+    mockApi(fetchMock, {});
+    renderSearch(undefined);
+    await screen.findByRole('option', { name: uz.categories.services.elektrSocket });
+    await user.click(screen.getByRole('button', { name: uz.site.home.searchSubmit }));
+    expect(screen.getByRole('combobox', { name: uz.site.home.searchService })).toHaveFocus();
+  });
+
+  it('offers a retry inside the panel when the services cannot load', async () => {
+    mockApi(fetchMock, { 'GET /catalog': () => json(500, { code: 'INTERNAL', message: 'x' }) });
+    renderSearch(undefined);
+    expect(await screen.findByRole('button', { name: uz.common.retry })).toBeInTheDocument();
   });
 });

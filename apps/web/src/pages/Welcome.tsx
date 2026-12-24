@@ -10,6 +10,8 @@ import { Confetti } from '../components/Confetti';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { Logo } from '../components/Logo';
 import { PageTitle } from '../components/PageTitle';
+import { SiteFooter } from '../components/SiteFooter';
+import { SiteHeader } from '../components/SiteHeader';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useT } from '../i18n/LanguageProvider';
 
@@ -50,8 +52,11 @@ export default function Welcome() {
     <>
       <PageTitle>{t.welcome.hello(firstName)}</PageTitle>
       <Backdrop withSpheres />
-      <main className="page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-[max(24px,env(safe-area-inset-top))] pb-6 font-sans text-ink">
-        <div className="flex h-11 items-center justify-between gap-3">
+      <div className="hidden lg:block">
+        <SiteHeader />
+      </div>
+      <main className="page-enter relative z-[1] mx-auto flex min-h-screen w-full max-w-[420px] flex-col gap-5 px-5 pt-[max(24px,env(safe-area-inset-top))] pb-6 font-sans text-ink lg:min-h-[calc(100vh-76px)] lg:max-w-[520px] lg:py-16">
+        <div className="flex h-11 items-center justify-between gap-3 lg:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <Logo />
             <span className="truncate font-display text-[19px] font-bold tracking-tight">
@@ -139,6 +144,9 @@ export default function Welcome() {
           </section>
         </div>
       </main>
+      <div className="hidden lg:block">
+        <SiteFooter />
+      </div>
     </>
   );
 }

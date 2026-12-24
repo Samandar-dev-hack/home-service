@@ -1,9 +1,11 @@
 import { useT } from '../i18n/LanguageProvider';
 import { Logo } from './Logo';
+import { SiteFooter } from './SiteFooter';
+import { SiteHeader } from './SiteHeader';
 
-export function RouteError() {
+export function RouteError({ chrome = false }: { chrome?: boolean }) {
   const t = useT();
-  return (
+  const page = (
     <main className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col items-center justify-center gap-5 bg-ground px-5 text-center font-sans text-ink">
       <Logo size={48} />
       <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
@@ -26,5 +28,19 @@ export function RouteError() {
         </a>
       </div>
     </main>
+  );
+  if (!chrome) {
+    return page;
+  }
+  return (
+    <>
+      <div className="hidden lg:block">
+        <SiteHeader />
+      </div>
+      {page}
+      <div className="hidden lg:block">
+        <SiteFooter />
+      </div>
+    </>
   );
 }

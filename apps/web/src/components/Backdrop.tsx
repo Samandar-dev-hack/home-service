@@ -111,7 +111,7 @@ export function Backdrop({
         spheres.map((sphere) => (
           <span
             key={sphere.top + sphere.left}
-            className={`sphere sphere-${sphere.tone}`}
+            className={`sphere sphere-${sphere.tone} lg:hidden`}
             style={place(sphere)}
           />
         ))}

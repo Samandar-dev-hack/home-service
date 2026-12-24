@@ -1,10 +1,11 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { withNext } from '../auth/next';
 import type { Role } from '../auth/types';
 import { categories } from '../catalog/categories';
 import { isServiceKey, useCatalog } from '../catalog/hooks';
 import { useT } from '../i18n/LanguageProvider';
+import { LoadError } from './QueryState';
 
 export function ServiceSearch({ role }: { role: Role | undefined }) {
   const t = useT();
@@ -14,11 +15,13 @@ export function ServiceSearch({ role }: { role: Role | undefined }) {
   const [key, setKey] = useState('');
   const [missing, setMissing] = useState(false);
   const services = catalog.data ?? [];
+  const field = useRef<HTMLSelectElement>(null);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!key) {
       setMissing(true);
+      field.current?.focus();
       return;
     }
     const order = `/mijoz/buyurtma?xizmat=${key}`;
@@ -36,6 +39,7 @@ export function ServiceSearch({ role }: { role: Role | undefined }) {
           {t.site.home.searchService}
         </label>
         <select
+          ref={field}
           id={id}
           value={key}
           aria-invalid={missing ? 'true' : undefined}
@@ -59,6 +63,11 @@ export function ServiceSearch({ role }: { role: Role | undefined }) {
             </optgroup>
           ))}
         </select>
+        {catalog.isError && (
+          <div className="pt-2">
+            <LoadError error={catalog.error} onRetry={() => catalog.refetch()} />
+          </div>
+        )}
         {missing && (
           <p id={`${id}-error`} role="alert" className="m-0 text-sm font-semibold text-error">
             {t.site.home.searchMissing}

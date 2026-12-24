@@ -10,8 +10,9 @@ import { PriceTag } from './PriceTag';
 import { LoadError, Loading } from './QueryState';
 import { ServiceSearch } from './ServiceSearch';
 
-const moreLink =
-  'flex min-h-11 items-center self-start text-base font-semibold text-brand-ink underline-offset-4 hover:underline';
+const moreBase =
+  'flex min-h-11 items-center self-start text-base font-semibold underline-offset-4 hover:underline';
+const moreLink = `${moreBase} text-brand-ink`;
 
 function HeroArt() {
   return (
@@ -155,7 +156,7 @@ function InfoCard({
       >
         {text}
       </p>
-      <Link to={to} className={tone === 'brand' ? `${moreLink} text-on-brand` : moreLink}>
+      <Link to={to} className={tone === 'brand' ? `${moreBase} text-on-brand` : moreLink}>
         {t.site.home.more}
       </Link>
     </section>

@@ -96,6 +96,7 @@ const masterPages: RouteObject[] = [
 
 export const appRoutes: RouteObject[] = [
   {
+    errorElement: <RouteError />,
     element: (
       <AppProviders>
         <RouteFocus />
@@ -106,7 +107,7 @@ export const appRoutes: RouteObject[] = [
     ),
     children: [
       {
-        errorElement: <RouteError />,
+        errorElement: <RouteError chrome />,
         children: [
           { path: '/', element: <HomeRedirect guest={<GuestHome />} /> },
           { path: '/yordam', element: <HelpPage /> },
@@ -282,6 +283,7 @@ export const appRoutes: RouteObject[] = [
 
 export const panelRoutes: RouteObject[] = [
   {
+    errorElement: <RouteError />,
     element: (
       <PanelMode>
         <AppProviders>
@@ -294,7 +296,7 @@ export const panelRoutes: RouteObject[] = [
     ),
     children: [
       {
-        errorElement: <RouteError />,
+        errorElement: <RouteError chrome />,
         children: [
           {
             path: '/',

@@ -1,6 +1,7 @@
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { errorText } from '../api/errors';
 import { useLogout, useMe } from '../auth/hooks';
+import { safeNext, withNext } from '../auth/next';
 import type { Role } from '../auth/types';
 import { useT } from '../i18n/LanguageProvider';
 import { siteCallLink, siteNavItems } from '../site/nav';
@@ -39,7 +40,11 @@ function SiteHeaderBar({
   const t = useT();
   const logout = useLogout();
   const items = pending ? [] : siteNavItems(role, t);
-  const call = pending ? null : siteCallLink(role);
+  const { pathname, search } = useLocation();
+  const target = pending ? null : siteCallLink(role);
+  const call = target === pathname ? null : target;
+  const next = safeNext(new URLSearchParams(search).get('next'));
+  const loginTo = withNext('/kirish', next);
   return (
     <header className="relative z-10 border-b border-line bg-surface font-sans text-ink">
       <div className="mx-auto flex min-h-[76px] max-w-[1280px] items-center gap-6 px-8 xl:gap-8 xl:px-10">
@@ -73,7 +78,7 @@ function SiteHeaderBar({
           <ThemeToggle />
           {!pending && !signedIn && (
             <Link
-              to="/kirish"
+              to={loginTo}
               className="flex h-11 items-center px-2 text-[15px] font-semibold whitespace-nowrap text-brand-ink no-underline xl:px-3"
             >
               {t.site.nav.login}

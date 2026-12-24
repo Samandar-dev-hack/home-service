@@ -16,7 +16,7 @@ export function InfoPage({
   const t = useT();
   return (
     <Screen title={title} headerLogout={false}>
-      <div className="lg:hidden">
+      <div className="flex lg:hidden">
         <BackLink to="/">{t.categories.back}</BackLink>
       </div>
       <section className="rise relative box-border flex flex-col gap-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_78%,black)] px-5 py-6 text-on-brand lg:gap-5 lg:rounded-[32px] lg:px-14 lg:py-14">
