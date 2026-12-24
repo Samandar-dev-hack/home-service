@@ -5,57 +5,17 @@ import { useLogout, useMe } from '../auth/hooks';
 import type { Role } from '../auth/types';
 import { Backdrop } from '../components/Backdrop';
 import { FormError } from '../components/FormError';
-import {
-  ExternalIcon,
-  HomeIcon,
-  ListIcon,
-  LogoutIcon,
-  PeopleIcon,
-  PersonIcon,
-  PersonPlusIcon,
-  WalletIcon,
-} from '../components/icons';
+import { HomeIcon, ListIcon, LogoutIcon, PersonIcon, WalletIcon } from '../components/icons';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { Brand, SideMenu, type SideMenuItem } from '../components/SideMenu';
 import { Loading } from '../components/QueryState';
 import { ThemeToggle } from '../components/ThemeToggle';
 import type { Dictionary } from '../i18n';
 import { useT } from '../i18n/LanguageProvider';
-import { appUrl } from './host';
 import { DESKTOP, useMediaQuery } from './media';
 import { InShell } from './mode';
 
 type Item = SideMenuItem;
-
-function adminItems(t: Dictionary, pathname: string): Item[] {
-  const fresh = pathname === '/admin/ustalar/yangi';
-  return [
-    {
-      key: 'masters',
-      label: t.panel.nav.masters,
-      short: t.panel.nav.masters,
-      icon: <PeopleIcon size={22} />,
-      to: '/admin/ustalar',
-      active: pathname.startsWith('/admin/ustalar') && !fresh,
-    },
-    {
-      key: 'new',
-      label: t.panel.nav.newMaster,
-      short: t.panel.nav.newMaster,
-      icon: <PersonPlusIcon size={22} />,
-      to: '/admin/ustalar/yangi',
-      active: fresh,
-    },
-    {
-      key: 'app',
-      label: t.panel.nav.app,
-      short: t.admin.ordersLink,
-      icon: <ExternalIcon size={22} />,
-      href: appUrl('/admin'),
-      active: false,
-    },
-  ];
-}
 
 function masterItems(t: Dictionary, pathname: string): Item[] {
   const orders = pathname.startsWith('/usta/buyurtmalar');
@@ -98,28 +58,16 @@ function masterItems(t: Dictionary, pathname: string): Item[] {
 }
 
 function itemsFor(role: Role | undefined, t: Dictionary, pathname: string): Item[] {
-  if (role === 'ADMIN') {
-    return adminItems(t, pathname);
-  }
   return role === 'MASTER' ? masterItems(t, pathname) : [];
 }
 
 const barLink =
   'flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 text-center text-xs leading-tight font-semibold no-underline transition-colors duration-300';
 
-function BarItem({ item, hint }: { item: Item; hint: string }) {
-  if (item.href) {
-    return (
-      <a href={item.href} className={`${barLink} text-muted`}>
-        {item.icon}
-        <span aria-hidden="true">{item.short}</span>
-        <span className="sr-only">{`${item.label} (${hint})`}</span>
-      </a>
-    );
-  }
+function BarItem({ item }: { item: Item }) {
   return (
     <Link
-      to={item.to ?? '/'}
+      to={item.to}
       aria-current={item.active ? 'page' : undefined}
       className={`${barLink} ${
         item.active
@@ -141,7 +89,6 @@ export function PanelShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const user = me.data;
   const items = itemsFor(user?.role, t, pathname);
-  const hint = t.panel.nav.appHint;
   const failure = logout.error ? errorText(logout.error, t) : undefined;
 
   return (
@@ -154,7 +101,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
       </a>
       <Backdrop />
       {desktop ? (
-        <SideMenu items={items} label={t.panel.nav.label} subtitle={t.panel.title} home="/" hint={hint} />
+        <SideMenu items={items} label={t.panel.nav.label} subtitle={t.panel.title} home="/" />
       ) : (
         <header className="sticky top-0 z-20 px-3 pt-[max(12px,env(safe-area-inset-top))] font-sans text-ink">
           <div className="glass relative mx-auto box-border flex min-h-14 max-w-[720px] items-center justify-between gap-2 rounded-[20px] px-3 py-1.5">
@@ -199,7 +146,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
           <ul className="glass m-0 mx-auto box-border flex max-w-[520px] list-none gap-1 rounded-[24px] p-1.5">
             {items.map((item) => (
               <li key={item.key} className="min-w-0 flex-1">
-                <BarItem item={item} hint={hint} />
+                <BarItem item={item} />
               </li>
             ))}
           </ul>

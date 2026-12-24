@@ -14,6 +14,7 @@ describe('work side menu', () => {
   it('shows an admin the admin sections without the home link', () => {
     expect(paths('ADMIN')).toEqual([
       '/admin/buyurtmalar',
+      '/admin/ustalar',
       '/admin/shikoyatlar',
       '/admin/hisob-kitob',
       '/admin/xizmatlar',
@@ -21,6 +22,7 @@ describe('work side menu', () => {
     ]);
     expect(workItems('ADMIN', uz, '/admin').map((item) => item.label)).toEqual([
       uz.admin.ordersLink,
+      uz.admin.mastersLink,
       uz.care.complaintsLink,
       uz.care.paymentsLink,
       uz.admin.servicesLink,
@@ -30,6 +32,8 @@ describe('work side menu', () => {
 
   it('marks the current admin section', () => {
     expect(active('ADMIN', '/admin/buyurtmalar/5')).toEqual(['/admin/buyurtmalar']);
+    expect(active('ADMIN', '/admin/ustalar/7')).toEqual(['/admin/ustalar']);
+    expect(active('ADMIN', '/admin/ustalar/yangi')).toEqual(['/admin/ustalar']);
     expect(active('ADMIN', '/admin')).toEqual([]);
   });
 

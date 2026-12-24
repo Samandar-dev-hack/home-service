@@ -5,3 +5,6 @@ export { default as AdminOrdersPage } from '../pages/AdminOrdersPage';
 export { default as AdminPaymentsPage } from '../pages/AdminPaymentsPage';
 export { default as AdminServicesPage } from '../pages/AdminServicesPage';
 export { default as AdminUsersPage } from '../pages/AdminUsersPage';
+export { MasterDetailPage } from '../panel/MasterDetailPage';
+export { MastersPage } from '../panel/MastersPage';
+export { NewMasterPage } from '../panel/NewMasterPage';

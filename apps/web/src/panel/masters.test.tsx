@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { adminMaster, adminUser, calls, json, mockApi, renderPanel, stubFetch, stubWidth } from '../testing';
+import { adminMaster, adminUser, calls, json, mockApi, renderAt, stubFetch, stubWidth } from '../testing';
 
 let fetchMock: Mock;
 
@@ -36,7 +36,7 @@ describe('masters list on a wide screen', () => {
 
   it('shows the masters in a table with a caption and column headers', async () => {
     admin({ [ALL]: { masters: [jasur, bobur] } });
-    renderPanel('/admin/ustalar');
+    renderAt('/admin/ustalar');
     const table = await screen.findByRole('table', { name: "Ustalar ro'yxati" });
     expect(
       within(table)
@@ -66,7 +66,7 @@ describe('masters list on a wide screen', () => {
 
   it('says when a master is not verified, has no rating, and shortens a long district list', async () => {
     admin({ [ALL]: { masters: [bobur] } });
-    renderPanel('/admin/ustalar');
+    renderAt('/admin/ustalar');
     const row = await screen.findByRole('row', { name: /Bobur Aliyev/ });
     expect(within(row).getByText('Kutmoqda')).toBeInTheDocument();
     expect(within(row).getByText('Tekshirilmagan')).toBeInTheDocument();
@@ -77,7 +77,7 @@ describe('masters list on a wide screen', () => {
 
   it('counts the masters and links to the new master form', async () => {
     admin({ [ALL]: { masters: [jasur, bobur] } });
-    renderPanel('/admin/ustalar');
+    renderAt('/admin/ustalar');
     expect(await screen.findByText('2 ta usta')).toBeInTheDocument();
     const main = screen.getByRole('main');
     expect(within(main).getByRole('link', { name: 'Yangi usta' })).toHaveAttribute(
@@ -88,7 +88,7 @@ describe('masters list on a wide screen', () => {
 
   it('opens the master when the name is followed', async () => {
     admin({ [ALL]: { masters: [jasur] }, 'GET /admin/masters/2': { master: jasur } });
-    const router = renderPanel('/admin/ustalar');
+    const router = renderAt('/admin/ustalar');
     await user.click(await screen.findByRole('link', { name: 'Jasur Karimov' }));
     expect(router.state.location.pathname).toBe('/admin/ustalar/2');
     expect(await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 })).toBeInTheDocument();
@@ -107,7 +107,7 @@ describe('masters list filters', () => {
   it('shows cards instead of the table on a narrow screen', async () => {
     stubWidth(390);
     admin({ [ALL]: { masters: [jasur] } });
-    renderPanel('/admin/ustalar');
+    renderAt('/admin/ustalar');
     const card = await screen.findByRole('article', { name: 'Jasur Karimov' });
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(within(card).getByRole('link', { name: 'Jasur Karimov' })).toHaveAttribute(
@@ -127,7 +127,7 @@ describe('masters list filters', () => {
         masters: [adminMaster({ userId: 4, fullName: 'Sardor Usmonov', status: 'SUSPENDED' })],
       },
     });
-    const router = renderPanel('/admin/ustalar');
+    const router = renderAt('/admin/ustalar');
     const group = await screen.findByRole('group', { name: "Holat bo'yicha" });
     expect(
       within(group)
@@ -150,7 +150,7 @@ describe('masters list filters', () => {
 
   it('reads the status and the search text from the address', async () => {
     admin({ 'GET /admin/masters?status=APPROVED&q=jas': { masters: [jasur] } });
-    renderPanel('/admin/ustalar?status=APPROVED&q=jas');
+    renderAt('/admin/ustalar?status=APPROVED&q=jas');
     expect(await screen.findByRole('article', { name: 'Jasur Karimov' })).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Ism yoki telefon' })).toHaveValue('jas');
     expect(screen.getByRole('button', { name: 'Faol' })).toHaveAttribute('aria-pressed', 'true');
@@ -158,7 +158,7 @@ describe('masters list filters', () => {
 
   it('ignores an unknown status in the address', async () => {
     admin({ [ALL]: { masters: [jasur] } });
-    renderPanel('/admin/ustalar?status=DELETED');
+    renderAt('/admin/ustalar?status=DELETED');
     expect(await screen.findByRole('article', { name: 'Jasur Karimov' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Hammasi' })).toHaveAttribute('aria-pressed', 'true');
   });
@@ -168,7 +168,7 @@ describe('masters list filters', () => {
       [ALL]: { masters: [jasur, bobur] },
       'GET /admin/masters?q=bob': { masters: [bobur] },
     });
-    const router = renderPanel('/admin/ustalar');
+    const router = renderAt('/admin/ustalar');
     await screen.findByRole('article', { name: 'Jasur Karimov' });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const typing = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -190,7 +190,7 @@ describe('masters list filters', () => {
       'GET /admin/masters?status=PENDING': { masters: [bobur] },
       'GET /admin/masters?status=PENDING&q=93+555': { masters: [bobur] },
     });
-    const router = renderPanel('/admin/ustalar?status=PENDING');
+    const router = renderAt('/admin/ustalar?status=PENDING');
     await screen.findByRole('article', { name: 'Bobur Aliyev' });
     await user.type(screen.getByRole('searchbox', { name: 'Ism yoki telefon' }), '93 555{Enter}');
     await waitFor(() => expect(router.state.location.search).toBe('?status=PENDING&q=93+555'));
@@ -201,7 +201,7 @@ describe('masters list filters', () => {
 
   it('says when the list is empty and when the search found nobody', async () => {
     admin({ [ALL]: { masters: [] }, 'GET /admin/masters?q=xyz': { masters: [] } });
-    const first = renderPanel('/admin/ustalar');
+    const first = renderAt('/admin/ustalar');
     expect(await screen.findByText("Bu ro'yxatda usta yo'q")).toBeInTheDocument();
     await first.navigate('/admin/ustalar?q=xyz');
     expect(await screen.findByText("Bu so'rov bo'yicha usta topilmadi")).toBeInTheDocument();
@@ -213,7 +213,7 @@ describe('masters list filters', () => {
       [ALL]: () =>
         healthy ? json(200, { masters: [jasur] }) : json(500, { code: 'INTERNAL', message: 'x' }),
     });
-    renderPanel('/admin/ustalar');
+    renderAt('/admin/ustalar');
     expect(await screen.findByRole('alert')).toHaveTextContent('Serverda xato yuz berdi');
     healthy = true;
     await user.click(screen.getByRole('button', { name: 'Qayta urinish' }));

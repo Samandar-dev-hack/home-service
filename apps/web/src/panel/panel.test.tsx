@@ -1,11 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { RouteObject } from 'react-router';
-import { beforeEach, describe, expect, it, type Mock } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import type { SessionUser } from '../auth/types';
 import { appRoutes, panelRoutes } from '../routes';
 import {
-  adminMaster,
   adminUser,
   availableOrder,
   bodyOf,
@@ -28,6 +27,12 @@ const user = userEvent.setup();
 
 const anonymous = () => json(401, { code: 'UNAUTHENTICATED', message: 'x' });
 
+function stubReplace(): Mock {
+  const replace = vi.fn();
+  vi.stubGlobal('location', { ...window.location, replace });
+  return replace;
+}
+
 function paths(routes: RouteObject[], base = ''): string[] {
   return routes.flatMap((route) => {
     const own = route.index
@@ -43,7 +48,7 @@ function paths(routes: RouteObject[], base = ''): string[] {
 }
 
 describe('route tables', () => {
-  it('gives the panel only the pages of masters and the masters pages of the admin', () => {
+  it('gives the panel only the pages of masters and a way out for the admin', () => {
     expect(paths(panelRoutes).sort()).toEqual(
       [
         '/',
@@ -60,20 +65,20 @@ describe('route tables', () => {
         '/usta/buyurtmalar/:id',
         '/usta/daromad',
         '/usta/profil',
-        '/admin/ustalar',
-        '/admin/ustalar/yangi',
-        '/admin/ustalar/:id',
+        '/admin/ustalar/*',
         '*',
       ].sort(),
     );
   });
 
-  it('keeps the app pages on the app and moves the masters pages of the admin away', () => {
+  it('keeps every admin page on the app, the masters pages too', () => {
     const app = paths(appRoutes);
     expect(app).toEqual(expect.arrayContaining(['/', '/kirish', '/royxatdan-otish', '/salom', '/mijoz']));
     expect(app).toEqual(expect.arrayContaining(['/usta', '/usta/ariza', '/usta/profil', '/yangi-parol']));
     expect(app).toEqual(expect.arrayContaining(['/admin', '/admin/buyurtmalar', '/admin/foydalanuvchilar']));
-    expect(app.filter((path) => path.startsWith('/admin/ustalar'))).toEqual([]);
+    expect(app).toEqual(
+      expect.arrayContaining(['/admin/ustalar', '/admin/ustalar/yangi', '/admin/ustalar/:id']),
+    );
   });
 });
 
@@ -102,7 +107,8 @@ describe('the panel for a visitor', () => {
     },
   );
 
-  it('logs an admin in and opens the masters list without the welcome page', async () => {
+  it('logs an admin in and sends them to the masters page of the app', async () => {
+    const replace = stubReplace();
     let me: SessionUser | null = null;
     mockApi(fetchMock, {
       'GET /auth/me': () => (me ? json(200, { user: me }) : anonymous()),
@@ -110,13 +116,12 @@ describe('the panel for a visitor', () => {
         me = adminUser;
         return json(200, { user: me });
       },
-      'GET /admin/masters': { masters: [] },
     });
     const router = renderPanel('/kirish');
     await user.type(await screen.findByLabelText('Telefon raqam'), '90 000 00 00');
     await user.type(screen.getByLabelText('Parol'), 'parol-12345');
     await user.click(screen.getByRole('button', { name: 'Kirish' }));
-    expect(await screen.findByRole('heading', { name: 'Ustalar', level: 1 })).toBeInTheDocument();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('http://localhost:3000/admin/ustalar'));
     expect(router.state.location.pathname).toBe('/admin/ustalar');
     expect(bodyOf(calls(fetchMock, 'POST', '/auth/login')[0])).toEqual({
       phone: '90 000 00 00',
@@ -191,46 +196,32 @@ describe('the panel shell', () => {
     fetchMock = stubFetch();
   });
 
-  function admin(handlers: Record<string, unknown> = {}) {
-    mockApi(fetchMock, { 'GET /admin/masters': { masters: [adminMaster()] }, ...handlers }, adminUser);
+  function master(handlers: Record<string, unknown> = {}, who: SessionUser = masterUser) {
+    mockApi(
+      fetchMock,
+      {
+        'GET /master/profile': { profile: masterProfile() },
+        'GET /master/orders/available': { orders: [] },
+        ...handlers,
+      },
+      who,
+    );
   }
 
-  it('sends an admin from the first page to the masters list', async () => {
-    admin();
-    const router = renderPanel('/');
-    expect(await screen.findByRole('heading', { name: 'Ustalar', level: 1 })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/admin/ustalar');
-    expect(document.title).toBe('Ustalar · Ustalar paneli');
-  });
-
-  it('gives the admin a menu with the current page marked and a link back to the app site', async () => {
-    admin();
-    renderPanel('/admin/ustalar');
-    const nav = await screen.findByRole('navigation', { name: 'Panel menyusi' });
-    const masters = within(nav).getByRole('link', { name: 'Ustalar' });
-    expect(masters).toHaveAttribute('href', '/admin/ustalar');
-    expect(masters).toHaveAttribute('aria-current', 'page');
-    const fresh = within(nav).getByRole('link', { name: 'Yangi usta' });
-    expect(fresh).toHaveAttribute('href', '/admin/ustalar/yangi');
-    expect(fresh).not.toHaveAttribute('aria-current');
-    expect(within(nav).getByRole('link', { name: /Buyurtmalar va boshqalar/ })).toHaveAttribute(
-      'href',
-      'http://localhost:3000/admin',
-    );
-    expect(screen.getAllByRole('navigation', { name: 'Panel menyusi' })).toHaveLength(1);
-  });
-
-  it('marks the new master page, not the list, when it is open', async () => {
-    admin();
-    renderPanel('/admin/ustalar/yangi');
-    const nav = await screen.findByRole('navigation', { name: 'Panel menyusi' });
-    expect(within(nav).getByRole('link', { name: 'Yangi usta' })).toHaveAttribute('aria-current', 'page');
-    expect(within(nav).getByRole('link', { name: 'Ustalar' })).not.toHaveAttribute('aria-current');
+  it('sends an admin from the panel to the same masters page of the app', async () => {
+    const replace = stubReplace();
+    mockApi(fetchMock, {}, adminUser);
+    renderPanel('/');
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('http://localhost:3000/admin/ustalar'));
+    replace.mockClear();
+    renderPanel('/admin/ustalar/7?tab=1');
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('http://localhost:3000/admin/ustalar/7?tab=1'));
+    expect(screen.queryByRole('navigation', { name: 'Panel menyusi' })).not.toBeInTheDocument();
   });
 
   it('starts with a skip link to the main part', async () => {
-    admin();
-    renderPanel('/admin/ustalar');
+    master();
+    renderPanel('/usta');
     const skip = await screen.findByRole('link', { name: "Asosiy qismga o'tish" });
     expect(skip).toHaveAttribute('href', '#panel-main');
     expect(screen.getByRole('main')).toHaveAttribute('id', 'panel-main');
@@ -240,16 +231,12 @@ describe('the panel shell', () => {
 
   it('shows the name and the role in the side menu on a wide screen', async () => {
     stubWidth(1280);
-    mockApi(
-      fetchMock,
-      { 'GET /admin/masters': { masters: [] } },
-      { ...adminUser, fullName: 'Samandar Boshliq' },
-    );
-    renderPanel('/admin/ustalar');
+    master({}, { ...masterUser, fullName: 'Jasur Usta' });
+    renderPanel('/usta');
     const side = await screen.findByRole('complementary');
     expect(within(side).getByRole('navigation', { name: 'Panel menyusi' })).toBeInTheDocument();
-    expect(within(side).getByText('Samandar Boshliq')).toBeInTheDocument();
-    expect(within(side).getByText('Admin')).toBeInTheDocument();
+    expect(within(side).getByText('Jasur Usta')).toBeInTheDocument();
+    expect(within(side).getByText('Usta')).toBeInTheDocument();
     expect(within(side).getByRole('button', { name: /^Til/ })).toBeInTheDocument();
     expect(within(side).getByRole('button', { name: "Tungi ko'rinish" })).toBeInTheDocument();
     expect(within(side).getByRole('button', { name: 'Chiqish' })).toBeInTheDocument();
@@ -257,24 +244,23 @@ describe('the panel shell', () => {
 
   it('has no side menu on a narrow screen, where the menu is at the bottom', async () => {
     stubWidth(390);
-    admin();
-    renderPanel('/admin/ustalar');
+    master();
+    renderPanel('/usta');
     await screen.findByRole('navigation', { name: 'Panel menyusi' });
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Chiqish' })).toBeInTheDocument();
   });
 
   it('logs out from the shell to the login page', async () => {
-    let me: SessionUser | null = adminUser;
-    mockApi(fetchMock, {
+    let me: SessionUser | null = masterUser;
+    master({
       'GET /auth/me': () => (me ? json(200, { user: me }) : anonymous()),
-      'GET /admin/masters': { masters: [] },
       'POST /auth/logout': () => {
         me = null;
         return new Response(null, { status: 204 });
       },
     });
-    renderPanel('/admin/ustalar');
+    renderPanel('/usta');
     await user.click(await screen.findByRole('button', { name: 'Chiqish' }));
     expect(await screen.findByRole('heading', { name: 'Kirish', level: 1 })).toBeInTheDocument();
   });

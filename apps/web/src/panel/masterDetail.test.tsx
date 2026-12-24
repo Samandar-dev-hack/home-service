@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, type Mock } from 'vitest';
 import type { AdminMaster } from '../admin/hooks';
-import { adminMaster, adminUser, bodyOf, calls, json, mockApi, renderPanel, stubFetch } from '../testing';
+import { adminMaster, adminUser, bodyOf, calls, json, mockApi, renderAt, stubFetch } from '../testing';
 
 let fetchMock: Mock;
 
@@ -64,9 +64,9 @@ describe('master page of the admin', () => {
 
   it('shows everything the admin knows about an active master', async () => {
     serve(active);
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     expect(await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 })).toBeInTheDocument();
-    expect(document.title).toBe('Jasur Karimov · Ustalar paneli');
+    expect(document.title).toBe('Jasur Karimov · Home Service');
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Ustalar' })).toHaveAttribute(
       'href',
       '/admin/ustalar',
@@ -91,7 +91,7 @@ describe('master page of the admin', () => {
 
   it('keeps the old document pictures of a legacy application reachable', async () => {
     serve(active);
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     const documents = await screen.findByRole('list', { name: 'Eski hujjat rasmlari' });
     const first = within(documents).getByRole('link', { name: /1-hujjat/ });
     expect(first).toHaveAttribute('href', '/api/admin/masters/2/documents/5');
@@ -104,7 +104,7 @@ describe('master page of the admin', () => {
 
   it('shows no document list for a master the admin registered', async () => {
     serve({ ...active, documents: [] });
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 });
     expect(screen.queryByRole('list', { name: 'Eski hujjat rasmlari' })).not.toBeInTheDocument();
   });
@@ -115,7 +115,7 @@ describe('master page of the admin', () => {
       { 'GET /admin/masters/99': () => json(404, { code: 'NOT_FOUND', message: 'x' }) },
       adminUser,
     );
-    renderPanel('/admin/ustalar/99');
+    renderAt('/admin/ustalar/99');
     expect(await screen.findByRole('heading', { name: 'Usta topilmadi', level: 1 })).toBeInTheDocument();
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Ustalar' })).toHaveAttribute(
       'href',
@@ -125,7 +125,7 @@ describe('master page of the admin', () => {
 
   it('stops a master with a reason and then shows the reason and the date on top', async () => {
     const state = serve(active);
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 });
     await user.click(within(actions()).getByRole('button', { name: "To'xtatish" }));
     const dialog = screen.getByRole('dialog', { name: "Ustani to'xtatasizmi?" });
@@ -155,7 +155,7 @@ describe('master page of the admin', () => {
       suspendedAt: '2026-12-20T07:00:00.000Z',
       suspendReason: 'Uch marta kelmadi',
     });
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     const banner = await screen.findByRole('region', { name: "To'xtatilgan" });
     expect(banner).toHaveTextContent('Uch marta kelmadi');
     await user.click(within(actions()).getByRole('button', { name: 'Qayta yoqish' }));
@@ -170,7 +170,7 @@ describe('master page of the admin', () => {
 
   it('approves a waiting application only with the three checks', async () => {
     serve(adminMaster({ status: 'PENDING' }));
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 });
     expect(screen.getByRole('region', { name: "Ma'lumot" })).toHaveTextContent('Tekshirilmagan');
     expect(buttons()).toEqual(['Tasdiqlash', 'Rad etish', 'Tahrirlash', 'Yangi parol']);
@@ -192,7 +192,7 @@ describe('master page of the admin', () => {
 
   it('rejects a waiting application after asking', async () => {
     serve(adminMaster({ status: 'PENDING' }));
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 });
     await user.click(within(actions()).getByRole('button', { name: 'Rad etish' }));
     const dialog = screen.getByRole('dialog', { name: 'Ariza rad etilsinmi?' });
@@ -204,7 +204,7 @@ describe('master page of the admin', () => {
 
   it('lets an approved master who was never verified be verified or stopped', async () => {
     serve(adminMaster({ status: 'APPROVED', verifiedAt: null }));
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 });
     expect(buttons()).toEqual(['Tasdiqlash', 'Tahrirlash', 'Yangi parol', "To'xtatish"]);
   });
@@ -213,7 +213,7 @@ describe('master page of the admin', () => {
     serve(active, {
       'POST /admin/masters/2/suspend': () => json(409, { code: 'MASTER_NOT_ACTIVE', message: 'x' }),
     });
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 });
     await user.click(within(actions()).getByRole('button', { name: "To'xtatish" }));
     const dialog = screen.getByRole('dialog');
@@ -224,7 +224,7 @@ describe('master page of the admin', () => {
 
   it('changes the name and the sections', async () => {
     serve(active);
-    renderPanel('/admin/ustalar/2');
+    renderAt('/admin/ustalar/2');
     await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 });
     await user.click(within(actions()).getByRole('button', { name: 'Tahrirlash' }));
     const dialog = screen.getByRole('dialog', { name: "Ism va bo'limni o'zgartirish" });
@@ -250,7 +250,7 @@ describe('master page of the admin', () => {
 
   it('gives a new password after asking and shows it once', async () => {
     serve(active, { 'POST /admin/users/2/password': () => json(200, { password: 'Zx81kQp2Lm' }) });
-    const router = renderPanel('/admin/ustalar/2');
+    const router = renderAt('/admin/ustalar/2');
     await screen.findByRole('heading', { name: 'Jasur Karimov', level: 1 });
     const opener = within(actions()).getByRole('button', { name: 'Yangi parol' });
     await user.click(opener);

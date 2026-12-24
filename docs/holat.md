@@ -20,7 +20,8 @@ ni tekshiradi; ishlamasa eski commitga qaytaradi. Jurnal: `/var/log/project-upda
 
 **Ustalar paneli** (2026-12-21): https://panel.homeservice.93-127-160-253.sslip.io — o'sha sayt buildi, manzil `panel.`
 bilan boshlansa panel rejimi. nginx `home-service-panel` bloki (o'sha `/var/www/home-service` va `127.0.0.1:4020`),
-cookie alohida (admin ikki manzilda alohida kiradi). Lokal: `http://panel.localhost:5190`.
+cookie alohida. Lokal: `http://panel.localhost:5190`. **Panel endi faqat ustalar uchun** (2026-12-24): admin
+`panel.` manzilida kirsa, o'sha sahifaning asosiy saytdagi manziliga o'tkaziladi (`panel/AdminToApp.tsx`).
 
 ## Hujjatlar
 
@@ -82,7 +83,7 @@ cookie alohida (admin ikki manzilda alohida kiradi). Lokal: `http://panel.localh
 | `src/pages/OrderPage.tsx` | Buyurtma berish (bitta sahifa): manzil, aloqa telefoni, vaqt (kun + 2 soatlik oraliq), narx → «Buyurtma berish» |
 | `src/pages/OrdersPage.tsx`, `OrderStatusPage.tsx`, `ProfilePage.tsx`, `UrgentPage.tsx` | Buyurtmalarim, holat (tarix, «~N daqiqa», usta, bekor qilish), profil va manzillar, shoshilinch chaqiruv |
 | `src/master/`, `src/pages/Master*.tsx` | Usta ekranlari: ariza, kutish, yangi buyurtmalar (joylashuv, masofa), buyurtmani olish, mening buyurtmalarim, holat tugmalari, Yandex Xarita va yo'l, manzil bosilsa Yandex Go taksi, profil |
-| `src/panel/` | **Ustalar paneli** (`panel.` manzili): `host.ts` (`isPanelHost`, `panelUrl`, `appUrl`), `mode.tsx`, `PanelShell` (yon menyu ≥ 1024 px, tor ekranda pastki menyu), kirish, mijozga «Bu sayt ustalar uchun», admin: `MastersPage` (jadval, qidiruv, filtr), `NewMasterPage` (uchta tekshiruv belgisi, bir martalik parol), `MasterDetailPage` (tahrirlash, yangi parol, to'xtatish, qayta yoqish, tasdiqlash); usta sahifalari shu qobiqda |
+| `src/panel/` | **Ustalar paneli** (`panel.` manzili): `host.ts` (`isPanelHost`, `panelUrl`, `appUrl`), `mode.tsx`, `PanelShell` (yon menyu ≥ 1024 px, tor ekranda pastki menyu), kirish, mijozga «Bu sayt ustalar uchun», adminni asosiy saytga o'tkazish (`AdminToApp`); usta sahifalari shu qobiqda. Admin ustalar sahifalari shu papkada, lekin asosiy saytda `/admin/ustalar`: `MastersPage` (jadval, qidiruv, filtr), `NewMasterPage` (uchta tekshiruv belgisi, bir martalik parol), `MasterDetailPage` (tahrirlash, yangi parol, to'xtatish, qayta yoqish, tasdiqlash) |
 | `src/pages/ChangePasswordPage.tsx`, `src/components/ChangePassword.tsx` | `/yangi-parol` — majburiy (admin bergan paroldan keyin) va ixtiyoriy parol almashtirish |
 | `src/pages/AdminOrdersPage.tsx`, `AdminOrderPage.tsx` | `/admin/buyurtmalar` — filtr, «Kutmoqda» belgisi; tafsilot, ustaga belgilash, bekor qilish |
 | `src/pages/AdminServicesPage.tsx`, `AdminUsersPage.tsx` | `/admin/xizmatlar` narxlar; `/admin/foydalanuvchilar` qidiruv va yangi parol |
@@ -103,6 +104,10 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Bitta admin panel** (2026-12-24, Samandar: «ikkita admin panel bo'lib qolgan, bitta qilish kerak»): ustalar
+  ro'yxati, yangi usta va usta sahifasi asosiy saytga ko'chdi (`/admin/ustalar`, `/admin/ustalar/yangi`,
+  `/admin/ustalar/:id`). Admin yon menyusida «Ustalar» bandi (Buyurtmalardan keyin), telefonda admin bosh sahifasidagi
+  «Ustalar» kartasi sayt ichida ochiladi. `panel.` manzili faqat ustalar uchun; adminni asosiy saytga o'tkazadi.
 - **Qisqa buyurtma jarayoni** (2026-12-24, Samandar: «byurokratiyaga o'xshaydi»; reja
   `docs/rejalar/2026-12-23-qisqa-jarayon-tolov.md`): `NEW → ACCEPTED → DONE_BY_MASTER → CONFIRMED`. «Yo'lga chiqdim»,
   «Boshladim», smeta va admin belgilashini ustaning qabul/rad etishi olib tashlandi (endpointlar yo'q); admin

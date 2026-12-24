@@ -415,7 +415,7 @@ export const en: Dictionary = {
     customers: 'Customers',
     masters: 'Specialists',
     pendingMasters: 'Specialists awaiting approval',
-    mastersLink: 'Technicians panel',
+    mastersLink: 'Technicians',
     back: 'Home',
     filterLabel: 'By status',
     newOrders: 'New orders',
@@ -523,8 +523,6 @@ export const en: Dictionary = {
       label: 'Panel menu',
       masters: 'Technicians',
       newMaster: 'New technician',
-      app: 'Orders and the rest',
-      appHint: 'opens on the app site',
     },
     roles: {
       CUSTOMER: 'Customer',

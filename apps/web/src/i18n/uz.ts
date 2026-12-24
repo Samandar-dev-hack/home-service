@@ -409,7 +409,7 @@ export const uz = {
     customers: 'Mijozlar',
     masters: 'Ustalar',
     pendingMasters: 'Tasdiq kutayotgan ustalar',
-    mastersLink: 'Ustalar paneli',
+    mastersLink: 'Ustalar',
     back: 'Bosh sahifa',
     filterLabel: "Holat bo'yicha",
     newOrders: 'Yangi buyurtmalar',
@@ -516,8 +516,6 @@ export const uz = {
       label: 'Panel menyusi',
       masters: 'Ustalar',
       newMaster: 'Yangi usta',
-      app: 'Buyurtmalar va boshqalar',
-      appHint: 'ilova saytida ochiladi',
     },
     roles: {
       CUSTOMER: 'Mijoz',

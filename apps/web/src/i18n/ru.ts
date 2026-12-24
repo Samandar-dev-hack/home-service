@@ -415,7 +415,7 @@ export const ru: Dictionary = {
     customers: 'Клиенты',
     masters: 'Мастера',
     pendingMasters: 'Мастера на проверке',
-    mastersLink: 'Панель мастеров',
+    mastersLink: 'Мастера',
     back: 'Главная',
     filterLabel: 'По статусу',
     newOrders: 'Новые заказы',
@@ -523,8 +523,6 @@ export const ru: Dictionary = {
       label: 'Меню панели',
       masters: 'Мастера',
       newMaster: 'Новый мастер',
-      app: 'Заказы и остальное',
-      appHint: 'откроется на сайте приложения',
     },
     roles: {
       CUSTOMER: 'Клиент',

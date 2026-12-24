@@ -11,7 +11,6 @@ import {
   json,
   mockApi,
   renderAt,
-  renderPanel,
   stubFetch,
   type Handler,
 } from '../testing';
@@ -201,7 +200,7 @@ describe('ratings and warranty on the admin pages', () => {
       },
       'GET /admin/masters/2': { master: adminMaster({ rating: { average: 4.5, count: 8 } }) },
     });
-    renderPanel('/admin/ustalar');
+    renderAt('/admin/ustalar');
     const cards = await screen.findAllByRole('article');
     expect(cards[0]).toHaveTextContent('4,5 · 8 ta baho');
     expect(cards[1]).toHaveTextContent("Hali baho yo'q");

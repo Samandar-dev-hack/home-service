@@ -15,8 +15,7 @@ export type SideMenuItem = {
   label: string;
   short: string;
   icon: ReactNode;
-  to?: string;
-  href?: string;
+  to: string;
   active: boolean;
 };
 
@@ -26,21 +25,10 @@ const sideOn =
   'bg-brand text-on-brand shadow-[0_12px_24px_-14px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]';
 const sideOff = 'text-ink hover:bg-brand-tint';
 
-function SideItem({ item, hint }: { item: SideMenuItem; hint?: string }) {
-  if (item.href) {
-    return (
-      <a href={item.href} className={`${sideLink} ${sideOff}`}>
-        <span className="text-brand-ink">{item.icon}</span>
-        <span className="min-w-0 flex-1">
-          {item.label}
-          {hint && <span className="sr-only">{` (${hint})`}</span>}
-        </span>
-      </a>
-    );
-  }
+function SideItem({ item }: { item: SideMenuItem }) {
   return (
     <Link
-      to={item.to ?? '/'}
+      to={item.to}
       aria-current={item.active ? 'page' : undefined}
       className={`${sideLink} ${item.active ? sideOn : sideOff}`}
     >
@@ -78,14 +66,12 @@ export function SideMenu({
   label,
   subtitle,
   home,
-  hint,
   withLogout = true,
 }: {
   items: SideMenuItem[];
   label: string;
   subtitle: string;
   home: string;
-  hint?: string;
   withLogout?: boolean;
 }) {
   const t = useT();
@@ -99,7 +85,7 @@ export function SideMenu({
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {items.map((item) => (
             <li key={item.key}>
-              <SideItem item={item} hint={hint} />
+              <SideItem item={item} />
             </li>
           ))}
         </ul>

@@ -414,7 +414,7 @@ export const ky: Dictionary = {
     customers: 'Кардарлар',
     masters: 'Усталар',
     pendingMasters: 'Ырастоону күткөн усталар',
-    mastersLink: 'Усталар панели',
+    mastersLink: 'Усталар',
     back: 'Башкы бет',
     filterLabel: 'Абалы боюнча',
     newOrders: 'Жаңы буйрутмалар',
@@ -522,8 +522,6 @@ export const ky: Dictionary = {
       label: 'Панель менюсу',
       masters: 'Усталар',
       newMaster: 'Жаңы уста',
-      app: 'Буйрутмалар жана башкалар',
-      appHint: 'тиркеме сайтында ачылат',
     },
     roles: {
       CUSTOMER: 'Кардар',

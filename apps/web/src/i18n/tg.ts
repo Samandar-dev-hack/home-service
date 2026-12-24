@@ -415,7 +415,7 @@ export const tg: Dictionary = {
     customers: 'Мизоҷон',
     masters: 'Устоҳо',
     pendingMasters: 'Устоҳои мунтазири тасдиқ',
-    mastersLink: 'Панели устоҳо',
+    mastersLink: 'Устоҳо',
     back: 'Саҳифаи асосӣ',
     filterLabel: 'Аз рӯи ҳолат',
     newOrders: 'Фармоишҳои нав',
@@ -523,8 +523,6 @@ export const tg: Dictionary = {
       label: 'Менюи панел',
       masters: 'Устоҳо',
       newMaster: 'Устои нав',
-      app: 'Фармоишҳо ва дигар бахшҳо',
-      appHint: 'дар сайти барнома кушода мешавад',
     },
     roles: {
       CUSTOMER: 'Мизоҷ',

@@ -4,6 +4,9 @@
 
 ## 2026-12-24
 
+- Samandar: ikkita admin panel (ustalar `panel.` manzilida, qolgani asosiy saytda) — bittaga birlashtirildi. Ustalar
+  sahifalari asosiy saytning `/admin/ustalar` qismida, yon menyuda «Ustalar»; `panel.` manzilidagi admin asosiy saytga
+  o'tkaziladi. Web: typecheck, 547 test; brauzerda kompyuter, telefon va panel yo'naltirishi tekshirildi.
 - Samandar: jarayon juda uzoq — 4 bosqichga qisqartirildi (smeta, «yo'lga chiqdim», «boshladim» yo'q; yakuniy narx
   «Tugatdim» da). To'lov: «Naqd» / «Karta» (ustaning kartasiga o'tkazma, karta raqami saytga kiritilmaydi). Kafel
   bo'limi (6 xizmat, OLX va kompaniya narxlari asosida, Samandar «barini bajar» deb tasdiqladi). Commitlar `316000d`,

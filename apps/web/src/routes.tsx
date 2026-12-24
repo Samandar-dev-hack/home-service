@@ -61,9 +61,11 @@ const AdminPaymentsPage = admin('AdminPaymentsPage');
 const AdminServicesPage = admin('AdminServicesPage');
 const AdminUsersPage = admin('AdminUsersPage');
 
-const MasterDetailPage = panel('MasterDetailPage');
-const MastersPage = panel('MastersPage');
-const NewMasterPage = panel('NewMasterPage');
+const MasterDetailPage = admin('MasterDetailPage');
+const MastersPage = admin('MastersPage');
+const NewMasterPage = admin('NewMasterPage');
+
+const AdminToApp = panel('AdminToApp');
 const PanelChangePasswordPage = panel('PanelChangePasswordPage');
 const PanelHome = panel('PanelHome');
 const PanelLogin = panel('PanelLogin');
@@ -243,6 +245,19 @@ export const appRoutes: RouteObject[] = [
             ),
           },
           {
+            path: '/admin/ustalar',
+            element: (
+              <RequireRole role="ADMIN">
+                <Outlet />
+              </RequireRole>
+            ),
+            children: [
+              { index: true, element: <MastersPage /> },
+              { path: 'yangi', element: <NewMasterPage /> },
+              { path: ':id', element: <MasterDetailPage /> },
+            ],
+          },
+          {
             path: '/admin/shikoyatlar',
             element: (
               <RequireRole role="ADMIN">
@@ -340,19 +355,12 @@ export const panelRoutes: RouteObject[] = [
             children: masterPages,
           },
           {
-            path: '/admin/ustalar',
+            path: '/admin/ustalar/*',
             element: (
               <RequireRole role="ADMIN">
-                <PanelShell>
-                  <Outlet />
-                </PanelShell>
+                <AdminToApp />
               </RequireRole>
             ),
-            children: [
-              { index: true, element: <MastersPage /> },
-              { path: 'yangi', element: <NewMasterPage /> },
-              { path: ':id', element: <MasterDetailPage /> },
-            ],
           },
           { path: '*', element: <NotFound /> },
         ],

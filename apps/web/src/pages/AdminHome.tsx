@@ -5,9 +5,8 @@ import { errorText } from '../api/errors';
 import { formatAmount } from '../catalog/categories';
 import { Button } from '../components/Button';
 import { AdminScreen } from '../components/CustomerScreen';
-import { Chevron, ExternalIcon } from '../components/icons';
+import { Chevron } from '../components/icons';
 import { useT } from '../i18n/LanguageProvider';
-import { panelUrl } from '../panel/host';
 
 function Stat({ label, value, alert = false }: { label: string; value: number; alert?: boolean }) {
   return (
@@ -24,13 +23,11 @@ function Stat({ label, value, alert = false }: { label: string; value: number; a
 
 function NavCard({
   to,
-  href,
   label,
   strong = false,
   children,
 }: {
-  to?: string;
-  href?: string;
+  to: string;
   label: string;
   strong?: boolean;
   children?: ReactNode;
@@ -43,18 +40,11 @@ function NavCard({
     <>
       <span className="min-w-0 flex-1 font-display text-lg leading-snug font-semibold">{label}</span>
       {children}
-      {href ? <ExternalIcon size={22} /> : <Chevron />}
+      <Chevron />
     </>
   );
-  if (href) {
-    return (
-      <a href={href} className={className}>
-        {content}
-      </a>
-    );
-  }
   return (
-    <Link to={to ?? '/admin'} className={className}>
+    <Link to={to} className={className}>
       {content}
     </Link>
   );
@@ -99,7 +89,7 @@ export default function AdminHome() {
             </span>
           )}
         </NavCard>
-        <NavCard href={panelUrl('/admin/ustalar')} label={t.admin.mastersLink} strong>
+        <NavCard to="/admin/ustalar" label={t.admin.mastersLink} strong>
           {data && data.pendingMasters > 0 && (
             <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-accent px-2.5 text-base font-bold text-on-accent tabular-nums">
               {data.pendingMasters}

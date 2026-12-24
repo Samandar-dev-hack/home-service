@@ -414,7 +414,7 @@ export const kk: Dictionary = {
     customers: 'Клиенттер',
     masters: 'Шеберлер',
     pendingMasters: 'Растауды күтіп тұрған шеберлер',
-    mastersLink: 'Шеберлер панелі',
+    mastersLink: 'Шеберлер',
     back: 'Басты бет',
     filterLabel: 'Күйі бойынша',
     newOrders: 'Жаңа тапсырыстар',
@@ -522,8 +522,6 @@ export const kk: Dictionary = {
       label: 'Панель мәзірі',
       masters: 'Шеберлер',
       newMaster: 'Жаңа шебер',
-      app: 'Тапсырыстар және басқалары',
-      appHint: 'қосымша сайтында ашылады',
     },
     roles: {
       CUSTOMER: 'Клиент',

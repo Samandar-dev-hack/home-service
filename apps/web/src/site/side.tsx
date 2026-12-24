@@ -1,5 +1,5 @@
 import type { Role } from '../auth/types';
-import { BoltIcon, ListIcon, PeopleIcon, WalletIcon, WarningIcon } from '../components/icons';
+import { BoltIcon, ListIcon, PeopleIcon, PersonIcon, WalletIcon, WarningIcon } from '../components/icons';
 import type { SideMenuItem } from '../components/SideMenu';
 import { masterIcons, masterKeys, masterLabels, masterPaths, masterTab } from '../components/TabBar';
 import type { Dictionary } from '../i18n';
@@ -8,6 +8,7 @@ export function workItems(role: Role | undefined, t: Dictionary, pathname: strin
   if (role === 'ADMIN') {
     const sections = [
       { key: 'orders', to: '/admin/buyurtmalar', label: t.admin.ordersLink, icon: <ListIcon size={22} /> },
+      { key: 'masters', to: '/admin/ustalar', label: t.admin.mastersLink, icon: <PeopleIcon size={22} /> },
       {
         key: 'complaints',
         to: '/admin/shikoyatlar',
@@ -25,7 +26,7 @@ export function workItems(role: Role | undefined, t: Dictionary, pathname: strin
         key: 'users',
         to: '/admin/foydalanuvchilar',
         label: t.admin.usersLink,
-        icon: <PeopleIcon size={22} />,
+        icon: <PersonIcon size={22} />,
       },
     ];
     return sections.map((section) => ({

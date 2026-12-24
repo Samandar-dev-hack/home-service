@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { adminMaster, adminUser, bodyOf, calls, json, mockApi, renderPanel, stubFetch } from '../testing';
+import { adminMaster, adminUser, bodyOf, calls, json, mockApi, renderAt, stubFetch } from '../testing';
 
 let fetchMock: Mock;
 
@@ -50,7 +50,7 @@ describe('new master form', () => {
 
   it('asks for the name, the phone, the sections, the districts and the three checks', async () => {
     admin();
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     expect(await screen.findByRole('heading', { name: 'Yangi usta', level: 1 })).toBeInTheDocument();
     const phone = screen.getByLabelText('Telefon raqam');
     expect(phone).toHaveAttribute('type', 'tel');
@@ -76,7 +76,7 @@ describe('new master form', () => {
 
   it('shows an error next to every empty field, sums them up and focuses the first one', async () => {
     admin();
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     await screen.findByRole('checkbox', { name: 'Chilonzor' });
     await submit();
     const summary = screen.getByRole('alert');
@@ -112,7 +112,7 @@ describe('new master form', () => {
 
   it('clears the error of a field once it is filled and focuses the next missing one', async () => {
     admin();
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     await screen.findByRole('checkbox', { name: 'Chilonzor' });
     await submit();
     await user.type(screen.getByLabelText('Ism va familiya'), 'Sardor Usmonov');
@@ -126,7 +126,7 @@ describe('new master form', () => {
 
   it('refuses two checks out of three', async () => {
     admin();
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     await fill();
     await user.click(screen.getByRole('checkbox', { name: 'Mahorati tekshirildi' }));
     await submit();
@@ -137,7 +137,7 @@ describe('new master form', () => {
 
   it('chooses and clears every district with one control', async () => {
     admin();
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     const districts = await screen.findByRole('group', { name: 'Ish tumanlari' });
     await within(districts).findByRole('checkbox', { name: 'Chilonzor' });
     const all = within(districts).getByRole('checkbox', { name: 'Hamma tumanlar' });
@@ -160,7 +160,7 @@ describe('new master form', () => {
       [CREATE]: () => json(201, { master: created, password: PASSWORD }),
       'GET /admin/masters/7': { master: created },
     });
-    const router = renderPanel('/admin/ustalar/yangi');
+    const router = renderAt('/admin/ustalar/yangi');
     await fill();
     await user.type(screen.getByLabelText('Usta haqida (ixtiyoriy)'), '  8 yil tajriba  ');
     await submit();
@@ -197,7 +197,7 @@ describe('new master form', () => {
 
   it('leaves the about text out when it is empty', async () => {
     admin({ [CREATE]: () => json(201, { master: created, password: PASSWORD }) });
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     await fill();
     await submit();
     await screen.findByRole('dialog');
@@ -206,7 +206,7 @@ describe('new master form', () => {
 
   it('selects the password for copying by hand when the clipboard is not allowed', async () => {
     admin({ [CREATE]: () => json(201, { master: created, password: PASSWORD }) });
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     await fill();
     await submit();
     const dialog = await screen.findByRole('dialog');
@@ -218,7 +218,7 @@ describe('new master form', () => {
 
   it('ties a taken phone to the phone field and keeps the form', async () => {
     admin({ [CREATE]: () => json(409, { code: 'PHONE_TAKEN', message: 'x' }) });
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     await fill();
     await submit();
     const phone = screen.getByLabelText('Telefon raqam');
@@ -234,7 +234,7 @@ describe('new master form', () => {
 
   it('shows another server error above the button', async () => {
     admin({ [CREATE]: () => json(500, { code: 'INTERNAL', message: 'x' }) });
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     await fill();
     await submit();
     expect(await screen.findByRole('alert')).toHaveTextContent('Serverda xato yuz berdi');
@@ -242,7 +242,7 @@ describe('new master form', () => {
 
   it('sends the form once while it is being saved', async () => {
     admin({ [CREATE]: () => new Promise<Response>(() => {}) });
-    renderPanel('/admin/ustalar/yangi');
+    renderAt('/admin/ustalar/yangi');
     await fill();
     await submit();
     expect(screen.getByRole('button', { name: "Ustani ro'yxatga olish" })).toBeDisabled();

@@ -153,7 +153,7 @@ describe('role routing', () => {
     renderAt('/admin');
     expect(await screen.findByText('Tasdiq kutayotgan ustalar')).toBeInTheDocument();
     expect(screen.getByText('Mijozlar').parentElement).toHaveTextContent('3');
-    expect(screen.getByText('Ustalar').parentElement).toHaveTextContent('2');
+    expect(screen.getByText('Ustalar', { selector: 'span.text-sm' }).parentElement).toHaveTextContent('2');
     expect(screen.getByText('Tasdiq kutayotgan ustalar').parentElement).toHaveTextContent('1');
   });
 
