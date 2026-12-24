@@ -126,7 +126,7 @@ export function useMasterOrderAction(id: number) {
         body: 'body' in step ? step.body : undefined,
       }),
     onSuccess: (data, step) => {
-      if (step.action === 'release' || step.action === 'decline' || !data) {
+      if (step.action === 'release' || !data) {
         void queryClient.invalidateQueries({ queryKey: AVAILABLE_KEY });
         void queryClient.invalidateQueries({ queryKey: ORDERS_KEY, exact: true });
         return;

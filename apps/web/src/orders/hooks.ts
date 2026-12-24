@@ -65,19 +65,6 @@ export function useConfirmOrder(id: number) {
   });
 }
 
-export function useAnswerQuote(id: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (answer: 'approve' | 'decline') =>
-      (await api<{ order: OrderDetail }>(`/orders/${id}/quote/${answer}`, { method: 'POST' })).order,
-    onSuccess: (order) => {
-      queryClient.setQueryData(['orders', id], order);
-      return queryClient.invalidateQueries({ queryKey: ['orders'], exact: true });
-    },
-    onError: () => queryClient.invalidateQueries({ queryKey: ['orders', id] }),
-  });
-}
-
 function useOrderStep<T>(id: number, path: string) {
   const queryClient = useQueryClient();
   return useMutation({

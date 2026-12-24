@@ -99,24 +99,6 @@ export class OrdersController {
     return { order: await this.care.callWarranty(user.id, parseId(id), body) };
   }
 
-  @Post(':id/quote/approve')
-  @HttpCode(200)
-  async approveQuote(
-    @CurrentUser() user: SessionUser,
-    @Param('id') id: string,
-  ): Promise<{ order: OrderDetail }> {
-    return { order: await this.orders.approveQuote(user.id, parseId(id)) };
-  }
-
-  @Post(':id/quote/decline')
-  @HttpCode(200)
-  async declineQuote(
-    @CurrentUser() user: SessionUser,
-    @Param('id') id: string,
-  ): Promise<{ order: OrderDetail }> {
-    return { order: await this.orders.declineQuote(user.id, parseId(id)) };
-  }
-
   @Get(':id/work-photos/:photoId')
   @Header('Cache-Control', 'private, max-age=3600')
   @Header('X-Content-Type-Options', 'nosniff')

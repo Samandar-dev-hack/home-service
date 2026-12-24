@@ -1,15 +1,17 @@
-import { OrderStatus, Prisma, PriceKind, QuoteStatus, ServiceCategory, TimeSlot } from '@prisma/client';
+import {
+  OrderStatus,
+  PaymentMethod,
+  Prisma,
+  PriceKind,
+  QuoteStatus,
+  ServiceCategory,
+  TimeSlot,
+} from '@prisma/client';
 import { PERSON_SELECT, livePhone } from '../common/person';
 import { FINAL_STATUSES, complaintAllowed, reviewOpen, warrantyUntil } from './order.rules';
 
-export const CANCELLABLE: readonly OrderStatus[] = ['NEW', 'ASSIGNED', 'ACCEPTED'];
-const PHONE_VISIBLE: readonly OrderStatus[] = [
-  'ACCEPTED',
-  'ON_THE_WAY',
-  'IN_PROGRESS',
-  'DONE_BY_MASTER',
-  'CONFIRMED',
-];
+export const CANCELLABLE: readonly OrderStatus[] = ['NEW', 'ACCEPTED'];
+const PHONE_VISIBLE: readonly OrderStatus[] = ['ACCEPTED', 'DONE_BY_MASTER', 'CONFIRMED'];
 
 export const WORK_PHOTOS_INCLUDE = {
   workPhotos: { orderBy: { id: 'asc' }, select: { id: true } },
@@ -25,7 +27,7 @@ export const ORDER_DETAIL_INCLUDE = {
   photos: { orderBy: { id: 'asc' }, select: { id: true } },
   ...WORK_PHOTOS_INCLUDE,
   ...AFTER_CARE_INCLUDE,
-  master: { select: { ...PERSON_SELECT, masterProfile: { select: { verifiedAt: true } } } },
+  master: { select: { ...PERSON_SELECT, masterProfile: { select: { verifiedAt: true, payoutCard: true } } } },
   complaints: { where: { kind: 'TEXT', resolvedAt: null }, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -78,6 +80,7 @@ export type OrderSummary = {
   addressText: string;
   createdAt: string;
   quote: QuoteView | null;
+  paymentMethod: PaymentMethod;
   warrantyOf: number | null;
 };
 
@@ -93,7 +96,7 @@ export type OrderDetail = OrderSummary & {
   warrantyOrderId: number | null;
   warrantyUntil: string | null;
   canCallWarranty: boolean;
-  master: { fullName: string; phone: string | null; verified: boolean } | null;
+  master: { fullName: string; phone: string | null; verified: boolean; payoutCard: string | null } | null;
   etaMinutes: number | null;
   etaSetAt: string | null;
   cancelReason: string | null;
@@ -124,6 +127,7 @@ export function toSummary(order: OrderRow): OrderSummary {
     addressText: order.addressText,
     createdAt: order.createdAt.toISOString(),
     quote: toQuote(order),
+    paymentMethod: order.paymentMethod,
     warrantyOf: order.warrantyOfId,
   };
 }
@@ -151,6 +155,10 @@ export function toDetail(order: OrderDetailRow, now = new Date()): OrderDetail {
           fullName: order.master.fullName,
           phone: showPhone ? livePhone(order.master) : null,
           verified: Boolean(order.master.masterProfile?.verifiedAt),
+          payoutCard:
+            showPhone && order.paymentMethod === 'CARD'
+              ? (order.master.masterProfile?.payoutCard ?? null)
+              : null,
         }
       : null,
     etaMinutes: order.etaMinutes,

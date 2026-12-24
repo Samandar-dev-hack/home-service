@@ -97,7 +97,7 @@ export const en: Dictionary = {
       what: [
         'We take your order and show it to technicians who work in your district',
         'We show the price of every service before you order',
-        'We show the job status in the app: accepted, on the way, done',
+        'We show the job status in the app: accepted, done, confirmed by you',
         'We handle warranty calls and complaints',
       ],
       whoTitle: 'Who does the work',
@@ -141,10 +141,10 @@ export const en: Dictionary = {
           title: 'A technician accepts',
           text: 'A vetted technician from your district takes the order. You see their name and phone.',
         },
-        { title: 'The technician comes', text: 'The app shows you when the technician is on the way.' },
+        { title: 'The technician comes', text: 'The technician comes in the 2-hour window you chose.' },
         {
           title: 'The price is agreed',
-          text: 'For services priced “from” and for “Something else”, the technician inspects on site and sends a quote. Once you approve it, the work starts. If you decline, you pay only the inspection fee.',
+          text: 'For services priced “from” and for “Something else”, the technician inspects on site, agrees the price with you and writes the final price in the app when finishing.',
         },
         {
           title: 'The job is done',
@@ -152,7 +152,7 @@ export const en: Dictionary = {
         },
         {
           title: 'You confirm and pay',
-          text: 'You confirm the job in the app and pay the technician in cash.',
+          text: 'You check the price, confirm the job in the app and pay the technician in cash or by transfer to their card.',
         },
         {
           title: 'You rate the job',
@@ -179,10 +179,10 @@ export const en: Dictionary = {
         "The price is the technician's labour. Materials are paid separately: the technician writes their cost in the report.",
       paymentTitle: 'Payment',
       payment:
-        'There is no online payment. When the job is done, you confirm it in the app and pay the technician in cash.',
+        'There is no online payment. In the order you choose how to pay: cash to the technician after the job or a transfer to the technician’s card. The card number appears in the app once the technician accepts the order.',
       cancelTitle: 'Cancelling',
       cancel:
-        'You can cancel the order in the app until the technician sets off. After that, contact an admin.',
+        'You can cancel the order in the app until the technician finishes the job. If there is a problem after that, file a complaint on the order page.',
     },
     masters: {
       title: 'For technicians',
@@ -201,8 +201,8 @@ export const en: Dictionary = {
       work: 'In the app you see new orders in your districts and take the ones that suit you. The address, time and service price are shown up front.',
       rulesTitle: 'Useful rules',
       rules: [
-        'Arrive within the chosen time window and mark in the app that you are on the way',
-        'For jobs priced “from” and for “Something else”, inspect on site, send a quote and start once the customer approves it',
+        'Arrive within the 2-hour window the customer chose',
+        'For jobs priced “from” and for “Something else”, agree the price with the customer before starting and write the final price when you press “I’m done”',
         'When the job is done, write a report: what was done and the cost of materials',
         'If a warranty call comes in, come back for free and fix it',
         'The customer can rate the job within 14 days of confirming it',
@@ -375,6 +375,8 @@ export const en: Dictionary = {
       note: 'Note (optional)',
       materials: 'Materials amount, UZS (optional)',
       materialsHint: 'The customer pays for materials separately',
+      finalPrice: 'Job price, sum',
+      finalPriceHint: 'The final price agreed with the customer. Materials are separate',
       eta: (n: string) => `Customer was told: ~${n} min`,
       waitingConfirm: 'Waiting for the customer to confirm the work',
       confirmed: 'The customer confirmed the work. Thank you!',
@@ -686,17 +688,17 @@ export const en: Dictionary = {
       time: {
         question: 'When does the technician come?',
         answer:
-          'In the order you pick “Soonest” or a day within a week and a 2-hour window — the technician comes in that window. Once the technician is on the way, the order page shows how many minutes until arrival.',
+          'In the order you pick “Soonest” or a day within a week and a 2-hour window — the technician comes in that window. Once the technician accepts the order, their name and phone appear on the order page.',
       },
       quote: {
         question: 'How is the price agreed for a bigger job?',
         answer:
-          'For services priced “from” and for “Something else”, the technician inspects on site and sends a quote for the labour. If you approve it, the technician starts. If you decline, the order is cancelled and only the inspection is paid. If you go ahead with the job, the inspection is not charged separately — you pay only the quoted amount.',
+          'For services priced “from” and for “Something else”, the technician inspects on site and agrees the labour price with you before starting. If you decide against the job, only the inspection is paid. When the job is done, the technician writes the final price in the app: you check and confirm it, and if you disagree, you file a complaint. If you go ahead with the job, the inspection is not charged separately — you pay only the agreed job price.',
       },
       payment: {
         question: 'How do I pay?',
         answer:
-          'There is no online payment. When the job is done, you confirm it in the app and pay the technician in cash. Materials are paid separately — the technician writes their amount in the report.',
+          'There is no online payment. You choose how to pay in the order: when the job is done, you confirm it in the app and pay the technician in cash or transfer the money to their card. Materials are paid separately — the technician writes their amount in the report.',
       },
       warranty: {
         question: 'Is there a warranty?',
@@ -730,7 +732,7 @@ export const en: Dictionary = {
     stepDone: 'done',
     feeTitle: (amount: string) => `A technician comes to inspect — ${amount} UZS`,
     feeNote:
-      'If you go ahead with the job, the inspection is not charged separately — you pay only the quoted amount.',
+      'If you go ahead with the job, the inspection is not charged separately — you pay only the agreed job price.',
     photoAlt: (n: string) => `Photo ${n}`,
     photoTooBig: 'A photo must be 5 MB or smaller',
     danger: 'If you smell burning or see sparks, switch off the breaker first',
@@ -843,6 +845,27 @@ export const en: Dictionary = {
     yangihayot: 'Yangihayot',
     yashnobod: 'Yashnobod',
     yunusobod: 'Yunusobod',
+  },
+  payment: {
+    title: 'Payment',
+    question: 'How will you pay?',
+    methods: {
+      CASH: 'Cash',
+      CARD: 'Card',
+    },
+    hints: {
+      CASH: 'Cash to the master after the job',
+      CARD: "Transfer to the master's card",
+    },
+    missing: 'Choose how you will pay',
+    cardTitle: "Master's card",
+    cardHint: 'After the job, transfer to this card with Click, Payme or your bank app',
+    cardAsk: 'The master will tell you the card number',
+    copy: 'Copy',
+    copied: 'Copied',
+    profileTitle: 'Payment card',
+    profileHint: 'Customers who pay by card will see this number. 16 digits',
+    saved: 'Saved',
   },
   quote: {
     title: 'Quote',
@@ -996,9 +1019,9 @@ export const en: Dictionary = {
           paragraphs: [
             'Account: first and last name, phone number, role (customer or master). The password is never stored as is — only a one-way bcrypt hash is kept.',
             'Addresses: your saved addresses (district, street, house) and, if you tap “Find my location”, the point on the map (coordinates).',
-            'Orders: service, address, visit time, contact phone, price, quote, materials amount, cancellation reason and status history.',
+            'Orders: service, address, visit time, contact phone, price, final job price, payment method, materials amount, cancellation reason and status history.',
             'Photos: work photos a master uploads; no document photo is taken when a master is registered — the passport number and photo are not stored, only a “checked” mark and its date.',
-            'Master application: trade, districts and an “about me” text. Ratings, comments and complaints.',
+            'Master application: trade, districts and an “about me” text; the payout card number if the master adds it. Ratings, comments and complaints.',
             'One sign-in cookie (hs_session) that keeps the session for up to 7 days. Your chosen language, colour and dark/light look are kept only on your device.',
             'Server technical logs: IP address and request time — for security and finding faults.',
           ],
@@ -1022,7 +1045,7 @@ export const en: Dictionary = {
           title: 'Who sees what',
           paragraphs: [
             'Until a master accepts an order, they see only the service, district, time, price and distance. The exact address, the map point and the phone become visible only after they accept it.',
-            'The customer sees the master’s name, and the master’s phone once the master accepts the order. Only an admin sees a master’s documents.',
+            'The customer sees the master’s name, and the master’s phone once the master accepts the order. A customer who chose to pay by card also sees the master’s card number once the order is accepted. Only an admin sees a master’s documents.',
             'Admins see all data to run the service, settle disputes and keep accounts. We give it to no one else, except where the law requires it.',
           ],
         },
@@ -1087,14 +1110,14 @@ export const en: Dictionary = {
           title: 'Price',
           paragraphs: [
             'The price of every service is shown before you order. For a fixed-price service you pay that amount.',
-            'For a “from…” price and for “Something else”, the master looks on site and sends a quote for the work. The work does not start until you approve it. If you decline, you pay only the inspection fee — 50 000 UZS; if the work is done, the inspection fee is taken off the work price.',
+            'For a “from…” price and for “Something else”, the master looks on site, agrees the work price with you before starting and writes the final price in the app when finishing. You check and confirm it, and if you disagree, you file a complaint. If you decide against the work, you pay only the inspection fee — 50 000 UZS; if the work is done, the inspection fee is taken off the work price.',
             'An urgent call adds +30% to the work price. Materials are paid separately and listed in the master’s report.',
           ],
         },
         {
           title: 'Payment',
           paragraphs: [
-            'There is no online payment. When the work is finished, you confirm it in the app and pay the master in cash. The platform takes no money from the customer.',
+            'There is no online payment. When the work is finished, you confirm it in the app and pay the master in cash or by transfer to their card. Either way the money goes to the master; the platform takes no money from the customer.',
           ],
         },
         {
@@ -1106,8 +1129,8 @@ export const en: Dictionary = {
         {
           title: 'Cancelling',
           paragraphs: [
-            'A customer can cancel an order for free, with a reason, until the master is on the way. After that, contact an admin to cancel.',
-            'A master can give up an order with a reason before setting off — it goes back to other masters. An admin can cancel an order with a reason.',
+            'A customer can cancel an order in the app, with a reason, until the master finishes the work. If there is a problem after that, file a complaint on the order page.',
+            'A master can give up an order with a reason until the work is finished — it goes back to other masters. When an admin assigns an order to a master, it counts as accepted at once. An admin can cancel an order with a reason.',
           ],
         },
         {
@@ -1220,17 +1243,13 @@ export const en: Dictionary = {
     ORDER_WRONG_STATUS: 'The order status has changed. Refresh the page',
     CATEGORY_INVALID: 'Choose at least one trade',
     DISTRICTS_INVALID: 'Choose at least one district',
-    ETA_INVALID: 'Choose how soon you will get there',
     RELEASE_REASON_REQUIRED: 'Write the reason for giving up',
     MATERIALS_INVALID: 'Enter the materials amount correctly',
+    CARD_INVALID: 'The card number must have 16 digits',
     MASTER_NOT_ELIGIBLE: 'This specialist cannot take this order',
     PRICE_INVALID: 'Invalid price',
-    QUOTE_INVALID:
-      'Invalid quote: amount from 1 000 to 50 000 000 in steps of 1 000, description 3–300 characters',
-    QUOTE_NOT_ALLOWED: 'A quote cannot be sent for this order',
-    QUOTE_REQUIRED: 'The customer must approve the quote first',
+    QUOTE_INVALID: 'Enter the job price: from 1 000 to 50 000 000, in steps of 1 000',
     WORK_PHOTO_LIMIT: 'At most 4 work photos',
-    QUOTE_NOT_PENDING: 'The quote is not waiting for an answer',
     REVIEW_INVALID: 'Give 1 to 5 stars and a comment of up to 300 characters',
     REVIEW_NOT_ALLOWED: 'Only confirmed work can be rated, within 14 days',
     REVIEW_EXISTS: 'This order is already rated',

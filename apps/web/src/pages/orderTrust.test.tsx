@@ -18,7 +18,7 @@ function plain(text: string | null | undefined): string {
 function done(overrides: Partial<OrderDetail> = {}): OrderDetail {
   return orderDetail({
     status: 'DONE_BY_MASTER',
-    master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true },
+    master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true, payoutCard: null },
     canCancel: false,
     canConfirm: true,
     materialsAmount: 25000,
@@ -63,7 +63,7 @@ describe('the verified badge of the master', () => {
       'GET /orders/9': {
         order: done({
           canConfirm: false,
-          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
+          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false, payoutCard: null },
         }),
       },
     });

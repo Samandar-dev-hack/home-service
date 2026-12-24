@@ -1,4 +1,12 @@
-import { OrderStatus, Prisma, PriceKind, Role, ServiceCategory, TimeSlot } from '@prisma/client';
+import {
+  OrderStatus,
+  PaymentMethod,
+  Prisma,
+  PriceKind,
+  Role,
+  ServiceCategory,
+  TimeSlot,
+} from '@prisma/client';
 import {
   AFTER_CARE_INCLUDE,
   QuoteView,
@@ -47,6 +55,7 @@ export type AdminOrderSummary = {
   customer: Person;
   master: Person | null;
   quote: QuoteView | null;
+  paymentMethod: PaymentMethod;
   warrantyOf: number | null;
 };
 
@@ -93,6 +102,7 @@ export function toAdminSummary(order: SummaryRow, now: Date): AdminOrderSummary 
     customer: toPerson(order.customer),
     master: order.master ? toPerson(order.master) : null,
     quote: toQuote(order),
+    paymentMethod: order.paymentMethod,
     warrantyOf: order.warrantyOfId,
   };
 }

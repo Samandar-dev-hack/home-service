@@ -34,7 +34,7 @@ import {
   windowText,
 } from '../orders/format';
 import { newClientKey, useCreateOrder } from '../orders/hooks';
-import type { CreateOrderInput } from '../orders/types';
+import { paymentMethods, type CreateOrderInput, type PaymentMethod } from '../orders/types';
 
 type When = 'ASAP' | number;
 
@@ -135,6 +135,8 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
   const me = useMe();
   const [phone, setPhone] = useState(() => (me.data ? formatPhone(me.data.phone) : ''));
   const [phoneMissing, setPhoneMissing] = useState(false);
+  const [payment, setPayment] = useState<PaymentMethod | null>(null);
+  const [paymentMissing, setPaymentMissing] = useState(false);
   const addresses = useAddresses();
   const districts = useDistricts();
   const create = useCreateOrder();
@@ -202,6 +204,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
       timeSlot: day === 'ASAP' ? 'ASAP' : 'SCHEDULED',
       clientKey,
       phone: phone.trim(),
+      paymentMethod: payment ?? 'CASH',
     };
     if (day !== 'ASAP' && startHour !== null) {
       input.visit = { date: tashkentDay(new Date(), day), startHour };
@@ -210,6 +213,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
     setTimeMissing(noTime);
     const noPhone = !phone.trim();
     setPhoneMissing(noPhone);
+    setPaymentMissing(payment === null);
     if (selected === 'new') {
       const issue = addressProblem(draft);
       setProblem(issue);
@@ -220,7 +224,7 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
     } else {
       input.addressId = selected;
     }
-    if (noPhone || noTime) {
+    if (noPhone || noTime || payment === null) {
       return;
     }
     create.reset();
@@ -464,6 +468,44 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
               )}
             </div>
           )}
+          <fieldset
+            className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
+            aria-describedby={paymentMissing ? `${ids}-payment-error` : undefined}
+          >
+            <legend className="mb-2 p-0 text-base font-semibold">{t.payment.question}</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {paymentMethods.map((method) => {
+                const chosen = payment === method;
+                return (
+                  <label
+                    key={method}
+                    className={`${chipBase} flex-col gap-0.5 rounded-[16px] px-3 py-2.5 text-center ${chipTone(chosen)}`}
+                  >
+                    <input
+                      type="radio"
+                      name={`${ids}-payment`}
+                      value={method}
+                      checked={chosen}
+                      onChange={() => {
+                        setPayment(method);
+                        setPaymentMissing(false);
+                      }}
+                      className="sr-only"
+                    />
+                    <span className="text-base font-semibold">{t.payment.methods[method]}</span>
+                    <span className="text-xs leading-snug font-normal opacity-80">
+                      {t.payment.hints[method]}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {paymentMissing && (
+              <p id={`${ids}-payment-error`} role="alert" className="m-0 text-sm font-medium text-error">
+                {t.payment.missing}
+              </p>
+            )}
+          </fieldset>
         </section>
         <aside
           aria-label={t.order.summary}

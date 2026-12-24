@@ -94,7 +94,7 @@ export const uz = {
       what: [
         "Buyurtmangizni qabul qilamiz va uni tumaningizda ishlaydigan ustaga ko'rsatamiz",
         "Har xizmat narxini buyurtmadan oldin ko'rsatamiz",
-        "Ish holatini ilovada ko'rsatib turamiz: usta qabul qildi, yo'lda, ish tugadi",
+        "Ish holatini ilovada ko'rsatib turamiz: usta qabul qildi, ish tugadi, siz tasdiqladingiz",
         "Kafolat chaqiruvi va shikoyatlarni ko'rib chiqamiz",
       ],
       whoTitle: 'Ishni kim bajaradi',
@@ -138,16 +138,19 @@ export const uz = {
           title: 'Usta qabul qiladi',
           text: "Tumaningizdagi tekshirilgan usta buyurtmani oladi. Uning ismi va telefoni sizga ko'rinadi.",
         },
-        { title: 'Usta keladi', text: "Usta yo'lga chiqqanini ilovada ko'rasiz." },
+        { title: 'Usta keladi', text: 'Usta siz tanlagan 2 soatlik oraliqda keladi.' },
         {
           title: 'Narx kelishiladi',
-          text: "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, smeta yuboradi. Tasdiqlasangiz, ish boshlanadi. Rad etsangiz, faqat ko'rik haqi to'lanadi.",
+          text: "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish narxini siz bilan kelishadi va ishni tugatganda yakuniy narxni ilovada yozadi.",
         },
         {
           title: 'Ish bajariladi',
           text: 'Usta ishni tugatib, hisobot yozadi: nima qilingani va material summasi.',
         },
-        { title: "Tasdiqlab to'laysiz", text: 'Ishni ilovada tasdiqlaysiz va pulni ustaga naqd berasiz.' },
+        {
+          title: "Tasdiqlab to'laysiz",
+          text: "Narxni tekshirib, ishni ilovada tasdiqlaysiz va ustaga naqd yoki kartasiga o'tkazib to'laysiz.",
+        },
         { title: 'Baho berasiz', text: '14 kun ichida ustani baholaysiz. Muammo qaytsa — 30 kun kafolat.' },
       ],
     },
@@ -169,10 +172,11 @@ export const uz = {
       material:
         "Narx — ustaning ish haqi. Material alohida to'lanadi: usta uning summasini hisobotida yozadi.",
       paymentTitle: "To'lov",
-      payment: "Onlayn to'lov yo'q. Ish tugagach, uni ilovada tasdiqlaysiz va pulni ustaga naqd berasiz.",
+      payment:
+        "Onlayn to'lov yo'q. Buyurtmada to'lov usulini tanlaysiz: ish tugagach ustaga naqd yoki ustaning kartasiga o'tkazma. Karta raqami usta qabul qilgach ilovada ko'rinadi.",
       cancelTitle: 'Bekor qilish',
       cancel:
-        "Usta yo'lga chiqquncha buyurtmani ilovada bekor qilishingiz mumkin. Undan keyin admin bilan bog'laning.",
+        "Usta ishni tugatguncha buyurtmani ilovada bekor qilishingiz mumkin. Undan keyin muammo bo'lsa, buyurtma sahifasida shikoyat yozing.",
     },
     masters: {
       title: 'Ustalar uchun',
@@ -191,8 +195,8 @@ export const uz = {
       work: "Ilovada o'z tumanlaringizdagi yangi buyurtmalarni ko'rasiz va mosini olasiz. Manzil, vaqt va xizmat narxi oldindan ko'rinadi.",
       rulesTitle: 'Foydali qoidalar',
       rules: [
-        "Tanlangan vaqt oralig'ida keling va yo'lga chiqqaningizni ilovada belgilang",
-        "«…dan» narxli ishda va «Boshqa muammo»da joyida ko'rib, smeta yuboring va mijoz tasdiqlagach boshlang",
+        'Mijoz tanlagan 2 soatlik oraliqda keling',
+        '«…dan» narxli ishda va «Boshqa muammo»da narxni ishdan oldin mijoz bilan kelishing va «Tugatdim»ni bosganda yakuniy narxni yozing',
         'Ish tugagach hisobot yozing: nima qilingani va material summasi',
         'Kafolat chaqiruvi kelsa, bepul qaytib keling va tuzating',
         'Mijoz ish tasdiqlangach 14 kun ichida baho berishi mumkin',
@@ -365,6 +369,8 @@ export const uz = {
       note: 'Izoh (ixtiyoriy)',
       materials: "Material summasi, so'm (ixtiyoriy)",
       materialsHint: "Mijoz material uchun alohida to'laydi",
+      finalPrice: "Ish narxi, so'm",
+      finalPriceHint: 'Mijoz bilan kelishilgan yakuniy ish narxi. Material alohida',
       eta: (n: string) => `Mijozga aytilgan vaqt: ~${n} daqiqa`,
       waitingConfirm: 'Mijoz ishni tasdiqlashi kutilmoqda',
       confirmed: 'Mijoz ishni tasdiqladi. Rahmat!',
@@ -674,17 +680,17 @@ export const uz = {
       time: {
         question: 'Usta qachon keladi?',
         answer:
-          "Buyurtmada «Tezroq»ni yoki bir hafta ichidagi kunni va 2 soatlik oraliqni tanlaysiz — usta shu oraliqda keladi. Usta yo'lga chiqqanda, necha daqiqada yetib kelishini buyurtma sahifasida ko'rasiz.",
+          "Buyurtmada «Tezroq»ni yoki bir hafta ichidagi kunni va 2 soatlik oraliqni tanlaysiz — usta shu oraliqda keladi. Usta buyurtmani qabul qilgach, uning ismi va telefoni buyurtma sahifasida ko'rinadi.",
       },
       quote: {
         question: 'Katta ishda narx qanday kelishiladi?',
         answer:
-          "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish haqini smeta qilib yuboradi. Tasdiqlasangiz, usta ishni boshlaydi. Rad etsangiz, buyurtma bekor qilinadi va faqat ko'rik haqi to'lanadi. Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
+          "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish narxini siz bilan ishdan oldin kelishadi. Ishdan voz kechsangiz, faqat ko'rik haqi to'lanadi. Ish tugagach, usta yakuniy narxni ilovada yozadi: siz uni tekshirib tasdiqlaysiz, rozi bo'lmasangiz shikoyat yozasiz. Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat kelishilgan ish narxini to'laysiz.",
       },
       payment: {
         question: "Pulni qanday to'layman?",
         answer:
-          "Onlayn to'lov yo'q. Ish tugagach, uni ilovada tasdiqlaysiz va pulni ustaga naqd berasiz. Material uchun alohida to'laysiz — usta uning summasini hisobotida yozadi.",
+          "Onlayn to'lov yo'q. To'lov usulini buyurtmada tanlaysiz: ish tugagach, uni ilovada tasdiqlaysiz va pulni ustaga naqd berasiz yoki uning kartasiga o'tkazasiz. Material uchun alohida to'laysiz — usta uning summasini hisobotida yozadi.",
       },
       warranty: {
         question: 'Kafolat bormi?',
@@ -717,7 +723,7 @@ export const uz = {
     },
     stepDone: 'tayyor',
     feeTitle: (amount: string) => `Usta kelib ko'radi — ${amount} so'm`,
-    feeNote: "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
+    feeNote: "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat kelishilgan ish narxini to'laysiz.",
     photoAlt: (n: string) => `${n}-rasm`,
     photoTooBig: "Rasm 5 MB dan katta bo'lmasin",
     danger: "Hid yoki uchqun bo'lsa — avval avtomatni o'chiring",
@@ -830,6 +836,27 @@ export const uz = {
     yangihayot: 'Yangihayot',
     yashnobod: 'Yashnobod',
     yunusobod: 'Yunusobod',
+  },
+  payment: {
+    title: "To'lov",
+    question: "Qanday to'laysiz?",
+    methods: {
+      CASH: 'Naqd',
+      CARD: 'Karta',
+    },
+    hints: {
+      CASH: 'Ish tugagach ustaga naqd',
+      CARD: "Ustaning kartasiga o'tkazma",
+    },
+    missing: "To'lov usulini tanlang",
+    cardTitle: 'Ustaning kartasi',
+    cardHint: "Ish tugagach shu kartaga Click, Payme yoki bank ilovasi orqali o'tkazing",
+    cardAsk: 'Karta raqamini usta aytadi',
+    copy: 'Nusxalash',
+    copied: 'Nusxalandi',
+    profileTitle: "To'lov kartasi",
+    profileHint: "Karta bilan to'laydigan mijozlarga shu raqam ko'rsatiladi. 16 ta raqam",
+    saved: 'Saqlandi',
   },
   quote: {
     title: 'Smeta',
@@ -983,9 +1010,9 @@ export const uz = {
           paragraphs: [
             "Hisob: ism va familiya, telefon raqam, rol (mijoz yoki usta). Parol ochiq holda saqlanmaydi — faqat undan qaytarib bo'lmaydigan bcrypt xeshi saqlanadi.",
             "Manzillar: saqlagan manzillaringiz (tuman, ko'cha, uy) va «Joylashuvimni aniqlash»ni bossangiz — xaritadagi nuqta (koordinatalar).",
-            'Buyurtmalar: xizmat, manzil, kelish vaqti, aloqa telefoni, narx, smeta, material summasi, bekor qilish sababi va holatlar tarixi.',
+            "Buyurtmalar: xizmat, manzil, kelish vaqti, aloqa telefoni, narx, yakuniy ish narxi, to'lov usuli, material summasi, bekor qilish sababi va holatlar tarixi.",
             "Rasmlar: usta yuklagan ish rasmlari; ustani ro'yxatga olishda hujjat rasmi olinmaydi — pasport raqami va surati saqlanmaydi, faqat «tekshirildi» belgisi va sanasi.",
-            "Usta arizasi: bo'lim, ishlaydigan tumanlar va o'zi haqida matn. Baho, izoh va shikoyatlar.",
+            "Usta arizasi: bo'lim, ishlaydigan tumanlar va o'zi haqida matn; usta kiritsa — to'lov kartasi raqami. Baho, izoh va shikoyatlar.",
             "Kirish uchun bitta cookie (hs_session) — sessiyani 7 kungacha saqlaydi. Tanlangan til, rang va tun/kun ko'rinishi faqat qurilmangizda saqlanadi.",
             "Server texnik jurnallari: IP manzil va so'rov vaqti — xavfsizlik va nosozliklarni topish uchun.",
           ],
@@ -1009,7 +1036,7 @@ export const uz = {
           title: "Kim nimani ko'radi",
           paragraphs: [
             "Usta buyurtmani qabul qilguncha faqat xizmat, tuman, vaqt, narx va masofani ko'radi. Aniq manzil, xaritadagi nuqta va telefon unga faqat buyurtmani qabul qilgandan keyin ko'rinadi.",
-            "Mijoz ustaning ismini ko'radi, telefonini esa usta buyurtmani qabul qilgach. Usta hujjatlarini faqat admin ko'radi.",
+            "Mijoz ustaning ismini ko'radi, telefonini esa usta buyurtmani qabul qilgach. Karta bilan to'lashni tanlagan mijozga ustaning karta raqami ham qabul qilingach ko'rinadi. Usta hujjatlarini faqat admin ko'radi.",
             "Adminlar xizmatni boshqarish, nizolar va hisob-kitob uchun hamma ma'lumotni ko'radi. Boshqa hech kimga bermaymiz — qonun talab qilgan holatlar bundan mustasno.",
           ],
         },
@@ -1074,14 +1101,14 @@ export const uz = {
           title: 'Narx',
           paragraphs: [
             "Har xizmat narxi buyurtmadan oldin ko'rinadi. Aniq narxli xizmatda shu summani to'laysiz.",
-            "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish haqini smeta qilib yuboradi. Tasdiqlamaguningizcha ish boshlanmaydi. Rad etsangiz, faqat ko'rik haqi — 50 000 so'm to'lanadi; ish bajarilsa, ko'rik haqi ish narxidan ayiriladi.",
+            "«…dan» narxli xizmatda va «Boshqa muammo»da usta joyida ko'rib, ish narxini siz bilan ishdan oldin kelishadi va ishni tugatganda yakuniy narxni ilovada yozadi. Siz uni tekshirib tasdiqlaysiz, rozi bo'lmasangiz shikoyat yozasiz. Ishdan voz kechsangiz, faqat ko'rik haqi — 50 000 so'm to'lanadi; ish bajarilsa, ko'rik haqi ish narxidan ayiriladi.",
             "Shoshilinch chaqiruvda ish haqiga +30% qo'shiladi. Material alohida to'lanadi va usta hisobotida yoziladi.",
           ],
         },
         {
           title: "To'lov",
           paragraphs: [
-            "Onlayn to'lov yo'q. Ish tugagach, uni ilovada tasdiqlaysiz va pulni ustaga naqd berasiz. Platforma mijozdan pul olmaydi.",
+            "Onlayn to'lov yo'q. Ish tugagach, uni ilovada tasdiqlaysiz va pulni ustaga naqd berasiz yoki uning kartasiga o'tkazasiz. Ikkala holatda ham pul ustaga tushadi, platforma mijozdan pul olmaydi.",
           ],
         },
         {
@@ -1093,8 +1120,8 @@ export const uz = {
         {
           title: 'Bekor qilish',
           paragraphs: [
-            "Mijoz buyurtmani usta yo'lga chiqquncha sabab yozib bepul bekor qila oladi. Usta yo'lga chiqqandan keyin bekor qilish uchun admin bilan bog'laning.",
-            "Usta yo'lga chiqquncha buyurtmadan sabab bilan voz kechishi mumkin — buyurtma boshqa ustalarga qaytadi. Admin buyurtmani sabab bilan bekor qilishi mumkin.",
+            "Mijoz buyurtmani usta ishni tugatguncha sabab yozib ilovada bekor qila oladi. Undan keyin muammo bo'lsa, buyurtma sahifasida shikoyat yozing.",
+            'Usta ishni tugatguncha buyurtmadan sabab bilan voz kechishi mumkin — buyurtma boshqa ustalarga qaytadi. Admin buyurtmani ustaga belgilasa, u darhol qabul qilingan hisoblanadi. Admin buyurtmani sabab bilan bekor qilishi mumkin.',
           ],
         },
         {
@@ -1207,16 +1234,13 @@ export const uz = {
     ORDER_WRONG_STATUS: "Buyurtma holati o'zgargan. Sahifani yangilang",
     CATEGORY_INVALID: "Kamida bitta bo'limni tanlang",
     DISTRICTS_INVALID: 'Kamida bitta tumanni tanlang',
-    ETA_INVALID: 'Necha daqiqada yetib borishingizni tanlang',
     RELEASE_REASON_REQUIRED: 'Voz kechish sababini yozing',
     MATERIALS_INVALID: "Material summasini to'g'ri yozing",
+    CARD_INVALID: "Karta raqami 16 ta raqamdan iborat bo'lishi kerak",
     MASTER_NOT_ELIGIBLE: 'Bu usta bu buyurtmani ololmaydi',
     PRICE_INVALID: "Narx noto'g'ri",
-    QUOTE_INVALID: "Smeta noto'g'ri: narx 1 000 dan 50 000 000 gacha, 1 000 ga karrali, tavsif 3–300 belgi",
-    QUOTE_NOT_ALLOWED: "Bu buyurtmaga smeta yuborib bo'lmaydi",
-    QUOTE_REQUIRED: 'Avval mijoz smetani tasdiqlashi kerak',
+    QUOTE_INVALID: 'Ish narxini yozing: 1 000 dan 50 000 000 gacha, 1 000 ga karrali',
     WORK_PHOTO_LIMIT: "Ko'pi bilan 4 ta ish rasmi",
-    QUOTE_NOT_PENDING: 'Smeta kutilayotgan holatda emas',
     REVIEW_INVALID: "Bahoni 1 dan 5 gacha yulduz bilan qo'ying, izoh 300 belgigacha",
     REVIEW_NOT_ALLOWED: "Baho faqat tasdiqlangan ishga 14 kun ichida qo'yiladi",
     REVIEW_EXISTS: "Bu buyurtmaga baho qo'yilgan",

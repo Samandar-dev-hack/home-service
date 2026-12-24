@@ -9,10 +9,6 @@ let fetchMock: Mock;
 
 const user = userEvent.setup();
 
-function minutesAgo(minutes: number): string {
-  return new Date(Date.now() - minutes * 60_000).toISOString();
-}
-
 function events(...statuses: OrderDetail['status'][]): OrderDetail['events'] {
   return statuses.map((status) => ({ status, createdAt: '2026-12-16T09:05:00.000Z' }));
 }
@@ -26,7 +22,7 @@ describe('my orders', () => {
     mockApi(fetchMock, {
       'GET /orders': {
         orders: [
-          orderDetail({ id: 9, status: 'ON_THE_WAY', urgent: true, surcharge: 18000, total: 78000 }),
+          orderDetail({ id: 9, status: 'ACCEPTED', urgent: true, surcharge: 18000, total: 78000 }),
           orderDetail({
             id: 7,
             serviceKey: 'santexnikaLeak',
@@ -44,7 +40,7 @@ describe('my orders', () => {
     expect(document.title).toBe('Buyurtmalarim · Home Service');
     const first = await screen.findByRole('link', { name: /Rozetka yoki kalit almashtirish/ });
     expect(first).toHaveAttribute('href', '/mijoz/buyurtmalar/9');
-    expect(first).toHaveTextContent("Usta yo'lda");
+    expect(first).toHaveTextContent('Usta qabul qildi');
     expect(first).toHaveTextContent('Shoshilinch');
     expect(first).toHaveTextContent('16-dek, 2026');
     expect(first.textContent?.replace(/ /g, ' ')).toContain("78 000 so'm");
@@ -76,8 +72,8 @@ describe('order status page', () => {
       'GET /orders/9': {
         order: orderDetail({
           status: 'ACCEPTED',
-          events: events('NEW', 'ASSIGNED', 'ACCEPTED'),
-          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
+          events: events('NEW', 'ACCEPTED'),
+          master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false, payoutCard: null },
         }),
       },
     });
@@ -86,42 +82,20 @@ describe('order status page', () => {
     const steps = within(screen.getByRole('list', { name: 'Holat tarixi' })).getAllByRole('listitem');
     expect(steps.map((step) => step.textContent?.replace(/\d\d:\d\d/, ''))).toEqual([
       'Yangi, tayyor',
-      'Usta belgilandi, tayyor',
       'Usta qabul qildi',
-      "Usta yo'lda",
-      'Ish bajarilmoqda',
       'Usta tugatdi',
       'Tasdiqlandi',
     ]);
-    expect(steps[2]).toHaveAttribute('aria-current', 'step');
+    expect(steps[1]).toHaveAttribute('aria-current', 'step');
     expect(screen.getByText('Jasur Karimov')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: "Ustaga qo'ng'iroq qilish" })).toHaveAttribute(
       'href',
       'tel:+998901112233',
     );
-  });
-
-  it('counts down the arrival time while the master is on the way', async () => {
-    mockApi(fetchMock, {
-      'GET /orders/9': {
-        order: orderDetail({
-          status: 'ON_THE_WAY',
-          events: events('NEW', 'ASSIGNED', 'ACCEPTED', 'ON_THE_WAY'),
-          master: { fullName: 'Jasur Karimov', phone: null, verified: false },
-          etaMinutes: 25,
-          etaSetAt: minutesAgo(5),
-          canCancel: false,
-        }),
-      },
-    });
-    renderAt('/mijoz/buyurtmalar/9');
-    const eta = await screen.findByRole('status', { name: "Usta yo'lda" });
-    expect(eta).toHaveTextContent('~20 daqiqa');
-    expect(screen.queryByRole('link', { name: "Ustaga qo'ng'iroq qilish" })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Buyurtmani bekor qilish' })).not.toBeInTheDocument();
-    expect(
-      screen.getByText("Usta yo'lga chiqqan. Bekor qilish uchun admin bilan bog'laning"),
-    ).toBeInTheDocument();
+    expect(screen.queryByText('Ustaning kartasi')).not.toBeInTheDocument();
+    expect(screen.queryByText('Karta raqamini usta aytadi')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: "Usta yo'lda" })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Buyurtmani bekor qilish' })).toBeInTheDocument();
   });
 
   it('shows the price, address, problem and photos', async () => {
@@ -228,7 +202,7 @@ describe('order status page', () => {
     renderAt('/mijoz/buyurtmalar/9');
     await screen.findByRole('heading', { name: 'Buyurtma №9', level: 1 });
     expect(ORDER_REFRESH_MS).toBe(20_000);
-    status = 'ASSIGNED';
+    status = 'ACCEPTED';
     await act(async () => {
       await vi.advanceTimersByTimeAsync(ORDER_REFRESH_MS);
     });
@@ -249,8 +223,8 @@ describe('confirming the finished work', () => {
   it('shows the materials and the note of the master and confirms the work', async () => {
     const done = orderDetail({
       status: 'DONE_BY_MASTER',
-      events: events('NEW', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER'),
-      master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false },
+      events: events('NEW', 'ACCEPTED', 'DONE_BY_MASTER'),
+      master: { fullName: 'Jasur Karimov', phone: '+998901112233', verified: false, payoutCard: null },
       canCancel: false,
       canConfirm: true,
       materialsAmount: 25000,
@@ -288,7 +262,7 @@ describe('confirming the finished work', () => {
 
   it('has no confirm button before the master finishes', async () => {
     mockApi(fetchMock, {
-      'GET /orders/9': { order: orderDetail({ status: 'IN_PROGRESS', canCancel: false }) },
+      'GET /orders/9': { order: orderDetail({ status: 'ACCEPTED' }) },
     });
     renderAt('/mijoz/buyurtmalar/9');
     await screen.findByRole('heading', { name: 'Buyurtma №9', level: 1 });
@@ -354,123 +328,9 @@ describe('when the master comes', () => {
   });
 });
 
-describe('the quote for the customer', () => {
+describe('work photos for the customer', () => {
   beforeEach(() => {
     fetchMock = stubFetch();
-  });
-
-  const sent: OrderDetail['quote'] = {
-    amount: 320000,
-    note: 'Yangi liniya, 12 metr',
-    status: 'SENT',
-    sentAt: '2026-12-16T10:00:00.000Z',
-  };
-
-  const waiting = (overrides: Partial<OrderDetail> = {}) =>
-    orderDetail({
-      status: 'ON_THE_WAY',
-      serviceKey: 'elektrLine',
-      priceKind: 'FROM',
-      baseAmount: 150000,
-      surcharge: 45000,
-      total: 195000,
-      urgent: true,
-      timeSlot: 'ASAP',
-      canCancel: false,
-      events: events('NEW', 'ACCEPTED', 'ON_THE_WAY'),
-      quote: sent,
-      ...overrides,
-    });
-
-  it('shows the quote with the urgent 30% and approves it', async () => {
-    const approved = waiting({
-      baseAmount: 320000,
-      surcharge: 96000,
-      total: 416000,
-      quote: { ...sent, status: 'APPROVED' },
-    });
-    mockApi(fetchMock, {
-      'GET /orders/9': { order: waiting() },
-      'POST /orders/9/quote/approve': () => json(200, { order: approved }),
-    });
-    renderAt('/mijoz/buyurtmalar/9');
-    const card = await screen.findByRole('region', { name: 'Usta smeta yubordi' });
-    const text = card.textContent?.replace(/ /g, ' ');
-    expect(text).toContain('Yangi liniya, 12 metr');
-    expect(text).toContain("320 000 so'm");
-    expect(text).toContain("+96 000 so'm");
-    expect(text).toContain("416 000 so'm");
-    await user.click(within(card).getByRole('button', { name: 'Tasdiqlash' }));
-    expect(await screen.findByText('Smeta tasdiqlandi. Usta ishni boshlaydi')).toBeInTheDocument();
-    expect(calls(fetchMock, 'POST', '/orders/9/quote/approve')).toHaveLength(1);
-    expect(screen.queryByRole('region', { name: 'Usta smeta yubordi' })).not.toBeInTheDocument();
-    const price = screen.getByRole('region', { name: 'Narx' }).textContent?.replace(/ /g, ' ');
-    expect(price).toContain("Jami416 000 so'm");
-    expect(price).not.toContain('dan');
-  });
-
-  it('declines the quote after a warning that only the inspection is paid', async () => {
-    const declined = waiting({
-      status: 'CANCELLED',
-      baseAmount: 50000,
-      surcharge: 15000,
-      total: 65000,
-      cancelReason: 'Smeta rad etildi',
-      events: events('NEW', 'ACCEPTED', 'ON_THE_WAY', 'CANCELLED'),
-      quote: { ...sent, status: 'DECLINED' },
-    });
-    mockApi(fetchMock, {
-      'GET /orders/9': { order: waiting() },
-      'POST /orders/9/quote/decline': () => json(200, { order: declined }),
-    });
-    renderAt('/mijoz/buyurtmalar/9');
-    const card = await screen.findByRole('region', { name: 'Usta smeta yubordi' });
-    const open = within(card).getByRole('button', { name: 'Rad etish' });
-    await user.click(open);
-    const dialog = screen.getByRole('dialog', { name: 'Smetani rad etasizmi?' });
-    expect(dialog.textContent?.replace(/ /g, ' ')).toContain("ko'rik haqi 65 000 so'm");
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(open).toHaveFocus();
-    expect(calls(fetchMock, 'POST', '/orders/9/quote/decline')).toHaveLength(0);
-    await user.click(open);
-    await user.click(
-      within(screen.getByRole('dialog', { name: 'Smetani rad etasizmi?' })).getByRole('button', {
-        name: 'Ha, rad etaman',
-      }),
-    );
-    expect(await screen.findByText('Sabab: Smeta rad etildi')).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(calls(fetchMock, 'POST', '/orders/9/quote/decline')).toHaveLength(1);
-    const price = screen.getByRole('region', { name: 'Narx' }).textContent?.replace(/ /g, ' ');
-    expect(price).toContain("Jami65 000 so'm");
-  });
-
-  it('shows the error when the quote is no longer waiting', async () => {
-    mockApi(fetchMock, {
-      'GET /orders/9': { order: waiting() },
-      'POST /orders/9/quote/approve': () =>
-        json(409, { code: 'QUOTE_NOT_PENDING', message: 'Smeta kutilayotgan holatda emas' }),
-    });
-    renderAt('/mijoz/buyurtmalar/9');
-    const card = await screen.findByRole('region', { name: 'Usta smeta yubordi' });
-    await user.click(within(card).getByRole('button', { name: 'Tasdiqlash' }));
-    expect(await within(card).findByRole('alert')).toHaveTextContent('Smeta kutilayotgan holatda emas');
-  });
-
-  it('shows a quote that arrives while the page is open', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    let order = waiting({ quote: null });
-    mockApi(fetchMock, { 'GET /orders/9': () => json(200, { order }) });
-    renderAt('/mijoz/buyurtmalar/9');
-    await screen.findByRole('heading', { name: 'Buyurtma №9', level: 1 });
-    expect(screen.queryByRole('region', { name: 'Usta smeta yubordi' })).not.toBeInTheDocument();
-    order = waiting();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(ORDER_REFRESH_MS);
-    });
-    expect(await screen.findByRole('region', { name: 'Usta smeta yubordi' })).toBeInTheDocument();
-    vi.useRealTimers();
   });
 
   it('shows the work photos of the master', async () => {
@@ -490,5 +350,76 @@ describe('the quote for the customer', () => {
       '/api/orders/9/work-photos/3',
     );
     expect(screen.queryByLabelText(/Rasm qo'shish/)).not.toBeInTheDocument();
+  });
+});
+
+describe('paying the master by card', () => {
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  const jasur = (payoutCard: string | null, phone: string | null = '+998901112233') => ({
+    fullName: 'Jasur Karimov',
+    phone,
+    verified: false,
+    payoutCard,
+  });
+
+  it("shows the master's card in groups of four and copies it", async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': {
+        order: orderDetail({
+          status: 'ACCEPTED',
+          paymentMethod: 'CARD',
+          events: events('NEW', 'ACCEPTED'),
+          master: jasur('8600123456789012'),
+        }),
+      },
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    expect(await screen.findByText('Ustaning kartasi')).toBeInTheDocument();
+    expect(screen.getByText('8600 1234 5678 9012')).toBeInTheDocument();
+    expect(
+      screen.getByText("Ish tugagach shu kartaga Click, Payme yoki bank ilovasi orqali o'tkazing"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Nusxalash' }));
+    expect(await screen.findByRole('button', { name: 'Nusxalandi' })).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe('8600123456789012');
+  });
+
+  it('says the master will tell the card when none is saved', async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': {
+        order: orderDetail({ status: 'ACCEPTED', paymentMethod: 'CARD', master: jasur(null) }),
+      },
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    expect(await screen.findByText('Karta raqamini usta aytadi')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nusxalash' })).not.toBeInTheDocument();
+  });
+
+  it('shows no card for cash or while the master phone is hidden', async () => {
+    mockApi(fetchMock, {
+      'GET /orders/9': {
+        order: orderDetail({ status: 'ACCEPTED', master: jasur('8600123456789012') }),
+      },
+      'GET /orders/8': {
+        order: orderDetail({
+          id: 8,
+          status: 'ACCEPTED',
+          paymentMethod: 'CARD',
+          master: jasur('8600123456789012', null),
+        }),
+      },
+    });
+    renderAt('/mijoz/buyurtmalar/9');
+    await screen.findByText('Jasur Karimov');
+    expect(screen.queryByText('Ustaning kartasi')).not.toBeInTheDocument();
+    expect(screen.queryByText('8600 1234 5678 9012')).not.toBeInTheDocument();
+    cleanup();
+    renderAt('/mijoz/buyurtmalar/8');
+    await screen.findByText('Jasur Karimov');
+    expect(screen.queryByText('Ustaning kartasi')).not.toBeInTheDocument();
+    expect(screen.queryByText('Karta raqamini usta aytadi')).not.toBeInTheDocument();
   });
 });

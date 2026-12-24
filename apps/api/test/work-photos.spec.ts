@@ -36,7 +36,7 @@ describe('work photos', () => {
     return account;
   }
 
-  async function inProgress(master: Account, customer: Account): Promise<number> {
+  async function takenOrder(master: Account, customer: Account): Promise<number> {
     keySeq += 1;
     const placed = await customer.agent.post('/api/orders').send({
       serviceKey: 'elektrSocket',
@@ -47,10 +47,8 @@ describe('work photos', () => {
       address: { districtId: chilonzor, street: 'Bunyodkor', house: '12' },
     });
     const orderId = placed.body.order.id as number;
-    await master.agent.post(`/api/master/orders/${orderId}/take`);
-    await master.agent.post(`/api/master/orders/${orderId}/on-the-way`).send({ etaMinutes: 20 });
-    const started = await master.agent.post(`/api/master/orders/${orderId}/start`);
-    if (started.status !== 200) throw new Error(`start failed: ${started.status}`);
+    const taken = await master.agent.post(`/api/master/orders/${orderId}/take`);
+    if (taken.status !== 200) throw new Error(`take failed: ${taken.status}`);
     return orderId;
   }
 
@@ -84,10 +82,10 @@ describe('work photos', () => {
     await prisma.$disconnect();
   });
 
-  it('stores up to 4 work photos while the work is in progress and lists them on every view', async () => {
+  it('stores up to 4 work photos while the order is accepted and lists them on every view', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(masterA);
-    const orderId = await inProgress(master, customer);
+    const orderId = await takenOrder(master, customer);
     const ids: number[] = [];
     for (const [body, type] of [
       [JPEG, 'image/jpeg'],
@@ -116,17 +114,17 @@ describe('work photos', () => {
   it('keeps the limit when work photos arrive at the same time', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(masterA);
-    const orderId = await inProgress(master, customer);
+    const orderId = await takenOrder(master, customer);
     const results = await Promise.all(Array.from({ length: 6 }, () => upload(master.agent, orderId, JPEG)));
     expect(results.filter((res) => res.status === 201)).toHaveLength(4);
     expect(await prisma.orderWorkPhoto.count({ where: { orderId } })).toBe(4);
   });
 
-  it('refuses work photos before the work starts and after it is done', async () => {
+  it('refuses work photos once the work is done or the order is cancelled', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(masterA);
-    const orderId = await inProgress(master, customer);
-    for (const status of ['ON_THE_WAY', 'DONE_BY_MASTER', 'CANCELLED'] as const) {
+    const orderId = await takenOrder(master, customer);
+    for (const status of ['DONE_BY_MASTER', 'CONFIRMED', 'CANCELLED'] as const) {
       await prisma.order.update({ where: { id: orderId }, data: { status } });
       const res = await upload(master.agent, orderId, JPEG);
       expect(res.status).toBe(409);
@@ -138,7 +136,7 @@ describe('work photos', () => {
   it('accepts only JPEG, PNG or WEBP content', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(masterA);
-    const orderId = await inProgress(master, customer);
+    const orderId = await takenOrder(master, customer);
     const res = await upload(master.agent, orderId, Buffer.from('not an image at all'), 'image/jpeg');
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ code: 'PHOTO_INVALID', message: 'Faqat JPG, PNG yoki WEBP rasm yuklang' });
@@ -148,7 +146,7 @@ describe('work photos', () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(masterA);
     const other = await approvedMaster(masterB);
-    const orderId = await inProgress(master, customer);
+    const orderId = await takenOrder(master, customer);
     expect((await upload(other.agent, orderId, JPEG)).status).toBe(404);
     expect((await upload(customer.agent, orderId, JPEG)).status).toBe(403);
     expect((await upload(master.agent, 'abc', JPEG)).status).toBe(404);
@@ -165,7 +163,7 @@ describe('work photos', () => {
     const stranger = await signedIn(server, customerB);
     const master = await approvedMaster(masterA);
     const other = await approvedMaster(masterB);
-    const orderId = await inProgress(master, customer);
+    const orderId = await takenOrder(master, customer);
     const photoId = (await upload(master.agent, orderId, PNG, 'image/png')).body.photo.id as number;
     const masterUrl = `/api/master/orders/${orderId}/photos/${photoId}`;
     const customerUrl = `/api/orders/${orderId}/work-photos/${photoId}`;

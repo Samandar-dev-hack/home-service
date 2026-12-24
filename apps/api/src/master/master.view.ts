@@ -1,4 +1,12 @@
-import { MasterStatus, OrderStatus, Prisma, PriceKind, ServiceCategory, TimeSlot } from '@prisma/client';
+import {
+  MasterStatus,
+  OrderStatus,
+  PaymentMethod,
+  Prisma,
+  PriceKind,
+  ServiceCategory,
+  TimeSlot,
+} from '@prisma/client';
 import {
   AFTER_CARE_INCLUDE,
   QuoteView,
@@ -50,7 +58,7 @@ export type MasterProfileView = {
   rating: Rating;
 };
 
-export type OwnProfileView = MasterProfileView & { debt: MasterDebt };
+export type OwnProfileView = MasterProfileView & { debt: MasterDebt; payoutCard: string | null };
 
 export type Rating = { average: number | null; count: number };
 
@@ -113,6 +121,7 @@ export type MasterOrder = MasterOrderSummary & {
   photos: Array<{ id: number }>;
   workPhotos: Array<{ id: number }>;
   quote: QuoteView | null;
+  paymentMethod: PaymentMethod;
   review: ReviewView | null;
   warrantyOrderId: number | null;
   events: Array<{ status: OrderStatus; createdAt: string }>;
@@ -187,7 +196,7 @@ export function toMasterSummary(order: OrderRow): MasterOrderSummary {
 }
 
 export function toMasterOrder(order: MasterOrderRow): MasterOrder {
-  const hidden = order.status === 'CANCELLED' || order.status === 'ASSIGNED';
+  const hidden = order.status === 'CANCELLED';
   return {
     ...toMasterSummary(order),
     priceKind: order.priceKind,
@@ -205,6 +214,7 @@ export function toMasterOrder(order: MasterOrderRow): MasterOrder {
     photos: order.photos.map((photo) => ({ id: photo.id })),
     workPhotos: order.workPhotos.map((photo) => ({ id: photo.id })),
     quote: toQuote(order),
+    paymentMethod: order.paymentMethod,
     review: toReview(order),
     warrantyOrderId: latestWarrantyId(order),
     events: order.events.map((event) => ({ status: event.status, createdAt: event.createdAt.toISOString() })),

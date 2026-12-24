@@ -1,7 +1,7 @@
 import type { MasterStatus } from '../auth/types';
 import type { CategorySlug } from '../catalog/categories';
 import type { PriceKind } from '../catalog/pricing';
-import type { OrderQuote, OrderReview, OrderStatus, TimeSlot } from '../orders/types';
+import type { OrderQuote, OrderReview, OrderStatus, PaymentMethod, TimeSlot } from '../orders/types';
 
 export type Rating = { average: number | null; count: number };
 
@@ -16,11 +16,13 @@ export type MasterProfile = {
   appliedAt: string | null;
   rating: Rating;
   debt: MasterDebt;
+  payoutCard: string | null;
 };
 
 export type MasterProfileInput = {
   districtIds: number[];
   about: string;
+  payoutCard?: string | null;
 };
 
 export type AvailableOrder = {
@@ -65,6 +67,7 @@ export type MasterOrder = MasterOrderSummary & {
   photos: Array<{ id: number }>;
   workPhotos: Array<{ id: number }>;
   quote: OrderQuote | null;
+  paymentMethod: PaymentMethod;
   review: OrderReview | null;
   warrantyOrderId: number | null;
   events: Array<{ status: OrderStatus; createdAt: string }>;
@@ -92,15 +95,8 @@ export type Earnings = {
 
 export type Position = { latitude: number; longitude: number };
 
-export type FinishInput = { note?: string; materialsAmount?: number };
-
-export type QuoteInput = { amount: number; note: string };
+export type FinishInput = { note?: string; materialsAmount?: number; amount?: number };
 
 export type MasterAction =
-  | { action: 'accept' }
-  | { action: 'decline'; body: { reason?: string } }
-  | { action: 'on-the-way'; body: { etaMinutes: number } }
-  | { action: 'quote'; body: QuoteInput }
-  | { action: 'start' }
   | { action: 'finish'; body: FinishInput }
   | { action: 'release'; body: { reason: string } };

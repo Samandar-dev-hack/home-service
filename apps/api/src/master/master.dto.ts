@@ -14,8 +14,6 @@ import { MasterErrorCode, masterError } from './master.errors';
 export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika'];
 const DISTRICTS_MAX = 12;
 const ABOUT_MAX = 500;
-const ETA_MIN = 5;
-const ETA_MAX = 180;
 const NOTE_MAX = 500;
 const MATERIALS_MAX = 100_000_000;
 const REASON_MIN = 3;
@@ -23,13 +21,10 @@ const REASON_MAX = 300;
 const QUOTE_MIN = 1_000;
 const QUOTE_MAX = 50_000_000;
 const QUOTE_STEP = 1_000;
-const QUOTE_NOTE_MIN = 3;
-const QUOTE_NOTE_MAX = 300;
 
-export type ProfileInput = { districtIds: number[]; about: string };
+export type ProfileInput = { districtIds: number[]; about: string; payoutCard?: string | null };
 export type Location = { latitude: number; longitude: number } | null;
-export type FinishInput = { note: string | null; materialsAmount: number | null };
-export type QuoteInput = { amount: number; note: string };
+export type FinishInput = { note: string | null; materialsAmount: number | null; amount: number | null };
 
 function isCategory(value: unknown): value is ServiceCategory {
   return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
@@ -59,9 +54,22 @@ export function parseAbout(value: unknown): string {
   return trimmed;
 }
 
+function parsePayoutCard(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  if (!isText(value)) throw masterError('CARD_INVALID');
+  const digits = value.replace(/[\s-]/g, '');
+  if (!/^\d{16}$/.test(digits)) throw masterError('CARD_INVALID');
+  return digits;
+}
+
 export function parseProfile(body: unknown): ProfileInput {
   const raw = asRecord(body);
-  return { districtIds: parseDistrictIds(raw.districtIds), about: parseAbout(raw.about) };
+  return {
+    districtIds: parseDistrictIds(raw.districtIds),
+    about: parseAbout(raw.about),
+    payoutCard: parsePayoutCard(raw.payoutCard),
+  };
 }
 
 function isBlank(value: unknown): boolean {
@@ -74,14 +82,6 @@ export function parseLocation(lat: unknown, lon: unknown): Location {
     latitude: parseQueryCoordinate(lat, LATITUDE_MAX),
     longitude: parseQueryCoordinate(lon, LONGITUDE_MAX),
   };
-}
-
-export function parseEta(body: unknown): number {
-  const eta = asRecord(body).etaMinutes;
-  if (typeof eta !== 'number' || !Number.isInteger(eta) || eta < ETA_MIN || eta > ETA_MAX) {
-    throw masterError('ETA_INVALID');
-  }
-  return eta;
 }
 
 function parseNote(value: unknown): string | null {
@@ -100,18 +100,27 @@ function parseMaterials(value: unknown): number | null {
   return value;
 }
 
-export function parseFinish(body: unknown): FinishInput {
-  const raw = asRecord(body);
-  return { note: parseNote(raw.note), materialsAmount: parseMaterials(raw.materialsAmount) };
+function parseFinalAmount(value: unknown): number | null {
+  if (!isPresent(value)) return null;
+  if (
+    typeof value !== 'number' ||
+    !Number.isInteger(value) ||
+    value < QUOTE_MIN ||
+    value > QUOTE_MAX ||
+    value % QUOTE_STEP !== 0
+  ) {
+    throw masterError('QUOTE_INVALID');
+  }
+  return value;
 }
 
-export function parseDeclineReason(body: unknown): string | null {
-  const reason = asRecord(body).reason;
-  if (!isPresent(reason)) return null;
-  if (!isText(reason)) throw httpError('BAD_REQUEST');
-  const trimmed = reason.trim();
-  if (trimmed.length > REASON_MAX) throw httpError('BAD_REQUEST');
-  return trimmed === '' ? null : trimmed;
+export function parseFinish(body: unknown): FinishInput {
+  const raw = asRecord(body);
+  return {
+    note: parseNote(raw.note),
+    materialsAmount: parseMaterials(raw.materialsAmount),
+    amount: parseFinalAmount(raw.amount),
+  };
 }
 
 function parseReason(body: unknown, code: MasterErrorCode): string {
@@ -127,21 +136,4 @@ export function parseReleaseReason(body: unknown): string {
 
 export function parseSuspendReason(body: unknown): string {
   return parseReason(body, 'REASON_INVALID');
-}
-
-export function parseQuote(body: unknown): QuoteInput {
-  const raw = asRecord(body);
-  const amount = raw.amount;
-  if (
-    typeof amount !== 'number' ||
-    !Number.isInteger(amount) ||
-    amount < QUOTE_MIN ||
-    amount > QUOTE_MAX ||
-    amount % QUOTE_STEP !== 0
-  ) {
-    throw masterError('QUOTE_INVALID');
-  }
-  const note = isText(raw.note) ? raw.note.trim() : '';
-  if (note.length < QUOTE_NOTE_MIN || note.length > QUOTE_NOTE_MAX) throw masterError('QUOTE_INVALID');
-  return { amount, note };
 }

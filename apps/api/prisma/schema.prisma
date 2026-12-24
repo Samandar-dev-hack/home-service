@@ -49,6 +49,7 @@ model MasterProfile {
   verifiedAt    DateTime?
   suspendedAt   DateTime?
   suspendReason String?
+  payoutCard    String?
   createdAt     DateTime          @default(now())
   districts     MasterDistrict[]
   documents     MasterDocument[]
@@ -103,6 +104,11 @@ enum OrderStatus {
   DONE_BY_MASTER
   CONFIRMED
   CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
 }
 
 enum QuoteStatus {
@@ -190,6 +196,7 @@ model Order {
   platformFee     Int?
   feePaidAt       DateTime?
   paidAmount      Int?
+  paymentMethod   PaymentMethod    @default(CASH)
   warrantyOfId    Int?
   warrantyOf      Order?           @relation("Warranty", fields: [warrantyOfId], references: [id], onDelete: SetNull)
   warrantyOrders  Order[]          @relation("Warranty")

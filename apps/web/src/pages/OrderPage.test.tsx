@@ -34,6 +34,10 @@ async function placeStep() {
   expect(await screen.findByRole('heading', { name: 'Manzil va vaqt', level: 2 })).toBeInTheDocument();
 }
 
+async function pay(method: 'Naqd' | 'Karta' = 'Naqd') {
+  await user.click(screen.getByRole('radio', { name: new RegExp(`^${method}`) }));
+}
+
 describe('order page', () => {
   beforeEach(() => {
     fetchMock = stubFetch();
@@ -63,6 +67,13 @@ describe('order page', () => {
     expect(screen.queryByRole('button', { name: 'Davom etish' })).not.toBeInTheDocument();
     expect(screen.getByText("Hid yoki uchqun bo'lsa — avval avtomatni o'chiring")).toBeInTheDocument();
     expect(screen.getByLabelText('Telefon raqam')).toHaveValue('+998 90 123 45 67');
+    const payment = screen.getByRole('group', { name: "Qanday to'laysiz?" });
+    const methods = within(payment).getAllByRole('radio');
+    expect(methods.map((radio) => radio.getAttribute('value'))).toEqual(['CASH', 'CARD']);
+    expect(methods[0]).toHaveAccessibleName(/^Naqd/);
+    expect(methods[1]).toHaveAccessibleName(/^Karta/);
+    expect(methods[0]).not.toBeChecked();
+    expect(methods[1]).not.toBeChecked();
   });
 
   it('does not show the electric warning for a plumber', async () => {
@@ -81,7 +92,7 @@ describe('order page', () => {
     );
     expect(
       screen.getByText(
-        "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
+        "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat kelishilgan ish narxini to'laysiz.",
       ),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('switch', { name: /Shoshilinch \(\+30%\)/ }));
@@ -166,6 +177,7 @@ describe('order page', () => {
     const router = renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
     await placeStep();
     await screen.findByRole('radio', { name: /Bunyodkor/ });
+    await pay();
     await user.click(screen.getByRole('radio', { name: 'Ertaga, Juma, 18-dek' }));
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     const alert = screen.getByRole('alert');
@@ -192,6 +204,35 @@ describe('order page', () => {
     const body = bodyOf(calls(fetchMock, 'POST', '/orders')[0]) as Record<string, unknown>;
     expect(body.timeSlot).toBe('SCHEDULED');
     expect(body.visit).toEqual({ date: '2026-12-18', startHour: 8 });
+    expect(body.paymentMethod).toBe('CASH');
+  });
+
+  it('asks how the customer pays and sends nothing until a method is picked', async () => {
+    const order = orderDetail({ id: 17, paymentMethod: 'CARD' });
+    mockApi(fetchMock, {
+      'GET /addresses': { addresses: [savedAddress] },
+      'POST /orders': () => json(201, { order }),
+      'GET /orders/17': { order },
+    });
+    const router = renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
+    await placeStep();
+    expect(await screen.findByRole('radio', { name: /Bunyodkor/ })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent("To'lov usulini tanlang");
+    expect(screen.getByRole('group', { name: "Qanday to'laysiz?" })).toHaveAttribute(
+      'aria-describedby',
+      alert.id,
+    );
+    expect(calls(fetchMock, 'POST', '/orders')).toHaveLength(0);
+    await pay('Karta');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Karta/ })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/17'));
+    expect((bodyOf(calls(fetchMock, 'POST', '/orders')[0]) as { paymentMethod: string }).paymentMethod).toBe(
+      'CARD',
+    );
   });
 
   it('orders to a saved address without a description and opens the status page', async () => {
@@ -214,6 +255,7 @@ describe('order page', () => {
     expect(summary.textContent?.replace(/ /g, ' ')).toContain("Jami60 000 so'm");
     expect(summary).toHaveTextContent("Material alohida to'lanadi");
 
+    await pay('Karta');
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/9'));
 
@@ -226,6 +268,7 @@ describe('order page', () => {
       visit: { date: '2026-12-17', startHour: 16 },
       addressId: 4,
       phone: '+998 90 123 45 67',
+      paymentMethod: 'CARD',
       clientKey: expect.any(String),
     });
     expect(String(body.clientKey).length).toBeGreaterThanOrEqual(8);
@@ -253,6 +296,7 @@ describe('order page', () => {
     expect(summary).toContain("Shoshilinch ustama (+30%)+18 000 so'm");
     expect(summary).toContain("Jami78 000 so'm");
 
+    await pay();
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Tumanni tanlang');
     await user.selectOptions(screen.getByLabelText('Tuman'), 'Chilonzor');
@@ -275,6 +319,7 @@ describe('order page', () => {
       urgent: true,
       timeSlot: 'ASAP',
       phone: '+998 90 123 45 67',
+      paymentMethod: 'CASH',
       address: { districtId: 2, street: 'Bunyodkor', house: '12', save: true },
       clientKey: expect.any(String),
     });
@@ -297,6 +342,7 @@ describe('order page', () => {
     expect(screen.getByLabelText('Uy raqami')).toHaveFocus();
     await user.type(screen.getByLabelText('Uy raqami'), '7A');
     await user.click(screen.getByRole('checkbox', { name: 'Manzilni saqlash' }));
+    await pay();
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/mijoz/buyurtmalar/14'));
     expect((bodyOf(calls(fetchMock, 'POST', '/orders')[0]) as { address: unknown }).address).toEqual({
@@ -326,6 +372,7 @@ describe('order page', () => {
     const router = renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
     await placeStep();
     await screen.findByRole('radio', { name: /Bunyodkor/ });
+    await pay();
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("Internet yo'q. Ulanib, qayta urinib ko'ring");
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
@@ -350,6 +397,7 @@ describe('order page', () => {
     const router = renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
     await placeStep();
     await screen.findByRole('radio', { name: /Bunyodkor/ });
+    await pay();
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     const busy = await screen.findByRole('button', { name: 'Yuborilmoqda…' });
     expect(busy).toBeDisabled();
@@ -372,6 +420,7 @@ describe('order page', () => {
     const phone = screen.getByLabelText('Telefon raqam');
     expect(phone).toHaveAttribute('type', 'tel');
     expect(phone).toHaveAttribute('autocomplete', 'tel');
+    await pay();
     await user.clear(phone);
     await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
     expect(screen.getByRole('alert')).toHaveTextContent("Telefon raqam noto'g'ri");

@@ -13,6 +13,7 @@ import { MasterSummary } from '../components/MasterSummary';
 import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
 import { useMasterProfile } from '../master/hooks';
+import { PayoutCardForm } from '../components/PayoutCardForm';
 import { formatPhone, initialsOf } from '../orders/format';
 import { AccentPicker } from '../components/AccentPicker';
 import { RatingLine } from '../components/Stars';
@@ -97,6 +98,7 @@ export default function MasterProfilePage() {
               {t.master.area.edit}
             </Link>
           </section>
+          {profile.data.status === 'APPROVED' && <PayoutCardForm profile={profile.data} />}
         </>
       )}
 

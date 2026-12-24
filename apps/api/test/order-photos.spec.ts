@@ -204,10 +204,10 @@ describe('order photos', () => {
     expect(await prisma.orderPhoto.count()).toBe(0);
   });
 
-  it('refuses photos once the master is on the way or the order is closed', async () => {
+  it('refuses photos once the master has finished or the order is closed', async () => {
     const { agent } = await signedIn(server, customerA);
     const orderId = await place(agent);
-    for (const status of ['ON_THE_WAY', 'IN_PROGRESS', 'CANCELLED'] as const) {
+    for (const status of ['DONE_BY_MASTER', 'CONFIRMED', 'CANCELLED'] as const) {
       await prisma.order.update({ where: { id: orderId }, data: { status } });
       const res = await upload(agent, orderId, JPEG);
       expect(res.status).toBe(409);
@@ -219,10 +219,9 @@ describe('order photos', () => {
   it('still takes the remaining photos when a master took the order during the upload', async () => {
     const { agent } = await signedIn(server, customerA);
     const orderId = await place(agent);
-    for (const status of ['ASSIGNED', 'ACCEPTED'] as const) {
-      await prisma.order.update({ where: { id: orderId }, data: { status } });
-      expect((await upload(agent, orderId, JPEG)).status).toBe(201);
-    }
+    await prisma.order.update({ where: { id: orderId }, data: { status: 'ACCEPTED' } });
+    expect((await upload(agent, orderId, JPEG)).status).toBe(201);
+    expect((await upload(agent, orderId, JPEG)).status).toBe(201);
     expect(await prisma.orderPhoto.count()).toBe(2);
   });
 

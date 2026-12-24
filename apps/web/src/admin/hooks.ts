@@ -5,7 +5,7 @@ import type { CategorySlug } from '../catalog/categories';
 import type { PriceKind } from '../catalog/pricing';
 import { ORDER_REFRESH_MS } from '../orders/hooks';
 import type { Rating } from '../master/types';
-import type { OrderQuote, OrderReview, OrderStatus, TimeSlot } from '../orders/types';
+import type { OrderQuote, OrderReview, OrderStatus, PaymentMethod, TimeSlot } from '../orders/types';
 
 export type Overview = {
   customers: number;
@@ -37,6 +37,7 @@ export type AdminOrderSummary = {
   customer: Person;
   master: Person | null;
   quote: OrderQuote | null;
+  paymentMethod: PaymentMethod;
   warrantyOf: number | null;
 };
 

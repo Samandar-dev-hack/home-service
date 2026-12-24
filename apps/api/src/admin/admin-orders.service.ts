@@ -135,10 +135,10 @@ export class AdminOrdersService {
       if (active >= MAX_ACTIVE) throw masterError('MASTER_BUSY');
       const { count } = await tx.order.updateMany({
         where: { id, status: 'NEW', masterId: null },
-        data: { status: 'ASSIGNED', masterId, etaMinutes: null, etaSetAt: null },
+        data: { status: 'ACCEPTED', masterId, etaMinutes: null, etaSetAt: null },
       });
       if (count === 0) throw masterError('ORDER_TAKEN');
-      await tx.orderEvent.create({ data: { orderId: id, status: 'ASSIGNED', actorId: adminId } });
+      await tx.orderEvent.create({ data: { orderId: id, status: 'ACCEPTED', actorId: adminId } });
     });
     return this.detail(id);
   }

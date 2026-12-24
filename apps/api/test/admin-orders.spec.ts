@@ -28,6 +28,7 @@ const SUMMARY_KEYS = [
   'districtId',
   'id',
   'master',
+  'paymentMethod',
   'priceKind',
   'quote',
   'serviceKey',
@@ -55,6 +56,7 @@ const MASTER_ORDER_KEYS = [
   'longitude',
   'masterNote',
   'materialsAmount',
+  'paymentMethod',
   'photos',
   'priceKind',
   'quote',
@@ -212,6 +214,7 @@ describe('admin orders', () => {
         customer: { id: customer.id, fullName: customerA.fullName, phone: customerA.phone },
         master: null,
         quote: null,
+        paymentMethod: 'CASH',
         warrantyOf: null,
       });
       expect(res.body.orders[2].waitingMinutes).toBe(5);
@@ -303,9 +306,12 @@ describe('admin orders', () => {
     it('shows the full order with the history and who acted', async () => {
       const customer = await signedIn(server, customerA);
       const master = await approvedMaster(masterA);
-      const orderId = await place(customer.agent, {}, { latitude: 41.28, longitude: 69.2 });
+      const orderId = await place(
+        customer.agent,
+        { paymentMethod: 'CARD' },
+        { latitude: 41.28, longitude: 69.2 },
+      );
       await master.agent.post(`/api/master/orders/${orderId}/take`);
-      await master.agent.post(`/api/master/orders/${orderId}/on-the-way`).send({ etaMinutes: 20 });
       const { agent } = await adminAgent();
       const res = await agent.get(`/api/admin/orders/${orderId}`);
       expect(res.status).toBe(200);
@@ -313,7 +319,7 @@ describe('admin orders', () => {
         id: orderId,
         serviceKey: 'elektrSocket',
         category: 'elektr',
-        status: 'ON_THE_WAY',
+        status: 'ACCEPTED',
         urgent: false,
         timeSlot: 'TODAY',
         visitStart: null,
@@ -337,8 +343,9 @@ describe('admin orders', () => {
         paidAmount: null,
         masterNote: null,
         cancelReason: null,
-        etaMinutes: 20,
+        etaMinutes: null,
         quote: null,
+        paymentMethod: 'CARD',
         warrantyOf: null,
         review: null,
         warrantyOrderId: null,
@@ -346,7 +353,6 @@ describe('admin orders', () => {
         events: [
           { status: 'NEW', createdAt: expect.any(String), note: null, actorRole: 'CUSTOMER' },
           { status: 'ACCEPTED', createdAt: expect.any(String), note: null, actorRole: 'MASTER' },
-          { status: 'ON_THE_WAY', createdAt: expect.any(String), note: null, actorRole: 'MASTER' },
         ],
       });
       for (const bad of ['999999', 'abc', '0']) {
@@ -399,7 +405,7 @@ describe('admin orders', () => {
       expect(res.status).toBe(200);
       expect(res.body.order).toMatchObject({
         id: orderId,
-        status: 'ASSIGNED',
+        status: 'ACCEPTED',
         waitingMinutes: null,
         master: { id: master.id, fullName: masterA.fullName, phone: masterA.phone },
       });
@@ -407,29 +413,27 @@ describe('admin orders', () => {
         res.body.order.events.map((e: { status: string; actorRole: string }) => [e.status, e.actorRole]),
       ).toEqual([
         ['NEW', 'CUSTOMER'],
-        ['ASSIGNED', 'ADMIN'],
+        ['ACCEPTED', 'ADMIN'],
       ]);
-      const event = await prisma.orderEvent.findFirstOrThrow({ where: { orderId, status: 'ASSIGNED' } });
+      const event = await prisma.orderEvent.findFirstOrThrow({ where: { orderId, status: 'ACCEPTED' } });
       expect(event.actorId).toBe(admin.id);
+      expect(await prisma.orderEvent.count({ where: { orderId, status: 'ASSIGNED' } })).toBe(0);
       const list = await master.agent.get('/api/master/orders');
       expect(list.body.orders.map((o: { id: number; status: string }) => [o.id, o.status])).toEqual([
-        [orderId, 'ASSIGNED'],
+        [orderId, 'ACCEPTED'],
       ]);
       const detail = await master.agent.get(`/api/master/orders/${orderId}`);
       expect(detail.status).toBe(200);
-      expect(detail.body.order.status).toBe('ASSIGNED');
-      expect(detail.body.order).toMatchObject({ addressText: null, latitude: null, longitude: null });
-      expect(detail.body.order.customer.phone).toBeNull();
+      expect(detail.body.order.status).toBe('ACCEPTED');
+      expect(detail.body.order.addressText).toContain('Bunyodkor');
+      expect(detail.body.order.customer.phone).toBe(customerA.phone);
       const available = await master.agent.get('/api/master/orders/available');
       expect(available.body.orders).toEqual([]);
       const seen = await customer.agent.get(`/api/orders/${orderId}`);
       expect(seen.body.order).toMatchObject({
-        status: 'ASSIGNED',
-        master: { fullName: masterA.fullName, phone: null },
+        status: 'ACCEPTED',
+        master: { fullName: masterA.fullName, phone: masterA.phone, verified: false, payoutCard: null },
       });
-      const accepted = await master.agent.post(`/api/master/orders/${orderId}/accept`);
-      expect(accepted.body.order.addressText).toContain('Bunyodkor');
-      expect(accepted.body.order.customer.phone).not.toBeNull();
     });
 
     it('refuses a master who is not approved, of another category or district, or not a master', async () => {
@@ -507,102 +511,81 @@ describe('admin orders', () => {
       ]);
       expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
       expect(results.find((r) => r.status === 409)?.body).toMatchObject({ code: 'ORDER_TAKEN' });
-      expect(await prisma.orderEvent.count({ where: { orderId, status: 'ASSIGNED' } })).toBe(1);
-      const takeAfter = await b.agent.post(`/api/master/orders/${orderId}/take`);
-      expect(takeAfter.status).toBe(409);
+      expect(await prisma.orderEvent.count({ where: { orderId, status: 'ACCEPTED' } })).toBe(1);
+      const winner = results[0].status === 200 ? a : b;
+      const loser = winner === a ? b : a;
+      expect((await winner.agent.post(`/api/master/orders/${orderId}/take`)).status).toBe(200);
+      expect((await loser.agent.post(`/api/master/orders/${orderId}/take`)).status).toBe(409);
     });
   });
 
-  describe('master answers an assignment', () => {
-    it('accepts an assigned order and gets the same order as after taking', async () => {
+  describe('master after an assignment', () => {
+    it('finishes an assigned order without answering it, and the old answer routes are gone', async () => {
       const customer = await signedIn(server, customerA);
       const master = await approvedMaster(masterA);
       const other = await approvedMaster(masterB);
       const orderId = await place(customer.agent);
       const admin = await adminAgent();
       await admin.agent.post(`/api/admin/orders/${orderId}/assign`).send({ masterId: master.id });
-      const foreign = await other.agent.post(`/api/master/orders/${orderId}/accept`);
-      expect(foreign.status).toBe(409);
-      expect(foreign.body).toEqual({
-        code: 'ORDER_WRONG_STATUS',
-        message: "Buyurtma holati o'zgargan. Sahifani yangilang",
-      });
-      const res = await master.agent.post(`/api/master/orders/${orderId}/accept`);
+      for (const route of ['accept', 'decline', 'on-the-way', 'quote', 'start']) {
+        const res = await master.agent.post(`/api/master/orders/${orderId}/${route}`).send({});
+        expect({ route, status: res.status }).toEqual({ route, status: 404 });
+      }
+      for (const route of ['quote/approve', 'quote/decline']) {
+        const res = await customer.agent.post(`/api/orders/${orderId}/${route}`).send({});
+        expect({ route, status: res.status }).toEqual({ route, status: 404 });
+      }
+      const foreign = await other.agent.post(`/api/master/orders/${orderId}/finish`).send({});
+      expect(foreign.status).toBe(404);
+      const res = await master.agent.post(`/api/master/orders/${orderId}/finish`).send({});
       expect(res.status).toBe(200);
       expect(Object.keys(res.body.order).sort()).toEqual(MASTER_ORDER_KEYS);
       expect(res.body.order).toMatchObject({
         id: orderId,
-        status: 'ACCEPTED',
+        status: 'DONE_BY_MASTER',
         customer: { fullName: customerA.fullName, phone: customerA.phone },
       });
       expect(res.body.order.events.map((e: { status: string }) => e.status)).toEqual([
         'NEW',
-        'ASSIGNED',
         'ACCEPTED',
+        'DONE_BY_MASTER',
       ]);
-      const event = await prisma.orderEvent.findFirstOrThrow({ where: { orderId, status: 'ACCEPTED' } });
-      expect(event.actorId).toBe(master.id);
-      const again = await master.agent.post(`/api/master/orders/${orderId}/accept`);
-      expect(again.status).toBe(409);
-      expect(again.body).toMatchObject({ code: 'ORDER_WRONG_STATUS' });
-      const decline = await master.agent.post(`/api/master/orders/${orderId}/decline`).send({});
-      expect(decline.status).toBe(409);
-      expect(decline.body).toMatchObject({ code: 'ORDER_WRONG_STATUS' });
-      const seen = await customer.agent.get(`/api/orders/${orderId}`);
-      expect(seen.body.order.master).toEqual({
-        fullName: masterA.fullName,
-        phone: masterA.phone,
-        verified: false,
+      const event = await prisma.orderEvent.findFirstOrThrow({
+        where: { orderId, status: 'DONE_BY_MASTER' },
       });
+      expect(event.actorId).toBe(master.id);
     });
 
-    it('declines an assigned order back to new, with or without a reason', async () => {
+    it('releases an assigned order back to new with a reason', async () => {
       const customer = await signedIn(server, customerA);
       const master = await approvedMaster(masterA);
       const admin = await adminAgent();
-      const withReason = await place(customer.agent);
-      const withoutReason = await place(customer.agent);
-      for (const id of [withReason, withoutReason]) {
-        await admin.agent.post(`/api/admin/orders/${id}/assign`).send({ masterId: master.id });
-      }
-      const tooLong = await master.agent
-        .post(`/api/master/orders/${withReason}/decline`)
-        .send({ reason: 'x'.repeat(301) });
-      expect(tooLong.status).toBe(400);
-      expect(tooLong.body).toMatchObject({ code: 'BAD_REQUEST' });
-      const notText = await master.agent.post(`/api/master/orders/${withReason}/decline`).send({ reason: 5 });
-      expect(notText.status).toBe(400);
+      const orderId = await place(customer.agent);
+      await admin.agent.post(`/api/admin/orders/${orderId}/assign`).send({ masterId: master.id });
+      const noReason = await master.agent.post(`/api/master/orders/${orderId}/release`).send({});
+      expect(noReason.status).toBe(400);
+      expect(noReason.body).toMatchObject({ code: 'RELEASE_REASON_REQUIRED' });
       const res = await master.agent
-        .post(`/api/master/orders/${withReason}/decline`)
+        .post(`/api/master/orders/${orderId}/release`)
         .send({ reason: '  Uzoqda  ' });
       expect(res.status).toBe(204);
-      const blank = await master.agent
-        .post(`/api/master/orders/${withoutReason}/decline`)
-        .send({ reason: '   ' });
-      expect(blank.status).toBe(204);
-      for (const [id, note] of [
-        [withReason, 'Uzoqda'],
-        [withoutReason, null],
-      ] as const) {
-        const order = await prisma.order.findUniqueOrThrow({ where: { id } });
-        expect(order).toMatchObject({ status: 'NEW', masterId: null });
-        const events = await prisma.orderEvent.findMany({ where: { orderId: id }, orderBy: { id: 'asc' } });
-        expect(events.map((e) => [e.status, e.note, e.actorId])).toEqual([
-          ['NEW', null, customer.id],
-          ['ASSIGNED', null, admin.id],
-          ['NEW', note, master.id],
-        ]);
-      }
-      expect((await master.agent.get(`/api/master/orders/${withReason}`)).status).toBe(404);
+      const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
+      expect(order).toMatchObject({ status: 'NEW', masterId: null });
+      const events = await prisma.orderEvent.findMany({ where: { orderId }, orderBy: { id: 'asc' } });
+      expect(events.map((e) => [e.status, e.note, e.actorId])).toEqual([
+        ['NEW', null, customer.id],
+        ['ACCEPTED', null, admin.id],
+        ['NEW', 'Uzoqda', master.id],
+      ]);
+      expect((await master.agent.get(`/api/master/orders/${orderId}`)).status).toBe(404);
       const available = await master.agent.get('/api/master/orders/available');
-      expect(available.body.orders.map((o: { id: number }) => o.id).sort()).toEqual(
-        [withReason, withoutReason].sort(),
-      );
-      const candidates = await admin.agent.get(`/api/admin/orders/${withReason}/candidates`);
+      expect(available.body.orders.map((o: { id: number }) => o.id)).toEqual([orderId]);
+      const candidates = await admin.agent.get(`/api/admin/orders/${orderId}/candidates`);
       expect(candidates.body.masters.map((m: { id: number }) => m.id)).toEqual([master.id]);
-      const after = await master.agent.post(`/api/master/orders/${withReason}/decline`);
-      expect(after.status).toBe(409);
-      expect(after.body).toMatchObject({ code: 'ORDER_WRONG_STATUS' });
+      const after = await master.agent
+        .post(`/api/master/orders/${orderId}/release`)
+        .send({ reason: 'Yana voz' });
+      expect(after.status).toBe(404);
     });
   });
 
@@ -616,8 +599,6 @@ describe('admin orders', () => {
         expect((await master.agent.post(`/api/master/orders/${id}/take`)).status).toBe(200);
         ids.push(id);
       }
-      await master.agent.post(`/api/master/orders/${ids[0]}/on-the-way`).send({ etaMinutes: 15 });
-      await master.agent.post(`/api/master/orders/${ids[0]}/start`);
       const next = await place(customer.agent);
       expect((await master.agent.post(`/api/master/orders/${next}/take`)).body).toMatchObject({
         code: 'MASTER_BUSY',
@@ -655,14 +636,7 @@ describe('admin orders', () => {
     it('cancels from any open status but not a confirmed or cancelled order', async () => {
       const customer = await signedIn(server, customerA);
       const admin = await adminAgent();
-      for (const status of [
-        'NEW',
-        'ASSIGNED',
-        'ACCEPTED',
-        'ON_THE_WAY',
-        'IN_PROGRESS',
-        'DONE_BY_MASTER',
-      ] as const) {
+      for (const status of ['NEW', 'ACCEPTED', 'DONE_BY_MASTER'] as const) {
         const id = await place(customer.agent);
         await prisma.order.update({ where: { id }, data: { status } });
         const res = await admin.agent

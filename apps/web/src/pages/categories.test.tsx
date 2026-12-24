@@ -112,7 +112,7 @@ describe('customer categories', () => {
     expect(screen.getByText("Narx — ustaning ish haqi. Material alohida to'lanadi.")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
+        "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat kelishilgan ish narxini to'laysiz.",
       ),
     ).toBeInTheDocument();
   });

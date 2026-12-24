@@ -80,42 +80,6 @@ export class MasterController {
     return { order: await this.orders.take(user.id, parseId(id)) };
   }
 
-  @Post('orders/:id/accept')
-  @HttpCode(200)
-  async accept(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<{ order: MasterOrder }> {
-    return { order: await this.orders.accept(user.id, parseId(id)) };
-  }
-
-  @Post('orders/:id/decline')
-  @HttpCode(204)
-  async decline(
-    @CurrentUser() user: SessionUser,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ): Promise<void> {
-    await this.orders.decline(user.id, parseId(id), body);
-  }
-
-  @Post('orders/:id/on-the-way')
-  @HttpCode(200)
-  async onTheWay(
-    @CurrentUser() user: SessionUser,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ): Promise<{ order: MasterOrder }> {
-    return { order: await this.orders.onTheWay(user.id, parseId(id), body) };
-  }
-
-  @Post('orders/:id/quote')
-  @HttpCode(200)
-  async quote(
-    @CurrentUser() user: SessionUser,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ): Promise<{ order: MasterOrder }> {
-    return { order: await this.orders.quote(user.id, parseId(id), body) };
-  }
-
   @Post('orders/:id/photos')
   async addWorkPhoto(
     @CurrentUser() user: SessionUser,
@@ -135,12 +99,6 @@ export class MasterController {
   ): Promise<StreamableFile> {
     const { mime, data } = await this.workPhotos.read({ masterId: user.id }, parseId(id), parseId(photoId));
     return new StreamableFile(data, { type: mime });
-  }
-
-  @Post('orders/:id/start')
-  @HttpCode(200)
-  async start(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<{ order: MasterOrder }> {
-    return { order: await this.orders.start(user.id, parseId(id)) };
   }
 
   @Post('orders/:id/finish')

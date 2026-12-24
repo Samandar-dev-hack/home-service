@@ -66,6 +66,7 @@ describe('database', () => {
         'ComplaintKind',
         'MasterStatus',
         'OrderStatus',
+        'PaymentMethod',
         'PriceKind',
         'QuoteStatus',
         'Role',
@@ -119,6 +120,39 @@ describe('database', () => {
     await prisma.user.delete({ where: { id: user.id } });
     expect(await prisma.masterDistrict.count()).toBe(0);
     expect(await prisma.masterDocument.count()).toBe(0);
+  });
+
+  it('adds a payment method to orders, CASH by default, and an optional payout card to masters', async () => {
+    const columns = await prisma.$queryRaw<
+      {
+        table_name: string;
+        column_name: string;
+        is_nullable: string;
+        udt_name: string;
+        column_default: string | null;
+      }[]
+    >`
+      SELECT table_name, column_name, is_nullable, udt_name, column_default FROM information_schema.columns
+      WHERE table_schema = current_schema()
+        AND ((table_name = 'Order' AND column_name = 'paymentMethod')
+          OR (table_name = 'MasterProfile' AND column_name = 'payoutCard'))
+      ORDER BY table_name`;
+    expect(columns).toEqual([
+      {
+        table_name: 'MasterProfile',
+        column_name: 'payoutCard',
+        is_nullable: 'YES',
+        udt_name: 'text',
+        column_default: null,
+      },
+      {
+        table_name: 'Order',
+        column_name: 'paymentMethod',
+        is_nullable: 'NO',
+        udt_name: 'PaymentMethod',
+        column_default: `'CASH'::"PaymentMethod"`,
+      },
+    ]);
   });
 
   it('adds nullable work report columns to orders', async () => {

@@ -116,14 +116,7 @@ describe('delete account', () => {
   it('refuses a customer with an open order until it is cancelled', async () => {
     const customer = await signedIn(server, customerA);
     const orderId = await placeOrder(customer.agent, chilonzor);
-    for (const status of [
-      'NEW',
-      'ASSIGNED',
-      'ACCEPTED',
-      'ON_THE_WAY',
-      'IN_PROGRESS',
-      'DONE_BY_MASTER',
-    ] as const) {
+    for (const status of ['NEW', 'ACCEPTED', 'DONE_BY_MASTER'] as const) {
       await prisma.order.update({ where: { id: orderId }, data: { status } });
       const res = await remove(customer.agent);
       expect(res.status).toBe(409);
@@ -172,7 +165,12 @@ describe('delete account', () => {
     const row = await prisma.user.findUniqueOrThrow({ where: { id: master.id } });
     expect(row).toMatchObject({ fullName: DELETED_NAME, role: 'MASTER' });
     const order = await customer.agent.get(`/api/orders/${orderId}`);
-    expect(order.body.order.master).toEqual({ fullName: DELETED_NAME, phone: null, verified: false });
+    expect(order.body.order.master).toEqual({
+      fullName: DELETED_NAME,
+      phone: null,
+      verified: false,
+      payoutCard: null,
+    });
   });
 
   it('refuses a master with an order in work', async () => {
@@ -180,7 +178,7 @@ describe('delete account', () => {
     const master = await approvedMaster(server, prisma, masterA, chilonzor);
     const orderId = await placeOrder(customer.agent, chilonzor);
     await prisma.order.update({ where: { id: orderId }, data: { masterId: master.id } });
-    for (const status of ['ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER'] as const) {
+    for (const status of ['ACCEPTED', 'DONE_BY_MASTER'] as const) {
       await prisma.order.update({ where: { id: orderId }, data: { status } });
       const res = await master.agent.post('/api/auth/delete-account').send({ password: masterA.password });
       expect(res.status).toBe(409);
@@ -222,7 +220,7 @@ describe('delete account', () => {
           .send({ password: masterA.password })
           .then((res) => res);
         await new Promise((resolve) => setTimeout(resolve, 1500));
-        await tx.order.update({ where: { id: orderId }, data: { masterId: master.id, status: 'ASSIGNED' } });
+        await tx.order.update({ where: { id: orderId }, data: { masterId: master.id, status: 'ACCEPTED' } });
       },
       { timeout: 10_000 },
     );

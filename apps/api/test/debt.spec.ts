@@ -172,9 +172,9 @@ describe('master debt', () => {
     expect(repeat.status).toBe(200);
     expect((await master.agent.get('/api/master/orders')).body.orders).toHaveLength(4);
     expect((await master.agent.get(`/api/master/orders/${assigned}`)).status).toBe(200);
-    const accepted = await master.agent.post(`/api/master/orders/${assigned}/accept`);
-    expect(accepted.status).toBe(200);
-    expect(accepted.body.order.status).toBe('ACCEPTED');
+    const finished = await master.agent.post(`/api/master/orders/${assigned}/finish`).send({});
+    expect(finished.status).toBe(200);
+    expect(finished.body.order.status).toBe('DONE_BY_MASTER');
     const released = await master.agent
       .post(`/api/master/orders/${dropped}/release`)
       .send({ reason: 'Ulgurmayman' });
@@ -214,7 +214,7 @@ describe('master debt', () => {
       status: 'NEW',
       masterId: null,
     });
-    expect(await prisma.orderEvent.count({ where: { orderId, status: 'ASSIGNED' } })).toBe(0);
+    expect(await prisma.orderEvent.count({ where: { orderId, status: 'ACCEPTED' } })).toBe(0);
     expect((await admin.post(`/api/admin/orders/${debt}/fee-paid`)).status).toBe(200);
     const after = await admin.get(`/api/admin/orders/${orderId}/candidates`);
     expect(after.body.masters.map((master: { debtBlocked: boolean }) => master.debtBlocked)).toEqual([
@@ -223,7 +223,7 @@ describe('master debt', () => {
     ]);
     const assigned = await admin.post(`/api/admin/orders/${orderId}/assign`).send({ masterId: owing.id });
     expect(assigned.status).toBe(200);
-    expect(assigned.body.order).toMatchObject({ status: 'ASSIGNED', master: { id: owing.id } });
+    expect(assigned.body.order).toMatchObject({ status: 'ACCEPTED', master: { id: owing.id } });
   });
 
   it('still gives a warranty call to the original master when they are over the limit', async () => {
@@ -237,7 +237,7 @@ describe('master debt', () => {
       .send({ text: 'Yana buzildi' });
     expect(res.status).toBe(201);
     const warrantyId = res.body.order.id as number;
-    expect(res.body.order).toMatchObject({ status: 'ASSIGNED', warrantyOf: originalId });
+    expect(res.body.order).toMatchObject({ status: 'ACCEPTED', warrantyOf: originalId });
     expect((await prisma.order.findUniqueOrThrow({ where: { id: warrantyId } })).masterId).toBe(master.id);
     await finishOrder(master, customer, warrantyId);
     const confirmed = await customer.agent.post(`/api/orders/${warrantyId}/confirm`);
@@ -254,16 +254,16 @@ describe('master debt', () => {
       .post(`/api/orders/${originalId}/warranty`)
       .send({ text: 'Yana buzildi' });
     const warrantyId = res.body.order.id as number;
-    const declined = await master.agent
-      .post(`/api/master/orders/${warrantyId}/decline`)
+    const released = await master.agent
+      .post(`/api/master/orders/${warrantyId}/release`)
       .send({ reason: 'Bugun kela olmayman' });
-    expect(declined.status).toBe(204);
+    expect(released.status).toBe(204);
     const admin = await adminAgent(server, prisma);
     const candidates = await admin.get(`/api/admin/orders/${warrantyId}/candidates`);
     expect(candidates.body.masters).toEqual([expect.objectContaining({ id: master.id, debtBlocked: false })]);
     const assigned = await admin.post(`/api/admin/orders/${warrantyId}/assign`).send({ masterId: master.id });
     expect(assigned.status).toBe(200);
-    expect(assigned.body.order).toMatchObject({ status: 'ASSIGNED', master: { id: master.id } });
+    expect(assigned.body.order).toMatchObject({ status: 'ACCEPTED', master: { id: master.id } });
   });
 
   it('shows the limit and who is over it in the admin payments', async () => {

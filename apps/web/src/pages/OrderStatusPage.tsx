@@ -17,8 +17,8 @@ import {
   CloseIcon,
   MapIcon,
   PhoneIcon,
+  CopyIcon,
   ShieldIcon,
-  TruckIcon,
   WarningIcon,
 } from '../components/icons';
 import { PriceBreakdown } from '../components/PriceBreakdown';
@@ -34,7 +34,6 @@ import { useT } from '../i18n/LanguageProvider';
 import { digitsOnly } from '../master/format';
 import { districtName, formatDate, formatTime, initialsOf, mapLink, visitLabel } from '../orders/format';
 import {
-  useAnswerQuote,
   useCallWarranty,
   useCancelOrder,
   useComplain,
@@ -42,17 +41,9 @@ import {
   useOrder,
   useReviewOrder,
 } from '../orders/hooks';
-import type { OrderDetail, OrderQuote, OrderStatus } from '../orders/types';
+import type { OrderDetail, OrderStatus } from '../orders/types';
 
-const flow: OrderStatus[] = [
-  'NEW',
-  'ASSIGNED',
-  'ACCEPTED',
-  'ON_THE_WAY',
-  'IN_PROGRESS',
-  'DONE_BY_MASTER',
-  'CONFIRMED',
-];
+const flow: OrderStatus[] = ['NEW', 'ACCEPTED', 'DONE_BY_MASTER', 'CONFIRMED'];
 
 type Step = { status: OrderStatus; state: 'done' | 'now' | 'next' | 'cancelled'; time: string };
 
@@ -147,37 +138,6 @@ function Timeline({ order }: { order: OrderDetail }) {
   );
 }
 
-function EtaCard({ minutes, setAt }: { minutes: number; setAt: string | null }) {
-  const t = useT();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const start = setAt ? new Date(setAt).getTime() : now;
-  const elapsed = Math.max(0, (now - start) / 60_000);
-  const left = Math.max(0, Math.ceil(minutes - elapsed));
-  const progress = minutes > 0 ? Math.min(1, elapsed / minutes) : 1;
-  return (
-    <section
-      role="status"
-      aria-label={t.orders.etaLabel}
-      className="rise box-border flex flex-col gap-3 rounded-[22px] bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_95%,white)] to-[color-mix(in_srgb,var(--color-brand)_80%,black)] p-4 text-on-brand shadow-[0_18px_34px_-16px_color-mix(in_srgb,var(--color-brand)_90%,transparent)]"
-    >
-      <p className="m-0 text-sm text-on-brand">{t.orders.etaLabel}</p>
-      <p className="m-0 font-display text-[28px] leading-none font-bold tracking-tight">
-        {left > 0 ? t.orders.eta(String(left)) : t.orders.arriving}
-      </p>
-      <div aria-hidden="true" className="road mx-[17px] my-3">
-        <span className="road-fill" style={{ width: `${progress * 100}%` }} />
-        <span className="road-truck" style={{ left: `${progress * 100}%` }}>
-          <TruckIcon size={20} />
-        </span>
-      </div>
-    </section>
-  );
-}
-
 function VerifiedBadge() {
   const t = useT();
   const id = useId();
@@ -234,8 +194,50 @@ function MasterCard({ order }: { order: OrderDetail }) {
           {t.orders.call}
         </a>
       )}
+      {order.paymentMethod === 'CARD' && order.master.phone && <PayoutCard card={order.master.payoutCard} />}
     </section>
   );
+}
+
+function PayoutCard({ card }: { card: string | null }) {
+  const t = useT();
+  const [copied, setCopied] = useState(false);
+  if (!card) {
+    return (
+      <p className="m-0 rounded-[18px] bg-brand-tint p-3.5 text-sm text-brand-ink">{t.payment.cardAsk}</p>
+    );
+  }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(card);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2 rounded-[18px] bg-brand-tint p-3.5">
+      <p className="m-0 text-sm text-brand-ink">{t.payment.cardTitle}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="m-0 font-display text-xl font-bold tracking-wide text-ink tabular-nums">
+          {formatCard(card)}
+        </p>
+        <button
+          type="button"
+          onClick={() => void copy()}
+          className="press box-border flex h-11 items-center gap-2 rounded-[12px] border-[1.5px] border-brand-ink bg-surface px-3 text-sm font-semibold text-brand-ink"
+        >
+          {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
+          {copied ? t.payment.copied : t.payment.copy}
+        </button>
+      </div>
+      <p className="m-0 text-sm text-muted">{t.payment.cardHint}</p>
+    </div>
+  );
+}
+
+function formatCard(card: string): string {
+  return card.replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
 function CancelDialog({
@@ -363,116 +365,6 @@ function ConfirmDialog({
         </div>
       </form>
     </Dialog>
-  );
-}
-
-function QuoteOffer({
-  order,
-  quote,
-  answer,
-  onApproved,
-  onDeclined,
-}: {
-  order: OrderDetail;
-  quote: OrderQuote;
-  answer: ReturnType<typeof useAnswerQuote>;
-  onApproved: () => void;
-  onDeclined: () => void;
-}) {
-  const t = useT();
-  const id = useId();
-  const [declineOpen, setDeclineOpen] = useState(false);
-  const surcharge = order.urgent ? urgentSurcharge(quote.amount) : 0;
-  const fee = INSPECTION_FEE + (order.urgent ? urgentSurcharge(INSPECTION_FEE) : 0);
-  const closeDecline = () => {
-    setDeclineOpen(false);
-    answer.reset();
-  };
-  return (
-    <section
-      aria-labelledby={id}
-      className="rise box-border flex flex-col gap-3 rounded-[22px] border-2 border-accent bg-surface p-4 shadow-[0_18px_34px_-18px_rgb(199_154_0/0.7)]"
-    >
-      <div className="flex flex-col gap-1">
-        <h2 id={id} className="m-0 font-display text-xl leading-snug font-semibold">
-          {t.quote.customerTitle}
-        </h2>
-        <p className="m-0 text-sm text-muted">{t.quote.customerHint}</p>
-      </div>
-      <p className="m-0 text-base break-words whitespace-pre-line">{quote.note}</p>
-      <dl className="m-0 flex flex-col gap-1.5">
-        <div className="flex items-baseline justify-between gap-3 text-base">
-          <dt className="text-muted">{t.order.base}</dt>
-          <dd className="m-0 font-medium tabular-nums">{priceText('FIXED', quote.amount, t)}</dd>
-        </div>
-        {surcharge > 0 && (
-          <div className="flex items-baseline justify-between gap-3 text-base">
-            <dt className="text-muted">{t.order.surcharge}</dt>
-            <dd className="m-0 font-medium text-error tabular-nums">+{priceText('FIXED', surcharge, t)}</dd>
-          </div>
-        )}
-        <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-line pt-2.5">
-          <dt className="text-base font-semibold">{t.order.total}</dt>
-          <dd className="m-0 font-display text-2xl font-bold text-brand-ink tabular-nums">
-            {priceText('FIXED', quote.amount + surcharge, t)}
-          </dd>
-        </div>
-      </dl>
-      <FormError message={answer.error && !declineOpen ? errorText(answer.error, t) : undefined} />
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            answer.reset();
-            setDeclineOpen(true);
-          }}
-          disabled={answer.isPending}
-          className="press box-border flex h-12 w-full items-center justify-center rounded-[14px] border-[1.5px] border-error bg-surface px-4 text-base font-semibold text-error disabled:opacity-60"
-        >
-          {t.quote.decline}
-        </button>
-        <Button
-          variant="primary"
-          busy={answer.isPending && answer.variables === 'approve'}
-          disabled={answer.isPending}
-          onClick={() => answer.mutate('approve', { onSuccess: onApproved })}
-        >
-          {t.quote.approve}
-        </Button>
-      </div>
-      {declineOpen && (
-        <Dialog title={t.quote.declineTitle} busy={answer.isPending} onClose={closeDecline}>
-          <p className="m-0 text-base leading-snug">{t.quote.declineText(priceText('FIXED', fee, t))}</p>
-          <FormError message={answer.error ? errorText(answer.error, t) : undefined} />
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline" onClick={closeDecline} disabled={answer.isPending}>
-              {t.orders.cancelClose}
-            </Button>
-            <button
-              type="button"
-              disabled={answer.isPending}
-              onClick={() =>
-                answer.mutate('decline', {
-                  onSuccess: () => {
-                    setDeclineOpen(false);
-                    onDeclined();
-                  },
-                })
-              }
-              className="press box-border flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border-0 bg-[#dc2626] px-4 text-base font-semibold text-white disabled:opacity-70"
-            >
-              {answer.isPending && (
-                <span
-                  aria-hidden="true"
-                  className="size-[18px] shrink-0 animate-spin rounded-full border-[2.5px] border-current border-t-transparent"
-                />
-              )}
-              {t.quote.declineConfirm}
-            </button>
-          </div>
-        </Dialog>
-      )}
-    </section>
   );
 }
 
@@ -659,7 +551,6 @@ function OrderStatus({ id }: { id: string | undefined }) {
   const orderId = Number(id);
   const title = t.orders.number(String(id ?? ''));
   const order = useOrder(orderId);
-  const answer = useAnswerQuote(orderId);
   const confirm = useConfirmOrder(orderId);
   const districts = useDistricts();
   const location = useLocation();
@@ -667,7 +558,6 @@ function OrderStatus({ id }: { id: string | undefined }) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const [quoteApproved, setQuoteApproved] = useState(false);
   const [reviewed, setReviewed] = useState(false);
   const [warrantyOpen, setWarrantyOpen] = useState(false);
   const [complaintOpen, setComplaintOpen] = useState(false);
@@ -710,7 +600,6 @@ function OrderStatus({ id }: { id: string | undefined }) {
   const place = [districtName(data.districtId, districts.data, t), data.addressText]
     .filter(Boolean)
     .join(', ');
-  const cannotCancelNote = !data.canCancel && (data.status === 'ON_THE_WAY' || data.status === 'IN_PROGRESS');
 
   return (
     <CustomerScreen title={title}>
@@ -768,31 +657,6 @@ function OrderStatus({ id }: { id: string | undefined }) {
         warrantyOf={data.warrantyOf}
         warrantyOrderId={data.warrantyOrderId}
       />
-
-      {data.status === 'ON_THE_WAY' && data.quote?.status === 'SENT' && (
-        <QuoteOffer
-          order={data}
-          quote={data.quote}
-          answer={answer}
-          onApproved={() => {
-            setQuoteApproved(true);
-            headingRef.current?.focus();
-          }}
-          onDeclined={() => headingRef.current?.focus()}
-        />
-      )}
-      <div role="status" className="empty:hidden">
-        {quoteApproved && (
-          <p className="pop m-0 flex items-center gap-2 rounded-[18px] bg-ok/12 p-3.5 text-base font-semibold text-ok">
-            <CheckIcon size={18} />
-            {t.quote.approvedThanks}
-          </p>
-        )}
-      </div>
-
-      {data.status === 'ON_THE_WAY' && data.etaMinutes !== null && (
-        <EtaCard minutes={data.etaMinutes} setAt={data.etaSetAt} />
-      )}
 
       {data.status === 'CANCELLED' && data.cancelReason && (
         <p className="m-0 flex items-start gap-2.5 rounded-[18px] border border-error/30 bg-error/10 p-3.5 text-sm leading-snug font-medium text-error">
@@ -926,9 +790,6 @@ function OrderStatus({ id }: { id: string | undefined }) {
         >
           {t.orders.cancel}
         </button>
-      )}
-      {cannotCancelNote && (
-        <p className="m-0 text-center text-sm leading-snug text-muted">{t.orders.cancelLocked}</p>
       )}
       {data.canComplain && (
         <button

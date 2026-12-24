@@ -7,7 +7,7 @@ export const LOW_RATING_MAX = 3;
 const DAY_MS = 24 * 3_600_000;
 
 export const FINAL_STATUSES: readonly OrderStatus[] = ['CONFIRMED', 'CANCELLED'];
-const BEFORE_MASTER: readonly OrderStatus[] = ['NEW', 'ASSIGNED'];
+const BEFORE_MASTER: readonly OrderStatus[] = ['NEW'];
 
 export function daysAfter(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS);

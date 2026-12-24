@@ -64,7 +64,7 @@ describe('warranty orders for the master', () => {
     fetchMock = stubFetch();
   });
 
-  const warranty = masterOrder({ id: 15, status: 'ASSIGNED', warrantyOf: 9, total: 0, baseAmount: 0 });
+  const warranty = masterOrder({ id: 15, warrantyOf: 9, total: 0, baseAmount: 0 });
 
   it('marks a warranty order as free in the list', async () => {
     master({ 'GET /master/orders': { orders: [warranty] } });

@@ -10,7 +10,7 @@ const user = userEvent.setup();
 
 const DAY = 24 * 3_600_000;
 
-const jasur = { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true };
+const jasur = { fullName: 'Jasur Karimov', phone: '+998901112233', verified: true, payoutCard: null };
 
 function confirmed(overrides: Partial<OrderDetail> = {}): OrderDetail {
   return orderDetail({
@@ -172,7 +172,7 @@ describe('calling the master back under warranty', () => {
     const until = new Date(Date.now() + 12 * DAY - 60_000).toISOString();
     const created = orderDetail({
       id: 15,
-      status: 'ASSIGNED',
+      status: 'ACCEPTED',
       warrantyOf: 9,
       baseAmount: 0,
       total: 0,
@@ -210,7 +210,7 @@ describe('calling the master back under warranty', () => {
   it('marks a warranty order, links the original and shows it as free', async () => {
     mockApi(fetchMock, {
       'GET /orders/15': {
-        order: orderDetail({ id: 15, status: 'ASSIGNED', warrantyOf: 9, baseAmount: 0, total: 0 }),
+        order: orderDetail({ id: 15, status: 'NEW', warrantyOf: 9, baseAmount: 0, total: 0 }),
       },
     });
     renderAt('/mijoz/buyurtmalar/15');
@@ -256,10 +256,10 @@ describe('my orders list after the quote and under warranty', () => {
             priceKind: 'FROM',
             baseAmount: 320000,
             total: 320000,
-            status: 'IN_PROGRESS',
+            status: 'DONE_BY_MASTER',
             quote: { amount: 320000, note: 'Quvur', status: 'APPROVED', sentAt: '2026-12-16T10:00:00Z' },
           }),
-          orderDetail({ id: 15, warrantyOf: 9, baseAmount: 0, total: 0, status: 'ASSIGNED' }),
+          orderDetail({ id: 15, warrantyOf: 9, baseAmount: 0, total: 0, status: 'ACCEPTED' }),
         ],
       },
     });

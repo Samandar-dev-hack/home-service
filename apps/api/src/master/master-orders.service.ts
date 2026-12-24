@@ -11,14 +11,8 @@ import {
   availableWhere,
   loadMasterAccess,
 } from './master-access';
-import {
-  Location,
-  parseDeclineReason,
-  parseEta,
-  parseFinish,
-  parseQuote,
-  parseReleaseReason,
-} from './master.dto';
+import { priceOrder } from '../orders/pricing';
+import { Location, parseFinish, parseReleaseReason } from './master.dto';
 import { masterError } from './master.errors';
 import {
   AVAILABLE_INCLUDE,
@@ -108,24 +102,6 @@ export class MasterOrdersService {
     return this.detail(userId, orderId);
   }
 
-  async accept(userId: number, orderId: number): Promise<MasterOrder> {
-    await this.transition(userId, orderId, {
-      from: 'ASSIGNED',
-      data: { status: 'ACCEPTED', etaMinutes: null, etaSetAt: null },
-      note: null,
-    });
-    return this.detail(userId, orderId);
-  }
-
-  async decline(userId: number, orderId: number, body: unknown): Promise<void> {
-    const reason = parseDeclineReason(body);
-    await this.transition(userId, orderId, {
-      from: 'ASSIGNED',
-      data: RELEASED,
-      note: reason,
-    });
-  }
-
   async list(userId: number): Promise<MasterOrderSummary[]> {
     const orders = await this.prisma.order.findMany({ where: { masterId: userId } });
     return orders.map(toMasterSummary).sort(compareOwn);
@@ -140,61 +116,28 @@ export class MasterOrdersService {
     return toMasterOrder(order);
   }
 
-  async onTheWay(userId: number, orderId: number, body: unknown): Promise<MasterOrder> {
-    await this.assertOwn(userId, orderId);
-    const etaMinutes = parseEta(body);
-    await this.transition(userId, orderId, {
-      from: 'ACCEPTED',
-      data: { status: 'ON_THE_WAY', etaMinutes, etaSetAt: new Date() },
-      note: null,
-    });
-    return this.detail(userId, orderId);
-  }
-
-  async quote(userId: number, orderId: number, body: unknown): Promise<MasterOrder> {
-    await this.assertOwn(userId, orderId);
-    const { amount, note } = parseQuote(body);
-    const { count } = await this.prisma.order.updateMany({
-      where: {
-        id: orderId,
-        masterId: userId,
-        status: 'ON_THE_WAY',
-        priceKind: { in: [...QUOTED] },
-        OR: [{ quoteStatus: null }, { quoteStatus: 'SENT' }],
-      },
-      data: { quoteAmount: amount, quoteNote: note, quoteStatus: 'SENT', quoteSentAt: new Date() },
-    });
-    if (count === 0) throw masterError('QUOTE_NOT_ALLOWED');
-    return this.detail(userId, orderId);
-  }
-
-  async start(userId: number, orderId: number): Promise<MasterOrder> {
+  async finish(userId: number, orderId: number, body: unknown): Promise<MasterOrder> {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, masterId: userId },
-      select: { status: true, priceKind: true, quoteStatus: true },
+      select: { priceKind: true, urgent: true },
     });
     if (!order) throw new NotFoundException();
-    if (
-      order.status === 'ON_THE_WAY' &&
-      QUOTED.includes(order.priceKind) &&
-      order.quoteStatus !== 'APPROVED'
-    ) {
-      throw masterError('QUOTE_REQUIRED');
-    }
+    const { note, materialsAmount, amount } = parseFinish(body);
+    const quoted = QUOTED.includes(order.priceKind);
+    if (quoted && amount === null) throw masterError('QUOTE_INVALID');
+    const price =
+      quoted && amount !== null
+        ? {
+            ...priceOrder('FIXED', amount, order.urgent),
+            quoteAmount: amount,
+            quoteNote: note ?? '',
+            quoteStatus: 'APPROVED' as const,
+            quoteSentAt: new Date(),
+          }
+        : {};
     await this.transition(userId, orderId, {
-      from: 'ON_THE_WAY',
-      data: { status: 'IN_PROGRESS' },
-      note: null,
-    });
-    return this.detail(userId, orderId);
-  }
-
-  async finish(userId: number, orderId: number, body: unknown): Promise<MasterOrder> {
-    await this.assertOwn(userId, orderId);
-    const { note, materialsAmount } = parseFinish(body);
-    await this.transition(userId, orderId, {
-      from: 'IN_PROGRESS',
-      data: { status: 'DONE_BY_MASTER', doneAt: new Date(), masterNote: note, materialsAmount },
+      from: 'ACCEPTED',
+      data: { status: 'DONE_BY_MASTER', doneAt: new Date(), masterNote: note, materialsAmount, ...price },
       note: null,
     });
     return this.detail(userId, orderId);

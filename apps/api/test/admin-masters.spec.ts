@@ -65,7 +65,7 @@ describe('admin masters', () => {
     return (await prisma.masterProfile.findUniqueOrThrow({ where: { userId } })).status;
   }
 
-  async function give(master: Account, customer: Account, status: 'ASSIGNED' | 'DONE_BY_MASTER') {
+  async function give(master: Account, customer: Account, status: 'ACCEPTED' | 'DONE_BY_MASTER') {
     const id = await placeOrder(customer.agent, chilonzor);
     await prisma.order.update({ where: { id }, data: { status, masterId: master.id } });
     return id;
@@ -116,8 +116,8 @@ describe('admin masters', () => {
       },
     });
     const customer = await signedIn(server, customerA);
-    await give(b, customer, 'ASSIGNED');
-    await give(b, customer, 'ASSIGNED');
+    await give(b, customer, 'ACCEPTED');
+    await give(b, customer, 'ACCEPTED');
     await give(b, customer, 'DONE_BY_MASTER');
     const agent = await adminAgent(server, prisma);
     const pending = await agent.get('/api/admin/masters?status=PENDING');
@@ -214,7 +214,7 @@ describe('admin masters', () => {
   it('shows one master', async () => {
     const master = await approvedMaster(server, prisma, masterA, chilonzor);
     const customer = await signedIn(server, customerA);
-    await give(master, customer, 'ASSIGNED');
+    await give(master, customer, 'ACCEPTED');
     const agent = await adminAgent(server, prisma);
     const res = await agent.get(`/api/admin/masters/${master.id}`);
     expect(res.status).toBe(200);
@@ -423,7 +423,7 @@ describe('admin masters', () => {
   it('suspends an active master: orders go back, the session ends, no new work', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(server, prisma, masterA, chilonzor);
-    const statuses = ['ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER'] as const;
+    const statuses = ['ACCEPTED', 'ACCEPTED', 'DONE_BY_MASTER'] as const;
     const orders: number[] = [];
     for (const status of statuses) {
       const id = await placeOrder(customer.agent, chilonzor);
@@ -434,7 +434,7 @@ describe('admin masters', () => {
       orders.push(id);
     }
     const agent = await adminAgent(server, prisma);
-    expect((await agent.get(`/api/admin/masters/${master.id}`)).body.master.activeOrders).toBe(4);
+    expect((await agent.get(`/api/admin/masters/${master.id}`)).body.master.activeOrders).toBe(2);
     for (const body of [
       undefined,
       {},
@@ -473,7 +473,7 @@ describe('admin masters', () => {
       activeOrders: 0,
     });
 
-    for (const id of orders.slice(0, 4)) {
+    for (const id of orders.slice(0, 2)) {
       const order = await prisma.order.findUniqueOrThrow({ where: { id } });
       expect(order).toMatchObject({
         status: 'NEW',
@@ -488,9 +488,9 @@ describe('admin masters', () => {
       const events = await prisma.orderEvent.findMany({ where: { orderId: id }, orderBy: { id: 'asc' } });
       expect(events.at(-1)).toMatchObject({ status: 'NEW', actorId: null, note: 'master-suspended' });
     }
-    const done = await prisma.order.findUniqueOrThrow({ where: { id: orders[4] } });
+    const done = await prisma.order.findUniqueOrThrow({ where: { id: orders[2] } });
     expect(done).toMatchObject({ status: 'DONE_BY_MASTER', masterId: master.id });
-    expect(await prisma.orderEvent.count({ where: { orderId: orders[4], note: 'master-suspended' } })).toBe(
+    expect(await prisma.orderEvent.count({ where: { orderId: orders[2], note: 'master-suspended' } })).toBe(
       0,
     );
 
@@ -509,7 +509,7 @@ describe('admin masters', () => {
     const assign = await agent.post(`/api/admin/orders/${orders[0]}/assign`).send({ masterId: master.id });
     expect(assign.status).toBe(409);
     expect(assign.body).toMatchObject({ code: 'MASTER_NOT_ELIGIBLE' });
-    expect((await customer.agent.post(`/api/orders/${orders[4]}/confirm`)).status).toBe(200);
+    expect((await customer.agent.post(`/api/orders/${orders[2]}/confirm`)).status).toBe(200);
   });
 
   it('suspends only an active master and refuses to approve or reject a suspended one', async () => {

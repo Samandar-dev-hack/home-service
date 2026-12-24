@@ -32,7 +32,7 @@ export class WorkPhotosService {
       return await this.prisma.$transaction(async (tx) => {
         const [locked] = await tx.$queryRaw<{ status: OrderStatus; masterId: number | null }[]>`
           SELECT "status", "masterId" FROM "Order" WHERE "id" = ${orderId} FOR NO KEY UPDATE`;
-        if (locked?.masterId !== masterId || locked.status !== 'IN_PROGRESS') {
+        if (locked?.masterId !== masterId || locked.status !== 'ACCEPTED') {
           throw masterError('ORDER_WRONG_STATUS');
         }
         if ((await tx.orderWorkPhoto.count({ where: { orderId } })) >= MAX_WORK_PHOTOS) {

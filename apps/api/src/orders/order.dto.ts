@@ -1,4 +1,4 @@
-import { TimeSlot } from '@prisma/client';
+import { PaymentMethod, TimeSlot } from '@prisma/client';
 import { AddressInput, parseAddress } from '../addresses/address.dto';
 import { httpError } from '../common/http-errors';
 import { asRecord, isDbId, isPresent, isText } from '../common/parse';
@@ -22,7 +22,8 @@ const VISIT_DAYS_AHEAD = 6;
 const VISIT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export type PlaceInput =
-  { kind: 'saved'; addressId: number } | { kind: 'new'; address: AddressInput; save: boolean };
+  | { kind: 'saved'; addressId: number }
+  | { kind: 'new'; address: AddressInput; save: boolean };
 
 export type OrderInput = {
   serviceKey: string;
@@ -32,6 +33,7 @@ export type OrderInput = {
   visitStart: Date | null;
   clientKey: string;
   phone: string | null;
+  paymentMethod: PaymentMethod;
   place: PlaceInput;
 };
 
@@ -117,7 +119,19 @@ export function parseOrder(body: unknown, now: Date): OrderInput {
     throw httpError('BAD_REQUEST');
   }
   const phone = parsePhone(raw.phone);
-  return { serviceKey, description, urgent, timeSlot, visitStart, clientKey, phone, place: parsePlace(raw) };
+  const paymentMethod = raw.paymentMethod ?? 'CASH';
+  if (paymentMethod !== 'CASH' && paymentMethod !== 'CARD') throw httpError('BAD_REQUEST');
+  return {
+    serviceKey,
+    description,
+    urgent,
+    timeSlot,
+    visitStart,
+    clientKey,
+    phone,
+    paymentMethod,
+    place: parsePlace(raw),
+  };
 }
 
 export function parseCancelReason(body: unknown): string {

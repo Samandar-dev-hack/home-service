@@ -103,6 +103,7 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     photos: [],
     workPhotos: [],
     quote: null,
+    paymentMethod: 'CASH',
     warrantyOf: null,
     review: null,
     canReview: false,
@@ -137,6 +138,7 @@ export function masterProfile(overrides: Partial<MasterProfile> = {}): MasterPro
     appliedAt: '2026-12-16T08:00:00.000Z',
     rating: { average: null, count: 0 },
     debt: { amount: 0, limit: 300000, blocked: false },
+    payoutCard: null,
     ...overrides,
   };
 }
@@ -184,6 +186,7 @@ export function masterOrder(overrides: Partial<MasterOrder> = {}): MasterOrder {
     photos: [],
     workPhotos: [],
     quote: null,
+    paymentMethod: 'CASH',
     review: null,
     warrantyOrderId: null,
     events: [
@@ -236,6 +239,7 @@ export function adminOrder(overrides: Partial<AdminOrderSummary> = {}): AdminOrd
     customer: { id: 1, fullName: 'Ali Valiyev', phone: '+998901234567' },
     master: null,
     quote: null,
+    paymentMethod: 'CASH',
     warrantyOf: null,
     ...overrides,
   };

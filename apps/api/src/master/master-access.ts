@@ -2,7 +2,7 @@ import { MasterStatus, OrderStatus, Prisma, ServiceCategory } from '@prisma/clie
 import { PrismaService } from '../prisma/prisma.service';
 import { masterError } from './master.errors';
 
-export const ACTIVE_STATUSES: readonly OrderStatus[] = ['ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'];
+export const ACTIVE_STATUSES: readonly OrderStatus[] = ['ACCEPTED'];
 export const MAX_ACTIVE = 3;
 export const RELEASED = {
   status: 'NEW',

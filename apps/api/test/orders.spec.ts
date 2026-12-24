@@ -28,6 +28,7 @@ const SUMMARY_KEYS = [
   'createdAt',
   'districtId',
   'id',
+  'paymentMethod',
   'priceKind',
   'quote',
   'serviceKey',
@@ -159,6 +160,7 @@ describe('orders', () => {
       photos: [],
       workPhotos: [],
       quote: null,
+      paymentMethod: 'CASH',
       warrantyOf: null,
       review: null,
       canReview: false,
@@ -182,6 +184,22 @@ describe('orders', () => {
     const events = await prisma.orderEvent.findMany({ where: { orderId: order.id } });
     expect(events).toEqual([expect.objectContaining({ status: 'NEW', actorId: id })]);
     expect(await prisma.address.count()).toBe(0);
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({
+      paymentMethod: 'CASH',
+    });
+  });
+
+  it('stores the chosen payment method', async () => {
+    const { agent } = await signedIn(server, customerA);
+    const card = await place(agent, { paymentMethod: 'CARD' });
+    expect(card.paymentMethod).toBe('CARD');
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: card.id } })).toMatchObject({
+      paymentMethod: 'CARD',
+    });
+    const cash = await place(agent, { paymentMethod: 'CASH' });
+    expect(cash.paymentMethod).toBe('CASH');
+    const list = await agent.get('/api/orders');
+    expect(list.body.orders.map((o: { paymentMethod: string }) => o.paymentMethod)).toEqual(['CASH', 'CARD']);
   });
 
   it('prices FROM, ON_SITE and urgent orders and forces ASAP when urgent', async () => {
@@ -431,6 +449,9 @@ describe('orders', () => {
       [{ timeSlot: 'SCHEDULED', visit: { date: 20261218, startHour: '10' } }, 400, 'TIME_INVALID'],
       [{ timeSlot: 'SCHEDULED', visit: { date: { y: 2026 }, startHour: [10] } }, 400, 'TIME_INVALID'],
       [{ urgent: 'yes' }, 400, 'BAD_REQUEST'],
+      [{ paymentMethod: 'BITCOIN' }, 400, 'BAD_REQUEST'],
+      [{ paymentMethod: 'card' }, 400, 'BAD_REQUEST'],
+      [{ paymentMethod: 1 }, 400, 'BAD_REQUEST'],
       [{ clientKey: 'short' }, 400, 'BAD_REQUEST'],
       [{ clientKey: 'x'.repeat(65) }, 400, 'BAD_REQUEST'],
       [{ clientKey: 12345678 }, 400, 'BAD_REQUEST'],
@@ -539,32 +560,55 @@ describe('orders', () => {
     const a = await signedIn(server, customerA);
     const master = await signedIn(server, masterA);
     const order = await place(a.agent);
-    await prisma.order.update({ where: { id: order.id }, data: { masterId: master.id, status: 'ASSIGNED' } });
-    const assigned = await a.agent.get(`/api/orders/${order.id}`);
-    expect(assigned.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: null, verified: false });
-    for (const status of ['ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER', 'CONFIRMED'] as const) {
-      await prisma.order.update({ where: { id: order.id }, data: { status } });
+    for (const status of ['ACCEPTED', 'DONE_BY_MASTER', 'CONFIRMED'] as const) {
+      await prisma.order.update({ where: { id: order.id }, data: { masterId: master.id, status } });
       const res = await a.agent.get(`/api/orders/${order.id}`);
       expect(res.body.order.master).toEqual({
         fullName: 'Jasur Karimov',
         phone: '+998901112233',
         verified: false,
+        payoutCard: null,
       });
+      expect(res.body.order).toMatchObject({ etaMinutes: null, etaSetAt: null });
     }
-    const etaSetAt = new Date('2026-12-16T10:00:00.000Z');
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: 'ON_THE_WAY', etaMinutes: 25, etaSetAt },
-    });
-    const onTheWay = await a.agent.get(`/api/orders/${order.id}`);
-    expect(onTheWay.body.order).toMatchObject({
-      etaMinutes: 25,
-      etaSetAt: etaSetAt.toISOString(),
-      canCancel: false,
-    });
     await prisma.order.update({ where: { id: order.id }, data: { status: 'CANCELLED' } });
     const cancelled = await a.agent.get(`/api/orders/${order.id}`);
-    expect(cancelled.body.order.master).toEqual({ fullName: 'Jasur Karimov', phone: null, verified: false });
+    expect(cancelled.body.order.master).toEqual({
+      fullName: 'Jasur Karimov',
+      phone: null,
+      verified: false,
+      payoutCard: null,
+    });
+  });
+
+  it("shows the master's payout card only for a card order once the master has accepted", async () => {
+    const a = await signedIn(server, customerA);
+    const master = await signedIn(server, masterA);
+    await prisma.masterProfile.update({
+      where: { userId: master.id },
+      data: { payoutCard: '8600123412341234' },
+    });
+    const card = await place(a.agent, { paymentMethod: 'CARD' });
+    const cash = await place(a.agent);
+    await prisma.order.updateMany({ data: { masterId: master.id, status: 'ACCEPTED' } });
+    expect((await a.agent.get(`/api/orders/${card.id}`)).body.order.master).toMatchObject({
+      phone: '+998901112233',
+      payoutCard: '8600123412341234',
+    });
+    expect((await a.agent.get(`/api/orders/${cash.id}`)).body.order.master).toMatchObject({
+      phone: '+998901112233',
+      payoutCard: null,
+    });
+    await prisma.order.update({ where: { id: card.id }, data: { status: 'CANCELLED' } });
+    expect((await a.agent.get(`/api/orders/${card.id}`)).body.order.master).toMatchObject({
+      phone: null,
+      payoutCard: null,
+    });
+    await prisma.masterProfile.update({ where: { userId: master.id }, data: { payoutCard: null } });
+    await prisma.order.update({ where: { id: card.id }, data: { status: 'DONE_BY_MASTER' } });
+    expect((await a.agent.get(`/api/orders/${card.id}`)).body.order.master).toMatchObject({
+      payoutCard: null,
+    });
   });
 
   it('tells the customer whether the master was verified in person', async () => {
@@ -578,6 +622,7 @@ describe('orders', () => {
       fullName: 'Jasur Karimov',
       phone: '+998901112233',
       verified: false,
+      payoutCard: null,
     });
     await prisma.masterProfile.update({ where: { userId: master.id }, data: { verifiedAt: new Date() } });
     const verified = await a.agent.get(`/api/orders/${order.id}`);
@@ -585,6 +630,7 @@ describe('orders', () => {
       fullName: 'Jasur Karimov',
       phone: '+998901112233',
       verified: true,
+      payoutCard: null,
     });
     expect(JSON.stringify(verified.body)).not.toContain('verifiedAt');
     await prisma.masterProfile.delete({ where: { userId: master.id } });
@@ -594,9 +640,9 @@ describe('orders', () => {
     expect((await a.agent.get(`/api/orders/${order.id}`)).body.order.master).toBeNull();
   });
 
-  it('cancels with a reason in NEW, ASSIGNED and ACCEPTED and writes the history', async () => {
+  it('cancels with a reason in NEW and ACCEPTED and writes the history', async () => {
     const { agent, id } = await signedIn(server, customerA);
-    for (const status of ['NEW', 'ASSIGNED', 'ACCEPTED'] as const) {
+    for (const status of ['NEW', 'ACCEPTED'] as const) {
       const order = await place(agent);
       await prisma.order.update({ where: { id: order.id }, data: { status } });
       const res = await agent
@@ -617,9 +663,9 @@ describe('orders', () => {
     }
   });
 
-  it('refuses to cancel once the master is on the way, or twice', async () => {
+  it('refuses to cancel once the master has finished, or twice', async () => {
     const { agent } = await signedIn(server, customerA);
-    for (const status of ['ON_THE_WAY', 'IN_PROGRESS', 'DONE_BY_MASTER', 'CONFIRMED', 'CANCELLED'] as const) {
+    for (const status of ['DONE_BY_MASTER', 'CONFIRMED', 'CANCELLED'] as const) {
       const order = await place(agent);
       await prisma.order.update({ where: { id: order.id }, data: { status } });
       const res = await agent.post(`/api/orders/${order.id}/cancel`).send({ reason: 'Fikrimdan qaytdim' });
@@ -674,7 +720,7 @@ describe('orders', () => {
     const a = await signedIn(server, customerA);
     const b = await signedIn(server, customerB);
     const order = await place(a.agent);
-    for (const status of ['NEW', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'CANCELLED'] as const) {
+    for (const status of ['NEW', 'ACCEPTED', 'CANCELLED'] as const) {
       await prisma.order.update({ where: { id: order.id }, data: { status } });
       const res = await a.agent.post(`/api/orders/${order.id}/confirm`);
       expect(res.status).toBe(409);

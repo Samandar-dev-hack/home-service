@@ -83,7 +83,7 @@ describe('warranty', () => {
     expect(res.body.order).toMatchObject({
       serviceKey: original.serviceKey,
       category: original.category,
-      status: 'ASSIGNED',
+      status: 'ACCEPTED',
       urgent: false,
       timeSlot: 'ASAP',
       priceKind: 'FIXED',
@@ -108,12 +108,12 @@ describe('warranty', () => {
     });
     expect(events.map((event) => [event.status, event.actorId, event.note])).toEqual([
       ['NEW', customer.id, null],
-      ['ASSIGNED', null, 'warranty'],
+      ['ACCEPTED', null, 'warranty'],
     ]);
     const originalView = await customer.agent.get(`/api/orders/${originalId}`);
     expect(originalView.body.order).toMatchObject({ warrantyOrderId: warrantyId, canCallWarranty: false });
     const masterView = await master.agent.get(`/api/master/orders/${warrantyId}`);
-    expect(masterView.body.order).toMatchObject({ status: 'ASSIGNED', total: 0, warrantyOf: originalId });
+    expect(masterView.body.order).toMatchObject({ status: 'ACCEPTED', total: 0, warrantyOf: originalId });
     const masterList = await master.agent.get('/api/master/orders');
     expect(masterList.body.orders.find((o: { id: number }) => o.id === warrantyId).warrantyOf).toBe(
       originalId,
@@ -175,12 +175,17 @@ describe('warranty', () => {
     expect(events.map((event) => event.status)).toEqual(['NEW']);
   });
 
-  it('returns the order to new when the master declines it', async () => {
+  it('returns the order to new when the master releases it with a reason', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(server, prisma, masterA, chilonzor);
     const originalId = await confirmedOrder(master, customer, chilonzor);
     const warrantyId = (await callWarranty(customer.agent, originalId, 'Yana buzildi')).body.order.id;
-    expect((await master.agent.post(`/api/master/orders/${warrantyId}/decline`).send({})).status).toBe(204);
+    const noReason = await master.agent.post(`/api/master/orders/${warrantyId}/release`).send({});
+    expect(noReason.status).toBe(400);
+    const released = await master.agent
+      .post(`/api/master/orders/${warrantyId}/release`)
+      .send({ reason: 'Bugun kela olmayman' });
+    expect(released.status).toBe(204);
     const order = await prisma.order.findUniqueOrThrow({ where: { id: warrantyId } });
     expect(order).toMatchObject({ status: 'NEW', masterId: null, warrantyOfId: originalId });
   });

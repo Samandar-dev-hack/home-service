@@ -77,24 +77,11 @@ export async function finishOrder(
   options: { quote?: number; materials?: number } = {},
 ): Promise<number> {
   const current = await master.agent.get(`/api/master/orders/${orderId}`);
-  if (current.status !== 200 || current.body.order.status === 'ASSIGNED') {
-    if (current.status === 200) await step(master.agent, `/api/master/orders/${orderId}/accept`);
-    else await step(master.agent, `/api/master/orders/${orderId}/take`);
-  }
-  await step(master.agent, `/api/master/orders/${orderId}/on-the-way`, { etaMinutes: 20 });
-  if (options.quote !== undefined) {
-    await step(master.agent, `/api/master/orders/${orderId}/quote`, {
-      amount: options.quote,
-      note: 'Ish hajmi',
-    });
-    await step(customer.agent, `/api/orders/${orderId}/quote/approve`);
-  }
-  await step(master.agent, `/api/master/orders/${orderId}/start`);
-  await step(
-    master.agent,
-    `/api/master/orders/${orderId}/finish`,
-    options.materials === undefined ? {} : { materialsAmount: options.materials },
-  );
+  if (current.status !== 200) await step(master.agent, `/api/master/orders/${orderId}/take`);
+  const body: Record<string, number> = {};
+  if (options.materials !== undefined) body.materialsAmount = options.materials;
+  if (options.quote !== undefined) body.amount = options.quote;
+  await step(master.agent, `/api/master/orders/${orderId}/finish`, body);
   return orderId;
 }
 

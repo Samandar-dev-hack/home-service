@@ -18,7 +18,7 @@ const LATE_PHOTO_MS = 10 * 60 * 1000;
 
 function acceptsPhotos(status: OrderStatus, createdAt: Date): boolean {
   if (status === 'NEW') return true;
-  const justTaken = status === 'ASSIGNED' || status === 'ACCEPTED';
+  const justTaken = status === 'ACCEPTED';
   return justTaken && Date.now() - createdAt.getTime() < LATE_PHOTO_MS;
 }
 

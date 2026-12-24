@@ -98,7 +98,7 @@ export class OrderCareService {
           contactPhone: original.contactPhone,
           latitude: original.latitude,
           longitude: original.longitude,
-          status: masterId === null ? 'NEW' : 'ASSIGNED',
+          status: masterId === null ? 'NEW' : 'ACCEPTED',
           warrantyOfId: id,
           clientKey: `warranty-${randomUUID()}`,
           events: { create: { status: 'NEW', actorId: customerId } },
@@ -107,7 +107,7 @@ export class OrderCareService {
       });
       if (masterId !== null) {
         await tx.orderEvent.create({
-          data: { orderId: created.id, status: 'ASSIGNED', actorId: null, note: WARRANTY_NOTE },
+          data: { orderId: created.id, status: 'ACCEPTED', actorId: null, note: WARRANTY_NOTE },
         });
       }
       return created.id;

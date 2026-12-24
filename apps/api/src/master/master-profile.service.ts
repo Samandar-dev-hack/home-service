@@ -20,7 +20,7 @@ export class MasterProfileService {
       ratingOf(this.prisma, userId),
       masterDebt(this.prisma, userId),
     ]);
-    return { ...toProfile(profile, rating), debt };
+    return { ...toProfile(profile, rating), debt, payoutCard: profile.payoutCard };
   }
 
   async update(userId: number, input: ProfileInput): Promise<OwnProfileView> {
@@ -29,7 +29,10 @@ export class MasterProfileService {
       const [locked] = await tx.$queryRaw<{ id: number }[]>`
         SELECT "id" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
       if (!locked) throw new NotFoundException();
-      await tx.masterProfile.update({ where: { id: locked.id }, data: { about: input.about } });
+      await tx.masterProfile.update({
+        where: { id: locked.id },
+        data: { about: input.about, payoutCard: input.payoutCard },
+      });
       await tx.masterDistrict.deleteMany({ where: { masterProfileId: locked.id } });
       await tx.masterDistrict.createMany({
         data: input.districtIds.map((districtId) => ({ masterProfileId: locked.id, districtId })),

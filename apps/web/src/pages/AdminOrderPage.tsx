@@ -91,12 +91,10 @@ function Place({ order }: { order: AdminOrderDetail }) {
           <dt className="text-sm text-muted">{t.orders.time}</dt>
           <dd className="m-0 text-base">{visitLabel(order, t, new Date())}</dd>
         </div>
-        {order.etaMinutes !== null && (
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-sm text-muted">{t.orders.etaLabel}</dt>
-            <dd className="m-0 text-base">{t.orders.eta(String(order.etaMinutes))}</dd>
-          </div>
-        )}
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-sm text-muted">{t.payment.title}</dt>
+          <dd className="m-0 text-base font-semibold">{t.payment.methods[order.paymentMethod]}</dd>
+        </div>
         {order.description && (
           <div className="flex flex-col gap-0.5">
             <dt className="text-sm text-muted">{t.orders.description}</dt>

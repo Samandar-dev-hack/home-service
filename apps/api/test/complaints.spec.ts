@@ -93,7 +93,7 @@ describe('complaints', () => {
     }
   });
 
-  it('refuses a complaint without a master, while only assigned or after 30 days', async () => {
+  it('refuses a complaint without a master or after 30 days, and takes one on an assigned order', async () => {
     const customer = await signedIn(server, customerA);
     const master = await approvedMaster(server, prisma, masterA, chilonzor);
     const fresh = await placeOrder(customer.agent, chilonzor);
@@ -102,12 +102,15 @@ describe('complaints', () => {
     await admin.post(`/api/admin/orders/${assigned}/assign`).send({ masterId: master.id });
     const old = await accepted(customer, master);
     await prisma.order.update({ where: { id: old }, data: { createdAt: new Date(Date.now() - 31 * DAY) } });
-    for (const orderId of [fresh, assigned, old]) {
+    for (const orderId of [fresh, old]) {
       expect((await customer.agent.get(`/api/orders/${orderId}`)).body.order.canComplain).toBe(false);
       const res = await customer.agent.post(`/api/orders/${orderId}/complaint`).send({ text: 'Ish yomon' });
       expect(res.status).toBe(409);
       expect(res.body).toEqual(COMPLAINT_NOT_ALLOWED);
     }
+    expect((await customer.agent.get(`/api/orders/${assigned}`)).body.order.canComplain).toBe(true);
+    const res = await customer.agent.post(`/api/orders/${assigned}/complaint`).send({ text: 'Usta kelmadi' });
+    expect(res.status).toBe(201);
   });
 
   it('answers a short, long or wrong text with COMPLAINT_INVALID', async () => {

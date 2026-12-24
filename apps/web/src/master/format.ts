@@ -1,7 +1,5 @@
 import type { LanguageCode } from '../i18n/languages';
 
-export const ETA_CHOICES = [15, 30, 45, 60] as const;
-
 export const MAX_MATERIALS = 100_000_000;
 
 export function oneDecimal(value: number, language: LanguageCode): string {

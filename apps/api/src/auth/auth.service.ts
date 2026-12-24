@@ -22,13 +22,7 @@ export type Session = { user: SessionUser; token: string };
 
 export const DELETED_NAME = "O'chirilgan foydalanuvchi";
 
-const MASTER_OPEN_STATUSES: readonly OrderStatus[] = [
-  'ASSIGNED',
-  'ACCEPTED',
-  'ON_THE_WAY',
-  'IN_PROGRESS',
-  'DONE_BY_MASTER',
-];
+const MASTER_OPEN_STATUSES: readonly OrderStatus[] = ['ACCEPTED', 'DONE_BY_MASTER'];
 
 @Injectable()
 export class AuthService {

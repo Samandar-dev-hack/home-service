@@ -84,7 +84,7 @@ describe('help page', () => {
     expect(prices).toHaveTextContent('50 000');
     expect(questions[7].closest('details')).toHaveTextContent('15%');
     expect(questions[3].closest('details')).toHaveTextContent(
-      "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat smeta summasini to'laysiz.",
+      "Ishni qildirsangiz, ko'rik haqi alohida olinmaydi — faqat kelishilgan ish narxini to'laysiz.",
     );
     expect(questions[5].closest('details')).toHaveTextContent(
       'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
