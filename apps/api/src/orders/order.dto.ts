@@ -160,6 +160,8 @@ const COMPLAINT_MIN = 5;
 const COMPLAINT_MAX = 500;
 const WARRANTY_MIN = 5;
 const WARRANTY_MAX = 300;
+const MESSAGE_MIN = 1;
+const MESSAGE_MAX = 1000;
 
 export type ReviewInput = { stars: number; comment: string | null };
 
@@ -190,5 +192,11 @@ export function parseComplaint(body: unknown): string {
 export function parseWarranty(body: unknown): string {
   const text = boundedText(body, WARRANTY_MIN, WARRANTY_MAX);
   if (text === null) throw orderError('WARRANTY_INVALID');
+  return text;
+}
+
+export function parseMessage(body: unknown): string {
+  const text = boundedText(body, MESSAGE_MIN, MESSAGE_MAX);
+  if (text === null) throw orderError('MESSAGE_INVALID');
   return text;
 }

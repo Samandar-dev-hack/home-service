@@ -17,6 +17,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
+import { OrderChat, OrderChatService } from '../chat/order-chat.service';
 import { parseId } from '../common/parse';
 import { WorkPhotosService } from '../master/work-photos.service';
 import { OrderCareService } from './order-care.service';
@@ -34,6 +35,7 @@ export class OrdersController {
     private readonly photos: OrderPhotosService,
     private readonly workPhotos: WorkPhotosService,
     private readonly care: OrderCareService,
+    private readonly chat: OrderChatService,
   ) {}
 
   @Post()
@@ -97,6 +99,21 @@ export class OrdersController {
     @Body() body: unknown,
   ): Promise<{ order: OrderDetail }> {
     return { order: await this.care.callWarranty(user.id, parseId(id), body) };
+  }
+
+  @Get(':id/messages')
+  messages(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<OrderChat> {
+    return this.chat.read({ side: 'customer', userId: user.id }, parseId(id));
+  }
+
+  @Post(':id/messages')
+  @HttpCode(200)
+  sendMessage(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<OrderChat> {
+    return this.chat.send({ side: 'customer', userId: user.id }, parseId(id), body);
   }
 
   @Get(':id/work-photos/:photoId')

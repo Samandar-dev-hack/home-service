@@ -106,6 +106,11 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Buyurtma chati** (2026-12-24, Samandar: gigexchange funksiyalari «barini qil»; reja
+  `docs/rejalar/2026-12-24-chat-telegram.md`): mijoz va biriktirilgan usta buyurtma sahifasida yozishadi, admin
+  o'qiydi. Faol holatlarda yoziladi, keyin faqat o'qiladi; 10 s da yangilanadi, oxirgi 200 xabar. API
+  `src/chat/order-chat.service.ts` (`send` — Telegram ilgagi joyi), migratsiya `20261224150000_order_messages`,
+  web `components/OrderChat.tsx`. Usta almashsa, yangi usta eski yozishmani ko'radi, eskisi ko'rmaydi.
 - **Bosh sahifa bloklari** (2026-12-24, Samandar: gigexchange.com «Best Home Services Apps» sahifasini o'rganib
   qo'shimchalarini qo'shish): undagi so'nggi ishlar lentasi, statistika, davlatlar ro'yxati, FAQ va «Join as a Pro»
   g'oyalari bizning uslubda — «So'nggi bajarilgan ishlar» lentasi, «Raqamlarda» (ish, usta, o'rtacha baho; 10 ta

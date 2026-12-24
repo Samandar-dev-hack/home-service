@@ -1178,6 +1178,17 @@ export const ru: Dictionary = {
     keep: 'Оставить',
     done: 'Ваш аккаунт удалён',
   },
+  chat: {
+    title: 'Чат',
+    customer: 'Клиент',
+    master: 'Мастер',
+    you: 'Вы',
+    empty: 'Сообщений пока нет',
+    emptyHint: 'Если есть вопрос, напишите здесь',
+    closed: 'Чат закрыт: заказ не активен',
+    label: 'Сообщение',
+    send: 'Отправить',
+  },
   errors: {
     unknown: 'Что-то пошло не так. Попробуйте ещё раз',
     NETWORK: 'Нет интернета. Подключитесь и попробуйте ещё раз',
@@ -1243,6 +1254,8 @@ export const ru: Dictionary = {
     SUBSCRIPTION_REQUIRED: 'Ваша подписка не активна. Чтобы видеть новые заказы, продлите подписку',
     MASTER_SUBSCRIPTION_REQUIRED: 'У мастера нет активной подписки',
     SUBSCRIPTION_AMOUNT_INVALID: 'Укажите сумму: от 0 до 10 000 000',
+    MESSAGE_INVALID: 'Напишите сообщение: до 1000 символов',
+    CHAT_CLOSED: 'Чат по этому заказу закрыт',
   },
   showcase: {
     jobsTitle: 'Последние выполненные работы',

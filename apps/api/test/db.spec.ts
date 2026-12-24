@@ -51,6 +51,7 @@ describe('database', () => {
         'MasterProfile',
         'Order',
         'OrderEvent',
+        'OrderMessage',
         'OrderPhoto',
         'OrderWorkPhoto',
         'Review',

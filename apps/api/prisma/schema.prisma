@@ -38,6 +38,7 @@ model User {
   subscriptionGrants   SubscriptionPayment[] @relation("SubscriptionAdmin")
   orderEvents          OrderEvent[]
   reviews              Review[]
+  orderMessages        OrderMessage[]
 }
 
 model MasterProfile {
@@ -211,6 +212,7 @@ model Order {
   workPhotos      OrderWorkPhoto[]
   review          Review?
   complaints      Complaint[]
+  messages        OrderMessage[]
 
   @@unique([customerId, clientKey])
   @@index([customerId, createdAt])
@@ -280,6 +282,19 @@ model OrderWorkPhoto {
   createdAt DateTime @default(now())
 
   @@index([orderId])
+}
+
+model OrderMessage {
+  id         Int      @id @default(autoincrement())
+  orderId    Int
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  senderId   Int?
+  sender     User?    @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  fromMaster Boolean
+  text       String
+  createdAt  DateTime @default(now())
+
+  @@index([orderId, id])
 }
 
 model SubscriptionPayment {

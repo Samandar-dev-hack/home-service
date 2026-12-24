@@ -65,6 +65,8 @@ export const errorCodes = [
   'SUBSCRIPTION_REQUIRED',
   'MASTER_SUBSCRIPTION_REQUIRED',
   'SUBSCRIPTION_AMOUNT_INVALID',
+  'MESSAGE_INVALID',
+  'CHAT_CLOSED',
 ] as const satisfies readonly (keyof Dictionary['errors'])[];
 
 export type ErrorCode = (typeof errorCodes)[number];

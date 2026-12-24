@@ -1177,6 +1177,17 @@ export const kk: Dictionary = {
     keep: 'Қалдыру',
     done: 'Аккаунтыңыз жойылды',
   },
+  chat: {
+    title: 'Чат',
+    customer: 'Клиент',
+    master: 'Шебер',
+    you: 'Сіз',
+    empty: 'Әзірге хабар жоқ',
+    emptyHint: 'Сұрағыңыз болса, осында жазыңыз',
+    closed: 'Чат жабық: тапсырыс белсенді емес',
+    label: 'Хабар',
+    send: 'Жіберу',
+  },
   errors: {
     unknown: 'Қате орын алды. Қайталап көріңіз',
     NETWORK: 'Интернет жоқ. Қосылып, қайталап көріңіз',
@@ -1242,6 +1253,8 @@ export const kk: Dictionary = {
     SUBSCRIPTION_REQUIRED: 'Абонементіңіз белсенді емес. Жаңа тапсырыстарды көру үшін абонементті жаңартыңыз',
     MASTER_SUBSCRIPTION_REQUIRED: 'Шебердің абонементі белсенді емес',
     SUBSCRIPTION_AMOUNT_INVALID: 'Соманы жазыңыз: 0-ден 10 000 000-ға дейін',
+    MESSAGE_INVALID: 'Хабарды жазыңыз: 1000 таңбаға дейін',
+    CHAT_CLOSED: 'Бұл тапсырыстың чаты жабық',
   },
   showcase: {
     jobsTitle: 'Соңғы орындалған жұмыстар',

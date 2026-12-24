@@ -4,6 +4,8 @@
 
 ## 2026-12-24
 
+- Buyurtma chati (mijoz ↔ usta, admin o'qiydi). API 362 test, web 544 test, build. Hujjat tasdiqlash, xavfsiz
+  to'lov va narx takliflari qilinmadi — sabablari rejada.
 - Samandar: gigexchange sahifasidan qo'shimchalar — mehmon bosh sahifasiga so'nggi ishlar, raqamlar, tumanlar,
   savollar va ustalarga taklif; ochiq `GET /api/recent-jobs`. Web 536 test, build; brauzerda telefon va kompyuter.
 - Samandar: «narxlarini qaytarib qo'ysang» — katalog narxi mijozga taxminiy narx sifatida qaytdi (bo'limlar, bosh

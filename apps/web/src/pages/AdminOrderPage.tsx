@@ -18,6 +18,7 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { AdminScreen, BackLink } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { CheckIcon, MapIcon, WarningIcon } from '../components/icons';
+import { OrderChat } from '../components/OrderChat';
 import { PersonPhone } from '../components/PersonPhone';
 import { PriceBreakdown } from '../components/PriceBreakdown';
 import { QuoteSummary } from '../components/QuoteSummary';
@@ -424,6 +425,7 @@ export default function AdminOrderPage() {
             photos={data.workPhotos}
             srcOf={(photoId) => `/api/admin/orders/${data.id}/work-photos/${photoId}`}
           />
+          <OrderChat role="admin" orderId={data.id} hideEmpty={data.master === null} />
           <History order={data} />
         </div>
       </div>

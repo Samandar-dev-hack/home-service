@@ -18,6 +18,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
+import { OrderChat, OrderChatService } from '../chat/order-chat.service';
 import { parseId } from '../common/parse';
 import { Earnings, MasterEarningsService } from './master-earnings.service';
 import { MasterOrdersService } from './master-orders.service';
@@ -35,6 +36,7 @@ export class MasterController {
     private readonly orders: MasterOrdersService,
     private readonly workPhotos: WorkPhotosService,
     private readonly earnings: MasterEarningsService,
+    private readonly chat: OrderChatService,
   ) {}
 
   @Get('profile')
@@ -99,6 +101,21 @@ export class MasterController {
   ): Promise<StreamableFile> {
     const { mime, data } = await this.workPhotos.read({ masterId: user.id }, parseId(id), parseId(photoId));
     return new StreamableFile(data, { type: mime });
+  }
+
+  @Get('orders/:id/messages')
+  messages(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<OrderChat> {
+    return this.chat.read({ side: 'master', userId: user.id }, parseId(id));
+  }
+
+  @Post('orders/:id/messages')
+  @HttpCode(200)
+  sendMessage(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<OrderChat> {
+    return this.chat.send({ side: 'master', userId: user.id }, parseId(id), body);
   }
 
   @Post('orders/:id/finish')

@@ -9,6 +9,7 @@ import { CategoryIcon } from '../components/CategoryIcon';
 import { BackLink, MasterScreen } from '../components/CustomerScreen';
 import { FormError } from '../components/FormError';
 import { CameraIcon, CheckIcon, MapIcon, PhoneIcon, RouteIcon, TaxiIcon } from '../components/icons';
+import { OrderChat } from '../components/OrderChat';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { ReviewCard } from '../components/ReviewCard';
@@ -530,6 +531,8 @@ export default function MasterOrderPage() {
       {data.review && (
         <ReviewCard title={t.review.customerTitle} review={data.review} author={data.customer.fullName} />
       )}
+
+      <OrderChat role="master" orderId={data.id} />
 
       <MasterWorkPhotos order={data} />
 

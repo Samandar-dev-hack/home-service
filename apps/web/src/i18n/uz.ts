@@ -1170,6 +1170,17 @@ export const uz = {
     keep: 'Qoldirish',
     done: "Hisobingiz o'chirildi",
   },
+  chat: {
+    title: 'Chat',
+    customer: 'Mijoz',
+    master: 'Usta',
+    you: 'Siz',
+    empty: "Hali xabar yo'q",
+    emptyHint: "Savolingiz bo'lsa, shu yerga yozing",
+    closed: 'Chat yopilgan: buyurtma faol emas',
+    label: 'Xabar',
+    send: 'Yuborish',
+  },
   errors: {
     unknown: "Nimadir noto'g'ri ketdi. Qayta urinib ko'ring",
     NETWORK: "Internet yo'q. Ulanib, qayta urinib ko'ring",
@@ -1236,6 +1247,8 @@ export const uz = {
       "Abonementingiz faol emas. Yangi buyurtmalarni ko'rish uchun abonementni yangilang",
     MASTER_SUBSCRIPTION_REQUIRED: 'Ustaning abonementi faol emas',
     SUBSCRIPTION_AMOUNT_INVALID: 'Summani yozing: 0 dan 10 000 000 gacha',
+    MESSAGE_INVALID: 'Xabarni yozing: 1000 belgigacha',
+    CHAT_CLOSED: 'Bu buyurtmada chat yopilgan',
   },
   showcase: {
     jobsTitle: "So'nggi bajarilgan ishlar",

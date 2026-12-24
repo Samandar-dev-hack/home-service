@@ -19,6 +19,7 @@ import {
   ShieldIcon,
   WarningIcon,
 } from '../components/icons';
+import { OrderChat } from '../components/OrderChat';
 import { LoadError, Loading } from '../components/QueryState';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { ReviewCard } from '../components/ReviewCard';
@@ -681,6 +682,7 @@ function OrderStatus({ id }: { id: string | undefined }) {
 
       <Timeline order={data} />
       <MasterCard order={data} />
+      {data.master && <OrderChat role="customer" orderId={data.id} />}
       {data.warrantyOf !== null ? (
         <FreeWarrantyPrice />
       ) : (

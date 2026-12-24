@@ -32,6 +32,8 @@ const ERRORS = {
   WARRANTY_NOT_ALLOWED: { status: 409, message: 'Kafolat faqat tasdiqlangan ishga 30 kun ichida beriladi' },
   WARRANTY_EXISTS: { status: 409, message: "Bu buyurtma bo'yicha kafolat chaqiruvi ochiq" },
   PAID_AMOUNT_INVALID: { status: 400, message: "To'lagan summani to'g'ri kiriting" },
+  MESSAGE_INVALID: { status: 400, message: 'Xabarni yozing: 1000 belgigacha' },
+  CHAT_CLOSED: { status: 409, message: 'Bu buyurtmada chat yopilgan' },
 } as const;
 
 export type OrderErrorCode = keyof typeof ERRORS;

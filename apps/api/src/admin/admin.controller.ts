@@ -16,6 +16,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
+import { OrderChat, OrderChatService } from '../chat/order-chat.service';
 import { parseId } from '../common/parse';
 import { MasterDocumentsService } from '../master/master-documents.service';
 import { parseSuspendReason } from '../master/master.dto';
@@ -67,6 +68,7 @@ export class AdminController {
     private readonly workPhotos: WorkPhotosService,
     private readonly complaints: AdminComplaintsService,
     private readonly payments: AdminPaymentsService,
+    private readonly chat: OrderChatService,
   ) {}
 
   @Get('overview')
@@ -143,6 +145,11 @@ export class AdminController {
   async workPhoto(@Param('id') id: string, @Param('photoId') photoId: string): Promise<StreamableFile> {
     const { mime, data } = await this.workPhotos.read({}, parseId(id), parseId(photoId));
     return new StreamableFile(data, { type: mime });
+  }
+
+  @Get('orders/:id/messages')
+  messages(@Param('id') id: string): Promise<OrderChat> {
+    return this.chat.read(null, parseId(id));
   }
 
   @Get('orders/:id/candidates')

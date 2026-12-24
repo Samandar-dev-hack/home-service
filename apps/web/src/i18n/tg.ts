@@ -1177,6 +1177,17 @@ export const tg: Dictionary = {
     keep: 'Нигоҳ доштан',
     done: 'Ҳисоби шумо нест карда шуд',
   },
+  chat: {
+    title: 'Чат',
+    customer: 'Мизоҷ',
+    master: 'Усто',
+    you: 'Шумо',
+    empty: 'Ҳоло паём нест',
+    emptyHint: 'Агар савол бошад, ҳамин ҷо нависед',
+    closed: 'Чат баста аст: фармоиш фаъол нест',
+    label: 'Паём',
+    send: 'Фиристодан',
+  },
   errors: {
     unknown: 'Хатое рух дод. Аз нав кӯшиш кунед',
     NETWORK: 'Интернет нест. Пайваст шуда, аз нав кӯшиш кунед',
@@ -1242,6 +1253,8 @@ export const tg: Dictionary = {
     SUBSCRIPTION_REQUIRED: 'Обунаи шумо фаъол нест. Барои дидани фармоишҳои нав обунаро нав кунед',
     MASTER_SUBSCRIPTION_REQUIRED: 'Обунаи усто фаъол нест',
     SUBSCRIPTION_AMOUNT_INVALID: 'Маблағро нависед: аз 0 то 10 000 000',
+    MESSAGE_INVALID: 'Паёмро нависед: то 1000 аломат',
+    CHAT_CLOSED: 'Чати ин фармоиш баста аст',
   },
   showcase: {
     jobsTitle: 'Корҳои охирини иҷрошуда',

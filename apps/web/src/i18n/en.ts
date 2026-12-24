@@ -1179,6 +1179,17 @@ export const en: Dictionary = {
     keep: 'Keep',
     done: 'Your account has been deleted',
   },
+  chat: {
+    title: 'Chat',
+    customer: 'Customer',
+    master: 'Master',
+    you: 'You',
+    empty: 'No messages yet',
+    emptyHint: 'Have a question? Write it here',
+    closed: 'Chat closed: the order is no longer active',
+    label: 'Message',
+    send: 'Send',
+  },
   errors: {
     unknown: 'Something went wrong. Please try again',
     NETWORK: 'No internet connection. Connect and try again',
@@ -1244,6 +1255,8 @@ export const en: Dictionary = {
     SUBSCRIPTION_REQUIRED: 'Your subscription is not active. Renew it to see new orders',
     MASTER_SUBSCRIPTION_REQUIRED: "The specialist's subscription is not active",
     SUBSCRIPTION_AMOUNT_INVALID: 'Enter an amount from 0 to 10 000 000',
+    MESSAGE_INVALID: 'Write a message of up to 1000 characters',
+    CHAT_CLOSED: 'The chat for this order is closed',
   },
   showcase: {
     jobsTitle: 'Recently finished jobs',

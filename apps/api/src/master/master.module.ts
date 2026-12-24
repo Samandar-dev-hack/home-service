@@ -1,6 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { RolesGuard } from '../auth/roles.guard';
+import { ChatModule } from '../chat/chat.module';
 import { photoBody } from '../orders/photo-body';
 import { MasterDocumentsService } from './master-documents.service';
 import { MasterEarningsService } from './master-earnings.service';
@@ -10,7 +11,7 @@ import { MasterController } from './master.controller';
 import { WorkPhotosService } from './work-photos.service';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, ChatModule],
   controllers: [MasterController],
   providers: [
     MasterProfileService,
