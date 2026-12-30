@@ -11,6 +11,7 @@ import { SideMenu } from './SideMenu';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { MasterTabBar, TabBar } from './TabBar';
+import { useSubscriptionEnabled } from '../catalog/hooks';
 import { workItems } from '../site/side';
 
 export function Screen({
@@ -30,6 +31,7 @@ export function Screen({
   const inShell = useInShell();
   const t = useT();
   const me = useMe();
+  const paid = useSubscriptionEnabled(me.data?.role === 'ADMIN');
   const { pathname } = useLocation();
   if (inShell) {
     return (
@@ -75,7 +77,7 @@ export function Screen({
       {work ? (
         <div className="hidden lg:block">
           <SideMenu
-            items={workItems(work, t, pathname)}
+            items={workItems(work, t, pathname, paid)}
             label={work === 'ADMIN' ? t.panel.nav.label : t.master.nav.label}
             subtitle={t.panel.roles[work]}
             home={homePathFor(work)}

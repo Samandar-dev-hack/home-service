@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { api } from '../api/client';
 import { formatAmount, type CategorySlug } from '../catalog/categories';
-import { isDistrictSlug, isServiceKey, useDistricts } from '../catalog/hooks';
+import { isDistrictSlug, isServiceKey, useDistricts, useSubscriptionEnabled } from '../catalog/hooks';
 import { useLanguage, useT } from '../i18n/LanguageProvider';
 import { oneDecimal } from '../master/format';
 import { formatDayMonth } from '../orders/format';
@@ -193,6 +193,7 @@ export function HomeFaq({ large = false }: { large?: boolean }) {
 
 export function MastersCta() {
   const t = useT();
+  const paid = useSubscriptionEnabled();
   return (
     <section
       aria-labelledby="showcase-masters"
@@ -201,7 +202,7 @@ export function MastersCta() {
       <h2 id="showcase-masters" className="m-0 font-display text-[20px] leading-snug font-bold">
         {t.showcase.mastersTitle}
       </h2>
-      <p className="m-0 text-[15px] leading-relaxed text-on-brand/90">{t.showcase.mastersText}</p>
+      <p className="m-0 text-[15px] leading-relaxed text-on-brand/90">{paid ? t.showcase.mastersText : t.showcase.mastersTextFree}</p>
       <Link to="/ustalar-uchun" className="self-start text-base font-semibold text-on-brand">
         {t.showcase.mastersCta}
       </Link>

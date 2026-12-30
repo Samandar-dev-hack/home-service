@@ -581,7 +581,7 @@ describe('master profile', () => {
   });
 
   it('says when the subscription is not active', async () => {
-    master({}, masterProfile({ subscription: { until: null, active: false, daysLeft: 0 } }));
+    master({}, masterProfile({ subscription: { enabled: true, until: null, active: false, daysLeft: 0 } }));
     renderAt('/usta/profil');
     expect(await screen.findByRole('region', { name: 'Abonement' })).toHaveTextContent('Faol emas');
   });

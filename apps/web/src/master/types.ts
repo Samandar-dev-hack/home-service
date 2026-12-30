@@ -4,7 +4,7 @@ import type { OrderReview, OrderStatus, TimeSlot } from '../orders/types';
 
 export type Rating = { average: number | null; count: number };
 
-export type Subscription = { until: string | null; active: boolean; daysLeft: number };
+export type Subscription = { enabled: boolean; until: string | null; active: boolean; daysLeft: number };
 
 export type MasterProfile = {
   status: MasterStatus;

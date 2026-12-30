@@ -61,7 +61,7 @@ export default function MasterAvailablePage() {
   const queryClient = useQueryClient();
   const location = useMasterLocation();
   const subscription = useMasterSubscription();
-  const ended = subscription.data?.active === false;
+  const ended = subscription.data?.enabled === true && subscription.data.active === false;
   const orders = useAvailableOrders(location.position, !ended);
   const districts = useDistricts();
   const notice = (useLocation().state as MasterNotice)?.notice;

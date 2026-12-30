@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus, Prisma } from '@prisma/client';
-import { isSubscribed } from '../master/subscription';
+import { canWork } from '../master/subscription';
 import { ACTIVE_STATUSES, MAX_ACTIVE, activeCounts, eligibleMasterWhere } from '../master/master-access';
 import { masterError } from '../master/master.errors';
 import { parseCancelReason } from '../orders/order.dto';
@@ -119,7 +119,7 @@ export class AdminOrdersService {
       .map(({ user, subscribedUntil }) => ({
         ...user,
         active: active.get(user.id) ?? 0,
-        subscriptionBlocked: order.warrantyOfId === null && !isSubscribed(subscribedUntil, now),
+        subscriptionBlocked: order.warrantyOfId === null && !canWork(subscribedUntil, now),
       }))
       .filter((master) => master.active < MAX_ACTIVE)
       .sort((a, b) => a.active - b.active || a.fullName.localeCompare(b.fullName) || a.id - b.id);
@@ -134,7 +134,7 @@ export class AdminOrdersService {
         where: { userId: masterId, ...eligibleMasterWhere(order) },
       });
       if (eligible === 0) throw orderError('MASTER_NOT_ELIGIBLE');
-      if (order.warrantyOfId === null && !isSubscribed(locked?.subscribedUntil ?? null))
+      if (order.warrantyOfId === null && !canWork(locked?.subscribedUntil ?? null))
         throw masterError('MASTER_SUBSCRIPTION_REQUIRED');
       const active = await tx.order.count({ where: { masterId, status: { in: [...ACTIVE_STATUSES] } } });
       if (active >= MAX_ACTIVE) throw masterError('MASTER_BUSY');

@@ -147,7 +147,7 @@ export function masterProfile(overrides: Partial<MasterProfile> = {}): MasterPro
     documents: [{ id: 1 }],
     appliedAt: '2026-12-16T08:00:00.000Z',
     rating: { average: null, count: 0 },
-    subscription: { until: '2027-01-20T09:00:00.000Z', active: true, daysLeft: 27 },
+    subscription: { enabled: true, until: '2027-01-20T09:00:00.000Z', active: true, daysLeft: 27 },
     ...overrides,
   };
 }
@@ -223,7 +223,7 @@ export function adminMaster(overrides: Partial<AdminMaster> = {}): AdminMaster {
     suspendReason: null,
     activeOrders: 0,
     createdAt: '2026-12-15T07:30:00.000Z',
-    subscription: { until: null, active: false, daysLeft: 0 },
+    subscription: { enabled: true, until: null, active: false, daysLeft: 0 },
     ...overrides,
   };
 }

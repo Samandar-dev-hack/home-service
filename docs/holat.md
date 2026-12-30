@@ -106,6 +106,16 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Abonement vaqtincha o'chirildi** (2026-12-30, Samandar: «hozircha barcha abonement qismini o'chirib tursang»).
+  Kalit — server `.env` dagi `SUBSCRIPTION_ENABLED`: yozilmagan yoki `0` — o'chiq, `1` — yoqiq (keyin `pm2 restart
+  home-service-api`). O'chiq bo'lsa: har bir tasdiqlangan usta yangi buyurtmalarni ko'radi va oladi, admin istalgan
+  ustaga belgilaydi, Telegram xabari hamma mos ustaga ketadi (`master/subscription.ts canWork`). Saytda abonement
+  ko'rinmaydi: usta profilidagi plitka, «Abonement tugagan» bloki, admin ustalar jadvali ustuni, usta sahifasidagi
+  «+1 oy», bosh sahifadagi son, «Hisob-kitob» bandi; mehmon va yordam sahifalarida «hozircha ustalar uchun bepul»
+  matni (6 tilda `…Free` kalitlari). Holat `GET /api/settings`, `subscription.enabled`, overview
+  `subscriptionEnabled` orqali keladi. Kod, to'lovlar tarixi va `subscribedUntil` saqlanadi. Testlarda kalit yoqiq
+  (`test/setup-env.ts`), o'chiq holat alohida tekshiriladi.
+
 - **Usta profili — «Asboblar paneli» (B varianti)** (2026-12-30, Samandar tanladi; maket
   `dizayn/usta-profil/variantlar.png`, falsafa `dizayn/usta-profil/falsafa.md`): `pages/MasterProfilePage.tsx` —
   ism, telefon, holat; 4 plitka: reyting, bu oy daromad (`/master/earnings` dan Toshkent oyi bo'yicha, bosilsa

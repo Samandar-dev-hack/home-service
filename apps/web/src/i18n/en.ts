@@ -190,6 +190,8 @@ export const en: Dictionary = {
         'You can cancel the order in the app until the technician finishes the job. If there is a problem after that, file a complaint on the order page.',
     },
     masters: {
+      workFree:
+        'In the app you see new orders in your districts and take the ones that suit you. No cut is taken from your pay, and for now the platform is free for technicians.',
       title: 'For technicians',
       lead: 'We invite experienced electricians and plumbers in Tashkent to join our team.',
       whoTitle: 'Who we are looking for',
@@ -724,6 +726,8 @@ export const en: Dictionary = {
     ctaHint: 'Signing up takes a minute: name, phone and password',
   },
   help: {
+    mastersAnswerFree:
+      'Sign up in the app as a technician and fill in the application: your trade, home district and work districts. An admin will contact you, meet you in person, check your passport and skills and approve the application. For now the platform is free for technicians; no cut is taken from their pay.',
     title: 'Help',
     link: 'Help and questions',
     contactTitle: 'Contact us',
@@ -962,6 +966,7 @@ export const en: Dictionary = {
       'The warranty covers only work done through an order placed in the app. Work agreed outside the app is not covered.',
   },
   earnings: {
+    hintFree: 'The customer pays the whole amount to you. For now you pay the platform nothing',
     nav: 'Earnings',
     title: 'My earnings',
     hint: 'The customer pays the full amount to you. You pay the platform only a monthly subscription',
@@ -1327,6 +1332,8 @@ export const en: Dictionary = {
     CHAT_CLOSED: 'The chat for this order is closed',
   },
   showcase: {
+    mastersTextFree:
+      'If you are an experienced electrician, plumber, tiler or door fitter, take orders in your district in the app. Free for technicians for now.',
     jobsTitle: 'Recently finished jobs',
     jobsHint: 'Jobs our technicians finished recently and customers confirmed',
     jobPrice: (amount: string) => `Job price: ${amount} UZS`,

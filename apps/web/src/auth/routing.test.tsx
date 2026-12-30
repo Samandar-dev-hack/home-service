@@ -171,6 +171,9 @@ describe('role routing', () => {
           },
         });
       }
+      if (url !== '/api/admin/overview') {
+        return json(404, { code: 'NOT_FOUND', message: 'x' });
+      }
       overviewCalls += 1;
       return overviewCalls === 1
         ? json(500, { code: 'INTERNAL', message: 'Boshqa server matni' })

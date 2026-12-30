@@ -15,7 +15,7 @@ describe('subscription helpers', () => {
   const now = new Date('2026-12-24T10:00:00Z');
 
   it('counts days left and treats a past date as inactive', () => {
-    expect(subscriptionView(null, now)).toEqual({ until: null, active: false, daysLeft: 0 });
+    expect(subscriptionView(null, now)).toEqual({ enabled: true, until: null, active: false, daysLeft: 0 });
     expect(subscriptionView(new Date(now.getTime() + 2.5 * DAY), now)).toMatchObject({
       active: true,
       daysLeft: 3,
@@ -171,6 +171,30 @@ describe('master subscription', () => {
     expect(finish.status).toBe(200);
     const free = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
     expect(free).toMatchObject({ status: 'DONE_BY_MASTER', baseAmount: 0, total: 0 });
+  });
+
+  it('lets every approved master work while the subscription is switched off', async () => {
+    process.env.SUBSCRIPTION_ENABLED = '0';
+    try {
+      const customer = await signedIn(server, customerA);
+      const master = await approvedMaster(server, prisma, masterA, chilonzor);
+      await expire(master.id);
+      const orderId = await placeOrder(customer.agent, chilonzor);
+      const list = await master.agent.get('/api/master/orders/available');
+      expect(list.body.orders.map((order: { id: number }) => order.id)).toEqual([orderId]);
+      const profile = await master.agent.get('/api/master/profile');
+      expect(profile.body.profile.subscription).toMatchObject({ enabled: false, active: false });
+
+      const admin = await adminAgent(server, prisma);
+      expect((await admin.get('/api/admin/overview')).body.subscriptionEnabled).toBe(false);
+      const candidates = await admin.get(`/api/admin/orders/${orderId}/candidates`);
+      expect(candidates.body.masters[0]).toMatchObject({ id: master.id, subscriptionBlocked: false });
+
+      const take = await master.agent.post(`/api/master/orders/${orderId}/take`);
+      expect(take.status).toBe(200);
+    } finally {
+      process.env.SUBSCRIPTION_ENABLED = '1';
+    }
   });
 
   it('lists the master earnings without any platform fee', async () => {

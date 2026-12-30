@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { MasterStatus, OrderStatus, Prisma, PriceKind } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { OrderNoticesService } from '../telegram/order-notices.service';
-import { isSubscribed } from './subscription';
+import { canWork } from './subscription';
 import { distanceKm } from './distance';
 import {
   ACTIVE_STATUSES,
@@ -57,7 +57,7 @@ export class MasterOrdersService {
 
   async available(userId: number, location: Location): Promise<AvailableOrder[]> {
     const access = await this.approvedAccess(userId);
-    if (!isSubscribed(access.subscribedUntil)) return [];
+    if (!canWork(access.subscribedUntil)) return [];
     const orders = await this.prisma.order.findMany({
       where: availableWhere(access),
       include: AVAILABLE_INCLUDE,
@@ -89,7 +89,7 @@ export class MasterOrdersService {
         select: { masterId: true, status: true },
       });
       if (current?.masterId === userId && current.status === 'ACCEPTED') return false;
-      if (!isSubscribed(locked.subscribedUntil)) throw masterError('SUBSCRIPTION_REQUIRED');
+      if (!canWork(locked.subscribedUntil)) throw masterError('SUBSCRIPTION_REQUIRED');
       const active = await tx.order.count({
         where: { masterId: userId, status: { in: [...ACTIVE_STATUSES] } },
       });

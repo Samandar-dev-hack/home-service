@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { eligibleMasterWhere } from '../master/master-access';
+import { subscriptionEnabled } from '../master/subscription';
 import { PrismaService } from '../prisma/prisma.service';
 import { TelegramService } from './telegram.service';
 import { NOTICES } from './telegram.texts';
@@ -33,7 +34,7 @@ export class OrderNoticesService {
       const masters = await this.prisma.masterProfile.findMany({
         where: {
           ...eligibleMasterWhere(order),
-          subscribedUntil: { gt: new Date() },
+          ...(subscriptionEnabled() ? { subscribedUntil: { gt: new Date() } } : {}),
           user: { role: 'MASTER', deletedAt: null, telegramChatId: { not: null } },
         },
         select: { userId: true },

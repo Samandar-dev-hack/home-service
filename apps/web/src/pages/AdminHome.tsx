@@ -77,7 +77,7 @@ export default function AdminHome() {
           <Stat label={t.admin.customers} value={data.customers} />
           <Stat label={t.admin.masters} value={data.masters} />
           <Stat label={t.admin.pendingMasters} value={data.pendingMasters} />
-          <Stat label={t.subscription.activeCount} value={data.activeSubscriptions} />
+          {data.subscriptionEnabled !== false && <Stat label={t.subscription.activeCount} value={data.activeSubscriptions} />}
         </div>
       )}
       <nav aria-label={t.nav.label} className="grid gap-3 md:grid-cols-2">
@@ -104,7 +104,7 @@ export default function AdminHome() {
             </span>
           )}
         </NavCard>
-        <NavCard to="/admin/hisob-kitob" label={t.care.paymentsLink} strong />
+        {data?.subscriptionEnabled !== false && <NavCard to="/admin/hisob-kitob" label={t.care.paymentsLink} strong />}
         <NavCard to="/admin/xizmatlar" label={t.admin.servicesLink} />
         <NavCard to="/admin/foydalanuvchilar" label={t.admin.usersLink} />
       </nav>

@@ -85,6 +85,12 @@ Sayt `/api` so'rovlarini API ga o'zi yo'naltiradi.
 Windows birinchi marta «Node.js ga ruxsat berilsinmi?» deb so'rasa, faqat o'zingizning tarmog'ingiz uchun ruxsat
 bering. Tarmoq yoki kompyuter manzili o'zgarsa, terminaldagi yangi `Network` manzilini oching.
 
+## Ustalar abonementi (kalit)
+
+`SUBSCRIPTION_ENABLED=1` — abonement yoqiq: abonementi tugagan usta yangi buyurtmalarni ko'rmaydi, admin «+1 oy»
+bosadi. Yozilmagan yoki `0` — o'chiq (2026-12-30 dan shunday): hamma tasdiqlangan usta ishlaydi, saytda abonement
+ko'rinmaydi. O'zgartirgandan keyin server qayta ishga tushiriladi (`pm2 restart home-service-api`).
+
 ## Telegram bildirishnomalari
 
 Bot mijozga (usta buyurtmani oldi, ishni tugatdi, ustadan chat xabari) va ustaga (tumani va bo'limiga yangi

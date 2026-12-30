@@ -4,6 +4,8 @@
 
 ## 2026-12-30
 
+- Abonement vaqtincha o'chirildi (SUBSCRIPTION_ENABLED kaliti, standart o'chiq): ustalar abonementsiz ishlaydi, abonement
+  saytda ko'rinmaydi, matnlarda «hozircha bepul». Qayta yoqish: server .env da SUBSCRIPTION_ENABLED=1.
 - Usta profili uchun 3 variant chizildi (canvas-design, dizayn/usta-profil/), Samandar B ni tanladi: 4 plitka (reyting,
   oylik daromad, abonement, ishlar), bo'limlar, sozlamalar alohida sahifada. Web 553 test; telefon o'lchamida suratga olindi.
 - Usta o'zi ro'yxatdan o'tadi («Mijozman / Ustaman», 2 qadamli ariza: bo'lim; yashash va ish joyi), admin tasdiqlaydi,

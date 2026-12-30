@@ -18,6 +18,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { SessionUser } from '../auth/session-user';
 import { OrderChat, OrderChatService } from '../chat/order-chat.service';
 import { parseId } from '../common/parse';
+import { subscriptionEnabled } from '../master/subscription';
 import { MasterDocumentsService } from '../master/master-documents.service';
 import { parseSuspendReason } from '../master/master.dto';
 import { WorkPhotosService } from '../master/work-photos.service';
@@ -52,6 +53,7 @@ export type AdminOverview = {
   waitingOrders: number;
   openComplaints: number;
   activeSubscriptions: number;
+  subscriptionEnabled: boolean;
 };
 
 @Controller('admin')
@@ -100,6 +102,7 @@ export class AdminController {
       waitingOrders,
       openComplaints,
       activeSubscriptions,
+      subscriptionEnabled: subscriptionEnabled(),
     };
   }
 

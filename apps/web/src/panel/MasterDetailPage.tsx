@@ -613,7 +613,7 @@ function Details({ master }: { master: AdminMasterDetail }) {
         </section>
       </div>
 
-      <SubscriptionSection master={master} onAdd={show('subscription')} />
+      {master.subscription.enabled && <SubscriptionSection master={master} onAdd={show('subscription')} />}
 
       {open === 'subscription' && (
         <SubscriptionDialog

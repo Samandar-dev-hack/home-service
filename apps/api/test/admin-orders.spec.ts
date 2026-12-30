@@ -690,6 +690,7 @@ describe('admin orders', () => {
       waitingOrders: 1,
       openComplaints: 0,
       activeSubscriptions: 1,
+      subscriptionEnabled: true,
     });
   });
 });

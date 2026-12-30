@@ -183,6 +183,8 @@ export const uz = {
         "Usta ishni tugatguncha buyurtmani ilovada bekor qilishingiz mumkin. Undan keyin muammo bo'lsa, buyurtma sahifasida shikoyat yozing.",
     },
     masters: {
+      workFree:
+        "Ilovada o'z tumanlaringizdagi yangi buyurtmalarni ko'rasiz va mosini olasiz. Ish haqidan foiz olinmaydi, hozircha platforma ustalar uchun bepul.",
       title: 'Ustalar uchun',
       lead: 'Toshkentdagi tajribali elektrik va santexniklarni jamoamizga taklif qilamiz.',
       whoTitle: 'Kimni qidiramiz',
@@ -715,6 +717,8 @@ export const uz = {
     ctaHint: "Ro'yxatdan o'tish bir daqiqa oladi: ism, telefon va parol",
   },
   help: {
+    mastersAnswerFree:
+      "Ilovada «Ustaman» deb ro'yxatdan o'ting va arizani to'ldiring: bo'limingiz, yashash va ish tumanlaringiz. Admin siz bilan bog'lanib, shaxsan uchrashadi, pasport va mahoratingizni tekshiradi, keyin arizani tasdiqlaydi. Hozircha platforma ustalar uchun bepul, ish haqidan ulush olinmaydi.",
     title: 'Yordam',
     link: 'Yordam va savollar',
     contactTitle: "Biz bilan bog'lanish",
@@ -953,6 +957,7 @@ export const uz = {
       'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
   },
   earnings: {
+    hintFree: "Mijoz pulni to'liq sizga beradi. Hozircha platformaga hech narsa to'lamaysiz",
     nav: 'Daromad',
     title: 'Daromadim',
     hint: "Mijoz pulni to'liq sizga beradi. Platformaga faqat oylik abonement to'laysiz",
@@ -1319,6 +1324,8 @@ export const uz = {
     CHAT_CLOSED: 'Bu buyurtmada chat yopilgan',
   },
   showcase: {
+    mastersTextFree:
+      "Tajribali elektrik, santexnik, kafelchi yoki eshiksoz bo'lsangiz, tumaningizdagi buyurtmalarni ilovada oling. Hozircha ustalar uchun bepul.",
     jobsTitle: "So'nggi bajarilgan ishlar",
     jobsHint: 'Ustalarimiz yaqinda bajargan va mijoz tasdiqlagan ishlar',
     jobPrice: (amount: string) => `Ish narxi: ${amount} so'm`,

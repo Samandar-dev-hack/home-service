@@ -9,3 +9,4 @@ process.env.YANDEX_GEOCODER_URL = 'http://127.0.0.1:9';
 delete process.env.YANDEX_GEOCODER_KEY;
 delete process.env.TELEGRAM_BOT_TOKEN;
 delete process.env.TELEGRAM_POLLING;
+process.env.SUBSCRIPTION_ENABLED = '1';

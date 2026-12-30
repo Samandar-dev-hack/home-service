@@ -22,7 +22,7 @@ export function subscriptionLevel(subscription: Subscription): SubscriptionLevel
 export function SubscriptionNotice({ subscription }: { subscription: Subscription | undefined }) {
   const t = useT();
   const id = useId();
-  if (!subscription) {
+  if (!subscription || !subscription.enabled) {
     return null;
   }
   const level = subscriptionLevel(subscription);

@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { useSubscriptionEnabled } from '../catalog/hooks';
 import { useMe } from '../auth/hooks';
 import { InfoList, InfoPage, InfoSection, InfoText } from '../components/InfoPage';
 import { SupportContacts } from '../components/SupportContacts';
@@ -117,12 +118,13 @@ export function OrderGuidePage() {
 export function MastersInfoPage() {
   const t = useT();
   const masters = t.info.masters;
+  const paid = useSubscriptionEnabled();
   return (
     <InfoPage title={masters.title} lead={masters.lead}>
       <InfoSection title={masters.whoTitle}>
         <InfoText>{masters.who}</InfoText>
         <h3 className="m-0 mt-2 font-display text-lg font-semibold">{masters.workTitle}</h3>
-        <InfoText>{masters.work}</InfoText>
+        <InfoText>{paid ? masters.work : masters.workFree}</InfoText>
       </InfoSection>
       <InfoSection title={masters.stepsTitle}>
         <InfoList items={masters.steps} ordered />

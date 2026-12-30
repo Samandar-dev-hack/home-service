@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from 'react';
+import { useSubscriptionEnabled } from '../catalog/hooks';
 import { Link } from 'react-router';
 import { serviceTitle } from '../admin/format';
 import { formatAmount } from '../catalog/categories';
@@ -13,6 +14,7 @@ export default function MasterEarningsPage() {
   const t = useT();
   const earnings = useMasterEarnings();
   const subscription = useMasterProfile().data?.subscription;
+  const paid = useSubscriptionEnabled();
   const ordersId = useId();
   return (
     <MasterScreen title={t.earnings.title}>
@@ -20,7 +22,7 @@ export default function MasterEarningsPage() {
         <h1 className="m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
           {t.earnings.title}
         </h1>
-        <p className="m-0 text-base leading-snug text-muted">{t.earnings.hint}</p>
+        <p className="m-0 text-base leading-snug text-muted">{paid ? t.earnings.hint : t.earnings.hintFree}</p>
       </div>
       <SubscriptionNotice subscription={subscription} />
       {earnings.isPending ? (

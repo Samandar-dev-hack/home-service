@@ -142,7 +142,7 @@ describe('admin masters', () => {
           suspendedAt: null,
           suspendReason: null,
           activeOrders: 0,
-          subscription: { until: expect.any(String), active: true, daysLeft: 30 },
+          subscription: { enabled: true, until: expect.any(String), active: true, daysLeft: 30 },
           createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
         },
       ],
@@ -255,7 +255,7 @@ describe('admin masters', () => {
       suspendedAt: null,
       suspendReason: null,
       activeOrders: 0,
-      subscription: { until: null, active: false, daysLeft: 0 },
+      subscription: { enabled: true, until: null, active: false, daysLeft: 0 },
       createdAt: expect.any(String),
     });
     expect(master.verifiedAt).toBe(master.appliedAt);

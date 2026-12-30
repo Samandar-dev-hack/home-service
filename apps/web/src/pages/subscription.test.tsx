@@ -27,9 +27,9 @@ const user = userEvent.setup();
 
 const AVAILABLE = 'GET /master/orders/available';
 
-const ended: Subscription = { until: '2026-12-20T09:00:00.000Z', active: false, daysLeft: 0 };
-const soon: Subscription = { until: '2026-12-26T09:00:00.000Z', active: true, daysLeft: 2 };
-const long: Subscription = { until: '2027-01-20T09:00:00.000Z', active: true, daysLeft: 27 };
+const ended: Subscription = { enabled: true, until: '2026-12-20T09:00:00.000Z', active: false, daysLeft: 0 };
+const soon: Subscription = { enabled: true, until: '2026-12-26T09:00:00.000Z', active: true, daysLeft: 2 };
+const long: Subscription = { enabled: true, until: '2027-01-20T09:00:00.000Z', active: true, daysLeft: 27 };
 
 function master(handlers: Record<string, Handler | unknown>, profile: MasterProfile = masterProfile()) {
   mockApi(fetchMock, { 'GET /master/profile': { profile }, ...handlers }, masterUser);
@@ -232,7 +232,7 @@ describe('the subscription on the admin master pages', () => {
         'POST /admin/masters/2/subscription': (init: RequestInit | undefined) => {
           const { amount } = bodyOf(init!) as { amount: number };
           master = detail({
-            subscription: { until: '2027-01-23T09:00:00.000Z', active: true, daysLeft: 30 },
+            subscription: { enabled: true, until: '2027-01-23T09:00:00.000Z', active: true, daysLeft: 30 },
             payments: [
               {
                 id: 8,
@@ -279,7 +279,7 @@ describe('the subscription on the admin master pages', () => {
       fetchMock,
       {
         'GET /admin/masters/2': {
-          master: detail({ subscription: { until: null, active: false, daysLeft: 0 }, payments: [] }),
+          master: detail({ subscription: { enabled: true, until: null, active: false, daysLeft: 0 }, payments: [] }),
         },
         'POST /admin/masters/2/subscription': () => json(200, { master: detail({ subscription: long }) }),
       },
@@ -316,5 +316,61 @@ describe('the subscription on the admin master pages', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Yoqish' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Summani yozing: 0 dan 10');
     expect(within(dialog).getByLabelText("Summa, so'm")).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('the subscription switched off', () => {
+  const off: Subscription = { enabled: false, until: null, active: false, daysLeft: 0 };
+
+  beforeEach(() => {
+    fetchMock = stubFetch();
+  });
+
+  it('lists new orders and shows no subscription on the master screens', async () => {
+    master({ [AVAILABLE]: { orders: [availableOrder()] } }, masterProfile({ subscription: off }));
+    renderAt('/usta');
+    expect(await screen.findByRole('link', { name: /Rozetka/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Abonement/)).not.toBeInTheDocument();
+  });
+
+  it('drops the subscription tile from the master profile', async () => {
+    master(
+      { 'GET /master/earnings': { orders: [], totals: { work: 0 } } },
+      masterProfile({ subscription: off }),
+    );
+    renderAt('/usta/profil');
+    expect(await screen.findByRole('region', { name: 'Bu oy daromad' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Abonement' })).not.toBeInTheDocument();
+  });
+
+  it('tells future masters the platform is free for now', async () => {
+    mockApi(fetchMock, { 'GET /settings': { subscriptionEnabled: false } });
+    renderAt('/yordam');
+    expect(await screen.findByText(/Hozircha platforma ustalar uchun bepul/)).toBeInTheDocument();
+    expect(screen.queryByText(/oylik abonement/)).not.toBeInTheDocument();
+  });
+
+  it('hides the subscription count and the payments link from the admin', async () => {
+    mockApi(
+      fetchMock,
+      {
+        'GET /settings': { subscriptionEnabled: false },
+        'GET /admin/overview': {
+          customers: 3,
+          masters: 2,
+          pendingMasters: 0,
+          newOrders: 1,
+          waitingOrders: 0,
+          openComplaints: 0,
+          activeSubscriptions: 0,
+          subscriptionEnabled: false,
+        },
+      },
+      adminUser,
+    );
+    renderAt('/admin');
+    expect(await screen.findByText('Tasdiq kutayotgan ustalar')).toBeInTheDocument();
+    expect(screen.queryByText('Faol abonementlar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Abonementlar' })).not.toBeInTheDocument();
   });
 });

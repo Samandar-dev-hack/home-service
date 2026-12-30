@@ -4,7 +4,12 @@ import type { SideMenuItem } from '../components/SideMenu';
 import { masterIcons, masterKeys, masterLabels, masterPaths, masterTab } from '../components/TabBar';
 import type { Dictionary } from '../i18n';
 
-export function workItems(role: Role | undefined, t: Dictionary, pathname: string): SideMenuItem[] {
+export function workItems(
+  role: Role | undefined,
+  t: Dictionary,
+  pathname: string,
+  payments = true,
+): SideMenuItem[] {
   if (role === 'ADMIN') {
     const sections = [
       { key: 'orders', to: '/admin/buyurtmalar', label: t.admin.ordersLink, icon: <ListIcon size={22} /> },
@@ -29,7 +34,9 @@ export function workItems(role: Role | undefined, t: Dictionary, pathname: strin
         icon: <PersonIcon size={22} />,
       },
     ];
-    return sections.map((section) => ({
+    return sections
+      .filter((section) => payments || section.key !== 'payments')
+      .map((section) => ({
       ...section,
       short: section.label,
       active: pathname === section.to || pathname.startsWith(`${section.to}/`),

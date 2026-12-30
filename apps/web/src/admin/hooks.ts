@@ -15,6 +15,7 @@ export type Overview = {
   waitingOrders: number;
   openComplaints: number;
   activeSubscriptions: number;
+  subscriptionEnabled: boolean;
 };
 
 export type Person = { id: number; fullName: string; phone: string | null };

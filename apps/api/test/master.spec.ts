@@ -188,7 +188,7 @@ describe('master', () => {
           documents: [],
           appliedAt: expect.any(String),
           rating: { average: null, count: 0 },
-          subscription: { until: expect.any(String), active: true, daysLeft: 30 },
+          subscription: { enabled: true, until: expect.any(String), active: true, daysLeft: 30 },
         },
       });
     });
@@ -212,7 +212,7 @@ describe('master', () => {
           documents: [],
           appliedAt: expect.any(String),
           rating: { average: null, count: 0 },
-          subscription: { until: expect.any(String), active: true, daysLeft: 30 },
+          subscription: { enabled: true, until: expect.any(String), active: true, daysLeft: 30 },
         },
       });
       const again = await agent.put('/api/master/profile').send({ districtIds: [olmazor] });

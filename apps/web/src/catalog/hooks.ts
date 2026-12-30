@@ -31,6 +31,21 @@ export function useCatalog() {
   });
 }
 
+export type PublicSettings = { subscriptionEnabled: boolean };
+
+export function useSettings(enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: ['settings'],
+    staleTime: 10 * 60_000,
+    queryFn: () => api<PublicSettings>('/settings'),
+  });
+}
+
+export function useSubscriptionEnabled(enabled = true): boolean {
+  return useSettings(enabled).data?.subscriptionEnabled !== false;
+}
+
 export type RegionPlace = { slug: string; name: string };
 export type Region = { slug: string; name: string; districts: RegionPlace[] };
 

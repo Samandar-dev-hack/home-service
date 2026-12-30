@@ -90,6 +90,7 @@ describe('admin', () => {
       waitingOrders: 0,
       openComplaints: 0,
       activeSubscriptions: 1,
+      subscriptionEnabled: true,
     });
   });
 

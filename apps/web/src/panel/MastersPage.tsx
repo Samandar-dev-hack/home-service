@@ -93,6 +93,7 @@ const cell = 'px-2 py-2.5 align-middle text-[15px] leading-snug first:pl-5 last:
 
 function MastersTable({ masters, districts }: { masters: AdminMaster[]; districts: District[] | undefined }) {
   const t = useT();
+  const paid = masters.some((master) => master.subscription.enabled);
   const labels = t.panel.masters;
   return (
     <div
@@ -113,7 +114,7 @@ function MastersTable({ masters, districts }: { masters: AdminMaster[]; district
               labels.status,
               labels.rating,
               labels.activeOrders,
-              t.subscription.column,
+              ...(paid ? [t.subscription.column] : []),
               labels.verified,
             ].map((label) => (
               <th key={label} scope="col" className={headCell}>
@@ -155,9 +156,11 @@ function MastersTable({ masters, districts }: { masters: AdminMaster[]; district
                 <Rating master={master} compact />
               </td>
               <td className={`${cell} tabular-nums`}>{master.activeOrders}</td>
-              <td className={cell}>
-                <SubscriptionState master={master} />
-              </td>
+              {paid && (
+                <td className={cell}>
+                  <SubscriptionState master={master} />
+                </td>
+              )}
               <td className={cell}>
                 <Verified master={master} />
               </td>
@@ -205,10 +208,14 @@ function MasterCard({ master, districts }: { master: AdminMaster; districts: Dis
         </dd>
         <dt className="text-muted">{labels.activeOrders}</dt>
         <dd className="m-0 tabular-nums">{master.activeOrders}</dd>
-        <dt className="text-muted">{t.subscription.column}</dt>
-        <dd className="m-0">
-          <SubscriptionState master={master} />
-        </dd>
+        {master.subscription.enabled && (
+          <>
+            <dt className="text-muted">{t.subscription.column}</dt>
+            <dd className="m-0">
+              <SubscriptionState master={master} />
+            </dd>
+          </>
+        )}
         <dt className="text-muted">{labels.verified}</dt>
         <dd className="m-0">
           <Verified master={master} />

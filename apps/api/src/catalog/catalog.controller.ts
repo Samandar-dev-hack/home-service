@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { PriceKind, ServiceCategory } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { subscriptionEnabled } from '../master/subscription';
 import { REGIONS, Region } from './regions';
 
 export type CatalogService = {
@@ -43,6 +44,11 @@ export class CatalogController {
       select: { id: true, slug: true },
     });
     return { districts };
+  }
+
+  @Get('settings')
+  settings(): { subscriptionEnabled: boolean } {
+    return { subscriptionEnabled: subscriptionEnabled() };
   }
 
   @Get('regions')

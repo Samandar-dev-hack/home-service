@@ -37,12 +37,22 @@ export function monthWork(earnings: Earnings, now: Date): number {
     .reduce((total, order) => total + order.workAmount, 0);
 }
 
-function Tile({ label, children, tone = 'glass' }: { label: string; children: ReactNode; tone?: 'glass' | 'brand' }) {
+function Tile({
+  label,
+  children,
+  tone = 'glass',
+  wide = false,
+}: {
+  label: string;
+  children: ReactNode;
+  tone?: 'glass' | 'brand';
+  wide?: boolean;
+}) {
   const id = useId();
   return (
     <section
       aria-labelledby={id}
-      className={`rise box-border flex min-h-[112px] min-w-0 flex-col justify-between gap-2 rounded-[20px] p-3.5 ${
+      className={`rise box-border flex min-h-[112px] min-w-0 flex-col justify-between gap-2 rounded-[20px] p-3.5 ${wide ? 'order-last col-span-2' : ''} ${
         tone === 'brand'
           ? 'bg-gradient-to-br from-[color-mix(in_srgb,var(--color-brand)_92%,white)] to-[color-mix(in_srgb,var(--color-brand)_78%,black)] text-on-brand shadow-[0_18px_30px_-18px_var(--color-brand)]'
           : 'glass'
@@ -174,7 +184,7 @@ export default function MasterProfilePage() {
                 </div>
               )}
             </Tile>
-            <Tile label={labels.earnings} tone="brand">
+            <Tile label={labels.earnings} tone="brand" wide={!profile.data.subscription.enabled}>
               <Link to="/usta/daromad" className="flex flex-col gap-1 text-on-brand no-underline">
                 <span className="font-display text-[22px] leading-none font-bold tracking-tight break-words tabular-nums min-[380px]:text-[26px]">
                   {earnings.data ? formatAmount(monthWork(earnings.data, new Date())) : '—'}
@@ -182,7 +192,7 @@ export default function MasterProfilePage() {
                 <span className="text-xs opacity-75">{labels.sum}</span>
               </Link>
             </Tile>
-            <SubscriptionTile subscription={profile.data.subscription} />
+            {profile.data.subscription.enabled && <SubscriptionTile subscription={profile.data.subscription} />}
             <Tile label={labels.jobs}>
               <p className="m-0 font-display text-[34px] leading-none font-bold tracking-tight tabular-nums">
                 {earnings.data ? earnings.data.orders.length : '—'}

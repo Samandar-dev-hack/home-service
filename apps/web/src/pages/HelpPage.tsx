@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useSubscriptionEnabled } from '../catalog/hooks';
 import { BackLink, Screen } from '../components/CustomerScreen';
 import { Chevron } from '../components/icons';
 import { LegalLinks } from '../components/LegalLinks';
@@ -9,6 +10,7 @@ const faqKeys = ['prices', 'urgent', 'time', 'quote', 'payment', 'warranty', 'co
 
 export default function HelpPage() {
   const t = useT();
+  const paid = useSubscriptionEnabled();
   const ids = useId();
   return (
     <Screen title={t.help.title} headerLogout={false}>
@@ -28,7 +30,7 @@ export default function HelpPage() {
                 <span className="min-w-0 flex-1">{t.help.faq[key].question}</span>
                 <Chevron className="text-brand-ink transition-transform duration-200 group-open:rotate-90" />
               </summary>
-              <p className="m-0 px-4 pb-4 text-[15px] leading-relaxed text-muted">{t.help.faq[key].answer}</p>
+              <p className="m-0 px-4 pb-4 text-[15px] leading-relaxed text-muted">{key === 'masters' && !paid ? t.help.mastersAnswerFree : t.help.faq[key].answer}</p>
             </details>
           ))}
         </div>
