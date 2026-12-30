@@ -106,6 +106,13 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Manzilni xaritada belgilash** (2026-12-31, Samandar: «buyurtmachi kartaga kirib, manzil qayerdaligini o'zi
+  belgilasin»). Manzil shaklida «Joylashuvimni aniqlash» yonida «Xaritada belgilash»: dialogda Leaflet + OpenStreetMap
+  xaritasi (kalitsiz, faqat dialog ochilganda yuklanadi — `components/MapView.tsx` lazy), o'rtada qotgan pin; mijoz
+  xaritani surib «Shu joy» bosadi → nuqta `GET /api/geo/reverse` dan tuman va ko'chani to'ldiradi, koordinata
+  buyurtma/manzilga yoziladi (GPS bilan bir xil yo'l, `AddressFields.fill`). Avval nuqta bo'lsa xarita shu joydan,
+  bo'lmasa Toshkent markazidan ochiladi. Paket `leaflet` 1.9.4.
+
 - **Dezinfeksiya, Mebel va Malyarka bo'limlari** (2026-12-30, Samandar; narxlar internetdan, taxminiy, admin
   «Xizmatlar»da o'zgartiradi). Hammasi «…dan», 1–2 xonali uy yoki 10 m² gacha:
   **Dezinfeksiya** — tarakan 300 000, klop 350 000, kalamush/sichqon 400 000, chumoli/burga/pashsha 300 000,

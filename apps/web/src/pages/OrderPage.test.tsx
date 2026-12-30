@@ -15,6 +15,14 @@ import {
   unstubGeolocation,
 } from '../testing';
 
+vi.mock('../components/MapView', () => ({
+  default: ({ onMove }: { onMove: (point: { latitude: number; longitude: number }) => void }) => (
+    <button type="button" onClick={() => onMove({ latitude: 41.3111, longitude: 69.2797 })}>
+      Xaritani surish
+    </button>
+  ),
+}));
+
 let fetchMock: Mock;
 
 const user = userEvent.setup();
@@ -310,6 +318,34 @@ describe('order page', () => {
       latitude: 41.3385,
       longitude: 69.2853,
       save: false,
+    });
+  });
+
+  it('lets the customer mark the home on the map and sends that place', async () => {
+    const order = orderDetail({ id: 15 });
+    mockApi(fetchMock, {
+      'GET /addresses': { addresses: [savedAddress] },
+      'GET /geo/reverse?lat=41.3111&lon=69.2797': { districtId: 2, street: "Navoiy ko'chasi" },
+      'POST /orders': () => json(201, { order }),
+      'GET /orders/15': { order },
+    });
+    renderAt('/mijoz/buyurtma?xizmat=elektrSocket');
+    await placeStep();
+    await user.click(await screen.findByRole('radio', { name: 'Yangi manzil' }));
+    await user.click(screen.getByRole('button', { name: 'Xaritada belgilash' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Uyingiz joyini belgilang' });
+    await user.click(await within(dialog).findByRole('button', { name: 'Xaritani surish' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Shu joy' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText("Aniqlandi: Chilonzor, Navoiy ko'chasi")).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Uy raqami'), '5');
+    await user.click(screen.getByRole('checkbox', { name: 'Manzilni saqlash' }));
+    await user.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+    await waitFor(() => expect(calls(fetchMock, 'POST', '/orders')).toHaveLength(1));
+    expect((bodyOf(calls(fetchMock, 'POST', '/orders')[0]) as { address: unknown }).address).toMatchObject({
+      districtId: 2,
+      latitude: 41.3111,
+      longitude: 69.2797,
     });
   });
 

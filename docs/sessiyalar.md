@@ -2,6 +2,11 @@
 
 > Har sessiya oxirida bitta qisqa bo'lim qo'shiladi: nima qilindi, qaysi commitlar, nima qoldi. Eng yangisi tepada.
 
+## 2026-12-31
+
+- Mijoz manzilini xaritada o'zi belgilaydi (Leaflet + OpenStreetMap, pin, «Shu joy» → tuman va ko'cha to'ladi). Brauzerda
+  telefon o'lchamida sinaldi; buyurtma testida xarita o'rinbosari bilan tekshiriladi.
+
 ## 2026-12-30
 
 - Dezinfeksiya, Mebel, Malyarka bo'limlari (har biri 6 xizmat, narxlar internetdagi Toshkent narxlaridan). Web 558 test.

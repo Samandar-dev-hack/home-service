@@ -8,6 +8,27 @@ import type { NewAddress, ReversePlace } from '../orders/types';
 import { Button } from './Button';
 import { Field } from './Field';
 import { CheckIcon, PinIcon } from './icons';
+import { MapPicker } from './MapPicker';
+import type { MapPoint } from './MapView';
+
+function MapIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z" />
+      <path d="M9 4v14M15 6v14" />
+    </svg>
+  );
+}
 
 export type AddressDraft = {
   districtId: string;
@@ -82,6 +103,7 @@ export function AddressFields({
   const errorId = `${id}-error`;
   const [geo, setGeo] = useState<Locating>({ kind: 'idle' });
   const [locatable] = useState(canLocate);
+  const [picking, setPicking] = useState(false);
   const latest = useRef({ value, onChange });
   latest.current = { value, onChange };
   const attempt = useRef(0);
@@ -99,6 +121,41 @@ export function AddressFields({
 
   const busy = geo.kind === 'busy';
 
+  const fill = async (latitude: number, longitude: number) => {
+    attempt.current += 1;
+    const run = attempt.current;
+    setGeo({ kind: 'busy' });
+    let place: ReversePlace;
+    try {
+      place = await reversePlace(latitude, longitude);
+    } catch (error) {
+      if (run === attempt.current) {
+        setGeo({ kind: 'error', error });
+      }
+      return;
+    }
+    if (run !== attempt.current) {
+      return;
+    }
+    const current = latest.current.value;
+    latest.current.onChange({
+      ...current,
+      districtId: place.districtId === null ? current.districtId : String(place.districtId),
+      street: place.street ?? current.street,
+      latitude,
+      longitude,
+    });
+    setGeo({
+      kind: 'found',
+      latitude,
+      longitude,
+      districtId: place.districtId,
+      street: place.street,
+      source: place.source ?? 'osm',
+    });
+    houseRef.current?.focus();
+  };
+
   const locate = () => {
     if (busy) {
       return;
@@ -107,37 +164,10 @@ export function AddressFields({
     const run = attempt.current;
     setGeo({ kind: 'busy' });
     navigator.geolocation.getCurrentPosition(
-      async ({ coords }) => {
-        const { latitude, longitude } = coords;
-        let place: ReversePlace;
-        try {
-          place = await reversePlace(latitude, longitude);
-        } catch (error) {
-          if (run === attempt.current) {
-            setGeo({ kind: 'error', error });
-          }
-          return;
+      ({ coords }) => {
+        if (run === attempt.current) {
+          void fill(coords.latitude, coords.longitude);
         }
-        if (run !== attempt.current) {
-          return;
-        }
-        const current = latest.current.value;
-        latest.current.onChange({
-          ...current,
-          districtId: place.districtId === null ? current.districtId : String(place.districtId),
-          street: place.street ?? current.street,
-          latitude,
-          longitude,
-        });
-        setGeo({
-          kind: 'found',
-          latitude,
-          longitude,
-          districtId: place.districtId,
-          street: place.street,
-          source: place.source ?? 'osm',
-        });
-        houseRef.current?.focus();
       },
       (error) => {
         if (run === attempt.current) {
@@ -146,6 +176,11 @@ export function AddressFields({
       },
       POSITION_OPTIONS,
     );
+  };
+
+  const pick = (point: MapPoint) => {
+    setPicking(false);
+    void fill(point.latitude, point.longitude);
   };
 
   const found =
@@ -166,12 +201,19 @@ export function AddressFields({
 
   return (
     <div className="flex flex-col gap-3">
-      {locatable && (
-        <div className="flex flex-col gap-1.5">
-          <Button variant="outline" onClick={locate} busy={busy} aria-busy={busy || undefined}>
-            <PinIcon className={busy ? 'motion-safe:animate-pulse' : ''} />
-            {busy ? t.order.locating : t.order.locate}
+      <div className="flex flex-col gap-1.5">
+        <div className={`grid gap-2 ${locatable ? 'grid-cols-1 min-[400px]:grid-cols-2' : 'grid-cols-1'}`}>
+          {locatable && (
+            <Button variant="outline" onClick={locate} busy={busy} aria-busy={busy || undefined}>
+              <PinIcon className={busy ? 'motion-safe:animate-pulse' : ''} />
+              {busy ? t.order.locating : t.order.locate}
+            </Button>
+          )}
+          <Button variant="outline" onClick={() => setPicking(true)} disabled={busy}>
+            <MapIcon />
+            {t.order.pickOnMap}
           </Button>
+        </div>
           <div role="status" className="flex flex-col gap-1">
             {foundText && (
               <p className="pop m-0 flex items-start gap-2 text-sm leading-snug font-semibold text-ok">
@@ -193,7 +235,17 @@ export function AddressFields({
               {geoError}
             </p>
           )}
-        </div>
+      </div>
+      {picking && (
+        <MapPicker
+          start={
+            value.latitude !== null && value.longitude !== null
+              ? { latitude: value.latitude, longitude: value.longitude }
+              : null
+          }
+          onPick={pick}
+          onClose={() => setPicking(false)}
+        />
       )}
       <div className="flex flex-col gap-1.5">
         <label
