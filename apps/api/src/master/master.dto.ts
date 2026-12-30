@@ -12,7 +12,7 @@ import {
 import { isHome } from '../catalog/regions';
 import { MasterErrorCode, masterError } from './master.errors';
 
-export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika', 'kafel', 'eshik'];
+export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika', 'kafel', 'eshik', 'dezinfeksiya', 'mebel', 'malyarka'];
 const DISTRICTS_MAX = 12;
 const ABOUT_MAX = 500;
 const HOME_ADDRESS_MIN = 3;

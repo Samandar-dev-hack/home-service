@@ -60,7 +60,7 @@ describe('admin services', () => {
     const agent = await adminAgent();
     const res = await agent.get('/api/admin/services');
     expect(res.status).toBe(200);
-    expect(res.body.services).toHaveLength(30);
+    expect(res.body.services).toHaveLength(48);
     expect(res.body.services.slice(0, 2)).toEqual([
       {
         key: 'elektrSocket',

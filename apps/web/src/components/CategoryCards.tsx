@@ -30,6 +30,24 @@ const cardStyles: Record<CategorySlug, { card: string; subtitle: string; icon: s
     icon: 'bg-brand-tint text-brand-ink',
     chevron: 'text-brand-ink',
   },
+  dezinfeksiya: {
+    card: 'glass text-ink',
+    subtitle: 'text-muted',
+    icon: 'bg-ok/15 text-ok',
+    chevron: 'text-brand-ink',
+  },
+  mebel: {
+    card: 'glass text-ink',
+    subtitle: 'text-muted',
+    icon: 'bg-brand-tint text-brand-ink',
+    chevron: 'text-brand-ink',
+  },
+  malyarka: {
+    card: 'glass text-ink',
+    subtitle: 'text-muted',
+    icon: 'bg-accent/25 text-ink',
+    chevron: 'text-brand-ink',
+  },
 };
 
 export function CategoryCards({ urgent = false, offset = 0 }: { urgent?: boolean; offset?: number }) {

@@ -85,6 +85,12 @@ export const catalog: CatalogService[] = [
   { key: 'kafelMixer', category: 'kafel', priceKind: 'ON_SITE', amount: null },
   { key: 'kafelMirror', category: 'kafel', priceKind: 'ON_SITE', amount: null },
   { key: 'kafelOther', category: 'kafel', priceKind: 'ON_SITE', amount: null },
+  { key: 'dezTarakan', category: 'dezinfeksiya', priceKind: 'FROM', amount: 300000 },
+  { key: 'dezKlop', category: 'dezinfeksiya', priceKind: 'FROM', amount: 350000 },
+  { key: 'dezRat', category: 'dezinfeksiya', priceKind: 'FROM', amount: 400000 },
+  { key: 'dezInsects', category: 'dezinfeksiya', priceKind: 'FROM', amount: 300000 },
+  { key: 'dezVirus', category: 'dezinfeksiya', priceKind: 'FROM', amount: 300000 },
+  { key: 'dezOther', category: 'dezinfeksiya', priceKind: 'ON_SITE', amount: null },
 ];
 
 export const districts: District[] = [

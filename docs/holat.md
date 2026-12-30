@@ -106,6 +106,16 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Dezinfeksiya, Mebel va Malyarka bo'limlari** (2026-12-30, Samandar; narxlar internetdan, taxminiy, admin
+  «Xizmatlar»da o'zgartiradi). Hammasi «…dan», 1–2 xonali uy yoki 10 m² gacha:
+  **Dezinfeksiya** — tarakan 300 000, klop 350 000, kalamush/sichqon 400 000, chumoli/burga/pashsha 300 000,
+  virus/mog'or 300 000, boshqa — joyida (manba: bermuda.uz, service-eco.uz, OLX, birbir.uz; 1 xonali kvartira
+  300–500 ming). **Mebel** — shkaf/komod yig'ish 200 000, oshxona 400 000, ta'mir 100 000, ajratish 150 000,
+  polka osish 80 000, boshqa (manba: vsemastera.com, master-mebel.gl.uz: 200–600 ming). **Malyarka** — devor bo'yash
+  300 000, shpaklyovka+bo'yash 650 000, shift 450 000, gulqog'oz 300 000, darz/dog' 150 000, boshqa (manba: kslux.uz,
+  service-eco.uz: bo'yash 25–33 ming/m², shpaklyovka 30–45 ming/m²). Migratsiyalar `20261230110000…`,
+  `20261230120000…`; 7 bo'lim, 48 xizmat.
+
 - **Abonement vaqtincha o'chirildi** (2026-12-30, Samandar: «hozircha barcha abonement qismini o'chirib tursang»).
   Kalit — server `.env` dagi `SUBSCRIPTION_ENABLED`: yozilmagan yoki `0` — o'chiq, `1` — yoqiq (keyin `pm2 restart
   home-service-api`). O'chiq bo'lsa: har bir tasdiqlangan usta yangi buyurtmalarni ko'radi va oladi, admin istalgan

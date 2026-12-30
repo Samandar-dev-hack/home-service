@@ -1,6 +1,6 @@
 import type { Dictionary } from '../i18n';
 
-export type CategorySlug = 'elektr' | 'santexnika' | 'kafel' | 'eshik';
+export type CategorySlug = 'elektr' | 'santexnika' | 'kafel' | 'eshik' | 'dezinfeksiya' | 'mebel' | 'malyarka';
 
 type Strings = Dictionary['categories'];
 
@@ -56,12 +56,49 @@ export const categories: Category[] = [
     subtitleKey: 'eshik',
     services: ['eshikLock', 'eshikAdjust', 'eshikCloser', 'eshikInterior', 'eshikEntrance', 'eshikOther'],
   },
+  {
+    slug: 'dezinfeksiya',
+    titleKey: 'dezinfeksiya',
+    subtitleKey: 'dezinfeksiya',
+    services: ['dezTarakan', 'dezKlop', 'dezRat', 'dezInsects', 'dezVirus', 'dezOther'],
+  },
+  {
+    slug: 'mebel',
+    titleKey: 'mebel',
+    subtitleKey: 'mebel',
+    services: [
+      'mebelAssembly',
+      'mebelKitchen',
+      'mebelRepair',
+      'mebelDisassemble',
+      'mebelShelf',
+      'mebelOther',
+    ],
+  },
+  {
+    slug: 'malyarka',
+    titleKey: 'malyarka',
+    subtitleKey: 'malyarka',
+    services: [
+      'malyarkaPaint',
+      'malyarkaPutty',
+      'malyarkaCeiling',
+      'malyarkaWallpaper',
+      'malyarkaPatch',
+      'malyarkaOther',
+    ],
+  },
 ];
 
 export type ServiceKey = keyof Strings['services'];
 
 export function isCategorySlug(value: unknown): value is CategorySlug {
-  return value === 'elektr' || value === 'santexnika' || value === 'kafel' || value === 'eshik';
+  return (
+    value === 'elektr' || value === 'santexnika' || value === 'kafel' || value === 'eshik' ||
+    value === 'dezinfeksiya' ||
+    value === 'mebel' ||
+    value === 'malyarka'
+  );
 }
 
 export function formatAmount(amount: number): string {

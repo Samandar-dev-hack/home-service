@@ -8,6 +8,53 @@ export function CategoryIcon({ slug, size = 24 }: { slug: CategorySlug; size?: n
       </svg>
     );
   }
+  if (slug === 'mebel' || slug === 'malyarka') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {slug === 'mebel' ? (
+          <>
+            <rect x="4" y="3.5" width="16" height="15" rx="2" />
+            <path d="M12 3.5v15M10 10.5v1.5M14 10.5v1.5M6.5 18.5V21M17.5 18.5V21" />
+          </>
+        ) : (
+          <>
+            <rect x="4" y="3.5" width="13" height="5.5" rx="1.5" />
+            <path d="M17 6.25h2.5v5H11.5V14" />
+            <rect x="10" y="14" width="3" height="7" rx="1" />
+          </>
+        )}
+      </svg>
+    );
+  }
+  if (slug === 'dezinfeksiya') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M9 8h5l1 3v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9z" />
+        <path d="M10 8V5h3v3M13 5h3.5" />
+        <path d="M19 3.5v.01M20.5 6v.01M19 8.5v.01" />
+      </svg>
+    );
+  }
   if (slug === 'eshik') {
     return (
       <svg

@@ -4,6 +4,7 @@
 
 ## 2026-12-30
 
+- Dezinfeksiya, Mebel, Malyarka bo'limlari (har biri 6 xizmat, narxlar internetdagi Toshkent narxlaridan). Web 558 test.
 - Abonement vaqtincha o'chirildi (SUBSCRIPTION_ENABLED kaliti, standart o'chiq): ustalar abonementsiz ishlaydi, abonement
   saytda ko'rinmaydi, matnlarda «hozircha bepul». Qayta yoqish: server .env da SUBSCRIPTION_ENABLED=1.
 - Usta profili uchun 3 variant chizildi (canvas-design, dizayn/usta-profil/), Samandar B ni tanladi: 4 plitka (reyting,

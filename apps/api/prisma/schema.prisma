@@ -101,6 +101,9 @@ enum ServiceCategory {
   santexnika
   kafel
   eshik
+  dezinfeksiya
+  mebel
+  malyarka
 }
 
 enum PriceKind {

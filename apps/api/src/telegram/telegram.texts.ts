@@ -34,6 +34,24 @@ const SERVICE_NAMES: Record<string, string> = {
   eshikInterior: "Ichki eshik o'rnatish",
   eshikEntrance: "Kirish (metall) eshik o'rnatish",
   eshikOther: 'Eshik: boshqa ish',
+  dezTarakan: 'Tarakanlarga qarshi ishlov',
+  dezKlop: 'Klopga qarshi ishlov',
+  dezRat: 'Kalamush va sichqonga qarshi ishlov',
+  dezInsects: 'Chumoli, burga yoki pashshaga qarshi ishlov',
+  dezVirus: "Virus, bakteriya va mog'orga qarshi dezinfeksiya",
+  dezOther: 'Dezinfeksiya: boshqa ish',
+  mebelAssembly: "Shkaf yoki komod yig'ish",
+  mebelKitchen: "Oshxona mebelini yig'ish",
+  mebelRepair: "Mebel ta'miri",
+  mebelDisassemble: 'Mebelni qismlarga ajratish',
+  mebelShelf: 'Polka yoki javon osish',
+  mebelOther: 'Mebel: boshqa ish',
+  malyarkaPaint: "Devor bo'yash",
+  malyarkaPutty: "Shpaklyovka va bo'yash",
+  malyarkaCeiling: "Shift bo'yash",
+  malyarkaWallpaper: "Gulqog'oz yopishtirish",
+  malyarkaPatch: "Darz va dog'ni tuzatib bo'yash",
+  malyarkaOther: 'Malyarka: boshqa ish',
 };
 
 const CATEGORY_NAMES: Record<ServiceCategory, string> = {
@@ -41,6 +59,9 @@ const CATEGORY_NAMES: Record<ServiceCategory, string> = {
   santexnika: 'Santexnik',
   kafel: 'Kafel va hammom',
   eshik: 'Eshik',
+  dezinfeksiya: 'Dezinfeksiya',
+  mebel: 'Mebel',
+  malyarka: 'Malyarka',
 };
 
 const DISTRICT_NAMES: Record<string, string> = {

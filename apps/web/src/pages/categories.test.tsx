@@ -66,6 +66,21 @@ describe('customer categories', () => {
     expect(plumbing).toHaveAccessibleName(/^Santexnik\s?Kran, quvur, unitaz, suv isitgich$/);
   });
 
+  it('opens the Dezinfeksiya section with its six services', async () => {
+    mockApi(fetchMock, {});
+    renderAt('/mijoz/xizmat/dezinfeksiya');
+    expect(await screen.findByRole('heading', { name: 'Dezinfeksiya', level: 1 })).toBeInTheDocument();
+    for (const name of [
+      'Tarakanlarga qarshi ishlov (1–2 xonali uy)',
+      'Klopga qarshi ishlov (1–2 xonali uy)',
+      'Kalamush va sichqonlarga qarshi (deratizatsiya)',
+      'Chumoli, burga, pashshaga qarshi ishlov',
+      "Virus, bakteriya va mog'orga qarshi dezinfeksiya",
+    ]) {
+      expect(await screen.findByText(name)).toBeInTheDocument();
+    }
+  });
+
   it('names the browser tab after the page', async () => {
     mockApi(fetchMock, {});
     renderAt('/mijoz/xizmat/elektr');

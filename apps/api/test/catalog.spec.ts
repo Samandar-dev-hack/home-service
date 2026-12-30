@@ -34,6 +34,24 @@ const SERVICES = [
   { key: 'eshikInterior', category: 'eshik', priceKind: 'FROM', amount: 300000 },
   { key: 'eshikEntrance', category: 'eshik', priceKind: 'FROM', amount: 500000 },
   { key: 'eshikOther', category: 'eshik', priceKind: 'ON_SITE', amount: null },
+  { key: 'dezTarakan', category: 'dezinfeksiya', priceKind: 'FROM', amount: 300000 },
+  { key: 'dezKlop', category: 'dezinfeksiya', priceKind: 'FROM', amount: 350000 },
+  { key: 'dezRat', category: 'dezinfeksiya', priceKind: 'FROM', amount: 400000 },
+  { key: 'dezInsects', category: 'dezinfeksiya', priceKind: 'FROM', amount: 300000 },
+  { key: 'dezVirus', category: 'dezinfeksiya', priceKind: 'FROM', amount: 300000 },
+  { key: 'dezOther', category: 'dezinfeksiya', priceKind: 'ON_SITE', amount: null },
+  { key: 'mebelAssembly', category: 'mebel', priceKind: 'FROM', amount: 200000 },
+  { key: 'mebelKitchen', category: 'mebel', priceKind: 'FROM', amount: 400000 },
+  { key: 'mebelRepair', category: 'mebel', priceKind: 'FROM', amount: 100000 },
+  { key: 'mebelDisassemble', category: 'mebel', priceKind: 'FROM', amount: 150000 },
+  { key: 'mebelShelf', category: 'mebel', priceKind: 'FROM', amount: 80000 },
+  { key: 'mebelOther', category: 'mebel', priceKind: 'ON_SITE', amount: null },
+  { key: 'malyarkaPaint', category: 'malyarka', priceKind: 'FROM', amount: 300000 },
+  { key: 'malyarkaPutty', category: 'malyarka', priceKind: 'FROM', amount: 650000 },
+  { key: 'malyarkaCeiling', category: 'malyarka', priceKind: 'FROM', amount: 450000 },
+  { key: 'malyarkaWallpaper', category: 'malyarka', priceKind: 'FROM', amount: 300000 },
+  { key: 'malyarkaPatch', category: 'malyarka', priceKind: 'FROM', amount: 150000 },
+  { key: 'malyarkaOther', category: 'malyarka', priceKind: 'ON_SITE', amount: null },
 ];
 
 const DISTRICT_SLUGS = [
@@ -66,7 +84,7 @@ describe('catalog and districts', () => {
     await prisma.$disconnect();
   });
 
-  it('lists the 30 services with their prices in order, without signing in', async () => {
+  it('lists the 48 services with their prices in order, without signing in', async () => {
     const res = await request(app.getHttpServer()).get('/api/catalog');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ services: SERVICES });
@@ -77,7 +95,7 @@ describe('catalog and districts', () => {
     const res = await request(app.getHttpServer()).get('/api/catalog');
     await prisma.service.update({ where: { key: 'elektrLamp' }, data: { active: true } });
     expect(res.body.services.map((s: { key: string }) => s.key)).not.toContain('elektrLamp');
-    expect(res.body.services).toHaveLength(29);
+    expect(res.body.services).toHaveLength(47);
   });
 
   it('lists the 12 Tashkent districts in order, without signing in', async () => {
