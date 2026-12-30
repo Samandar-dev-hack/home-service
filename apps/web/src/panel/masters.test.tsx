@@ -90,10 +90,7 @@ describe('masters list on a wide screen', () => {
     renderAt('/admin/ustalar');
     expect(await screen.findByText('2 ta usta')).toBeInTheDocument();
     const main = screen.getByRole('main');
-    expect(within(main).getByRole('link', { name: 'Yangi usta' })).toHaveAttribute(
-      'href',
-      '/admin/ustalar/yangi',
-    );
+    expect(within(main).queryByRole('link', { name: 'Yangi usta' })).not.toBeInTheDocument();
   });
 
   it('opens the master when the name is followed', async () => {

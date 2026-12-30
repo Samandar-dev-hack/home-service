@@ -11,9 +11,11 @@ import {
 } from '../common/parse';
 import { MasterErrorCode, masterError } from './master.errors';
 
-export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika', 'kafel'];
+export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika', 'kafel', 'eshik'];
 const DISTRICTS_MAX = 12;
 const ABOUT_MAX = 500;
+const HOME_ADDRESS_MIN = 3;
+const HOME_ADDRESS_MAX = 200;
 const NOTE_MAX = 500;
 const MATERIALS_MAX = 100_000_000;
 const REASON_MIN = 3;
@@ -23,6 +25,11 @@ const QUOTE_MAX = 50_000_000;
 const QUOTE_STEP = 1_000;
 
 export type ProfileInput = { districtIds: number[]; about: string };
+export type ApplicationInput = ProfileInput & {
+  categories: ServiceCategory[];
+  homeDistrictId: number;
+  homeAddress: string;
+};
 export type Location = { latitude: number; longitude: number } | null;
 export type FinishInput = { note: string | null; materialsAmount: number | null; amount: number | null };
 
@@ -59,6 +66,23 @@ export function parseProfile(body: unknown): ProfileInput {
   return {
     districtIds: parseDistrictIds(raw.districtIds),
     about: parseAbout(raw.about),
+  };
+}
+
+export function parseApplication(body: unknown): ApplicationInput {
+  const raw = asRecord(body);
+  const categories = parseCategories(raw.categories);
+  if (!isDbId(raw.homeDistrictId)) throw masterError('HOME_INVALID');
+  if (!isText(raw.homeAddress)) throw masterError('HOME_INVALID');
+  const homeAddress = raw.homeAddress.trim();
+  if (homeAddress.length < HOME_ADDRESS_MIN || homeAddress.length > HOME_ADDRESS_MAX) {
+    throw masterError('HOME_INVALID');
+  }
+  return {
+    categories,
+    homeDistrictId: raw.homeDistrictId,
+    homeAddress,
+    ...parseProfile(body),
   };
 }
 

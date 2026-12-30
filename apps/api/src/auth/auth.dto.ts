@@ -45,7 +45,7 @@ const password = z
   .refine((value) => Array.from(value).length >= MIN_PASSWORD_CHARS, fail('PASSWORD_SHORT'))
   .refine((value) => Buffer.byteLength(value, 'utf8') <= MAX_PASSWORD_BYTES, fail('PASSWORD_LONG'));
 
-const role = z.literal('CUSTOMER', fail('ROLE_INVALID')).optional();
+const role = z.enum(['CUSTOMER', 'MASTER'], fail('ROLE_INVALID')).optional();
 
 const registerSchema = z.object({ phone, fullName, password, role });
 

@@ -87,11 +87,38 @@ describe('Register', () => {
     });
   });
 
-  it('offers no role choice: only customers register here', () => {
+  it('starts as a customer and lets a master pick their role', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json(201, {
+        user: {
+          id: 2,
+          phone: '+998901234567',
+          fullName: 'Ali Valiyev',
+          role: 'MASTER',
+          masterStatus: 'PENDING',
+          mustChangePassword: false,
+        },
+      }),
+    );
     renderPage();
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
-    expect(screen.queryByText(/ustaman/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Mijozman' })).toBeChecked();
+    expect(screen.queryByText(/Keyingi qadamda/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Ustaman' }));
+    expect(screen.getByRole('radio', { name: 'Ustaman' })).toBeChecked();
+    expect(screen.getByText(/Keyingi qadamda bo'limingiz/)).toBeInTheDocument();
+    await fillForm();
+    await user.click(screen.getByRole('button', { name: "Ro'yxatdan o'tish" }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/register',
+      expect.objectContaining({
+        body: JSON.stringify({
+          phone: '90 123 45 67',
+          password: 'sirli-parol-1',
+          fullName: 'Ali Valiyev',
+          role: 'MASTER',
+        }),
+      }),
+    );
   });
 
   it('shows that the phone is taken and keeps what was typed', async () => {

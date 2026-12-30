@@ -145,7 +145,13 @@ export class AdminMastersService {
     return this.get(userId);
   }
 
-  approve(userId: number): Promise<AdminMasterView> {
+  async approve(userId: number): Promise<AdminMasterView> {
+    const profile = await this.prisma.masterProfile.findFirst({
+      where: { userId, user: { role: 'MASTER' } },
+      select: { appliedAt: true },
+    });
+    if (!profile) throw new NotFoundException();
+    if (!profile.appliedAt) throw masterError('APPLICATION_INCOMPLETE');
     return this.move(userId, {
       from: NOT_SUSPENDED,
       refused: 'MASTER_SUSPENDED',

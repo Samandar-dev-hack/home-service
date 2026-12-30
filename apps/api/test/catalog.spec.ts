@@ -28,6 +28,12 @@ const SERVICES = [
   { key: 'kafelMixer', category: 'kafel', priceKind: 'ON_SITE', amount: null },
   { key: 'kafelMirror', category: 'kafel', priceKind: 'ON_SITE', amount: null },
   { key: 'kafelOther', category: 'kafel', priceKind: 'ON_SITE', amount: null },
+  { key: 'eshikLock', category: 'eshik', priceKind: 'FIXED', amount: 100000 },
+  { key: 'eshikAdjust', category: 'eshik', priceKind: 'FROM', amount: 80000 },
+  { key: 'eshikCloser', category: 'eshik', priceKind: 'FIXED', amount: 150000 },
+  { key: 'eshikInterior', category: 'eshik', priceKind: 'FROM', amount: 300000 },
+  { key: 'eshikEntrance', category: 'eshik', priceKind: 'FROM', amount: 500000 },
+  { key: 'eshikOther', category: 'eshik', priceKind: 'ON_SITE', amount: null },
 ];
 
 const DISTRICT_SLUGS = [
@@ -60,7 +66,7 @@ describe('catalog and districts', () => {
     await prisma.$disconnect();
   });
 
-  it('lists the 24 services with their prices in order, without signing in', async () => {
+  it('lists the 30 services with their prices in order, without signing in', async () => {
     const res = await request(app.getHttpServer()).get('/api/catalog');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ services: SERVICES });
@@ -71,7 +77,7 @@ describe('catalog and districts', () => {
     const res = await request(app.getHttpServer()).get('/api/catalog');
     await prisma.service.update({ where: { key: 'elektrLamp' }, data: { active: true } });
     expect(res.body.services.map((s: { key: string }) => s.key)).not.toContain('elektrLamp');
-    expect(res.body.services).toHaveLength(23);
+    expect(res.body.services).toHaveLength(29);
   });
 
   it('lists the 12 Tashkent districts in order, without signing in', async () => {

@@ -2,7 +2,7 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-24** (ustalar abonementi, mijozga taxminiy katalog narxi qaytdi, «Kafel va hammom»).
+> Oxirgi yangilanish: **2026-12-30** (usta o'zi ro'yxatdan o'tadi, 2 qadamli ariza; to'rtinchi bo'lim «Eshik»).
 
 ## Qisqacha
 
@@ -105,6 +105,19 @@ Sayt `http://localhost:5190`. Testlar: `pnpm test`.
 To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
+
+- **Usta o'zi ro'yxatdan o'tadi va Eshik bo'limi** (2026-12-30, Samandar: «ustani admin ro'yxatga olmasin, usta ilovadan
+  o'zi ro'yxatdan o'tsin»; reja `docs/rejalar/2026-12-30-usta-royxatdan-otish.md`). 2026-12-21 dagi «ustani admin
+  qo'shadi» qarori o'rniga: `/royxatdan-otish` da «Mijozman / Ustaman» tanlovi (`?rol=usta` — usta tanlangan; panel
+  kirish sahifasida «Usta bo'lib ro'yxatdan o'tish» havolasi). Usta: 1) ism, telefon, parol → `MASTER`, `PENDING`,
+  `appliedAt = null`; 2) `/usta` da ariza ustasi `pages/MasterApply.tsx` — bo'lim(lar); 3) yashash tumani va manzili,
+  ish tumanlari, o'zi haqida → `PUT /api/master/application` (`appliedAt` qo'yiladi). Keyin «Arizangiz ko'rib
+  chiqilmoqda»; rad etilsa ariza qayta to'ldiriladi. Admin ariza to'ldirilmagan ustani tasdiqlay olmaydi
+  (`APPLICATION_INCOMPLETE`), usta sahifasida «Yashash joyi». «Yangi usta» tugmasi yashirildi (sahifa va API qoldi).
+  `MasterProfile.homeDistrictId`, `homeAddress`. **Eshik**: 6 xizmat (qulf 100 000; sozlash 80 000 dan; dovodchik
+  150 000; ichki eshik 300 000 dan; metall eshik 500 000 dan; boshqa — joyida), narxlar taxminiy, admin «Xizmatlar»
+  sahifasida o'zgartiradi. Migratsiyalar `20261230090000_eshik_category`, `…090100_eshik_services`,
+  `…090200_master_home`.
 
 - **Telegram bildirishnomalari** (2026-12-24, reja `docs/rejalar/2026-12-24-chat-telegram.md`): profil sahifasida
   «Telegramni ulash» (bir martalik kod, 15 daqiqa, `/start <kod>`), «Uzish», bot `/stop`. Mijozga: usta oldi, ish
@@ -250,6 +263,8 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
+0. **Ustalarni taklif qilish:** endi usta o'zi ro'yxatdan o'tadi — havola
+   `https://homeservice.93-127-160-253.sslip.io/royxatdan-otish?rol=usta`; eshik narxlarini 3–5 eshiksoz bilan tekshirish.
 0. **Kafelchi ustalar:** `docs/tadqiqot/kafel-ustalar.md` dagi 46 ta e'lon beruvchiga qo'ng'iroq, uchrashuv va panelda
    «Kafel» bo'limi bilan ro'yxatga olish; 3–5 ustadan germetik, kafel almashtirish va vanna ekrani narxini tekshirish.
 1. **Play Market** (2026-12-21 tayyorlandi, `docs/play-market/README.md`): Samandar Android Studio o'rnatadi, imzo

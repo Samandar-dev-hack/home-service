@@ -4,7 +4,7 @@ import type { AdminMaster } from '../admin/hooks';
 import type { MasterStatus } from '../auth/types';
 import { useDistricts, type District } from '../catalog/hooks';
 import { Screen } from '../components/CustomerScreen';
-import { PersonPlusIcon, SearchIcon } from '../components/icons';
+import { SearchIcon } from '../components/icons';
 import { categoryNames, districtNames } from '../components/MasterSummary';
 import { PersonPhone } from '../components/PersonPhone';
 import { LoadError, Loading } from '../components/QueryState';
@@ -272,13 +272,6 @@ export function MastersPage() {
         <h1 className="m-0 font-display text-[30px] leading-tight font-bold tracking-tight">
           {t.panel.nav.masters}
         </h1>
-        <Link
-          to="/admin/ustalar/yangi"
-          className="press sheen relative box-border flex h-12 items-center justify-center gap-2 overflow-hidden rounded-[14px] bg-accent px-5 text-base font-semibold text-on-accent no-underline shadow-[0_10px_24px_-12px_rgb(199_154_0/0.8)]"
-        >
-          <PersonPlusIcon />
-          {t.panel.nav.newMaster}
-        </Link>
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">

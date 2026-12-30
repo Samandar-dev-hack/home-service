@@ -46,7 +46,8 @@ export class AuthService {
           phone: input.phone,
           passwordHash,
           fullName: input.fullName,
-          role: 'CUSTOMER',
+          role: input.role ?? 'CUSTOMER',
+          masterProfile: input.role === 'MASTER' ? { create: { status: 'PENDING' } } : undefined,
         },
         include: { masterProfile: true },
       });

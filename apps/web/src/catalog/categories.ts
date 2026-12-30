@@ -1,6 +1,6 @@
 import type { Dictionary } from '../i18n';
 
-export type CategorySlug = 'elektr' | 'santexnika' | 'kafel';
+export type CategorySlug = 'elektr' | 'santexnika' | 'kafel' | 'eshik';
 
 type Strings = Dictionary['categories'];
 
@@ -50,12 +50,18 @@ export const categories: Category[] = [
       'kafelOther',
     ],
   },
+  {
+    slug: 'eshik',
+    titleKey: 'eshik',
+    subtitleKey: 'eshik',
+    services: ['eshikLock', 'eshikAdjust', 'eshikCloser', 'eshikInterior', 'eshikEntrance', 'eshikOther'],
+  },
 ];
 
 export type ServiceKey = keyof Strings['services'];
 
 export function isCategorySlug(value: unknown): value is CategorySlug {
-  return value === 'elektr' || value === 'santexnika' || value === 'kafel';
+  return value === 'elektr' || value === 'santexnika' || value === 'kafel' || value === 'eshik';
 }
 
 export function formatAmount(amount: number): string {

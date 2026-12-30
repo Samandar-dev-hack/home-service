@@ -28,12 +28,19 @@ const SERVICE_NAMES: Record<string, string> = {
   kafelMixer: "Smesitel o'rnatish",
   kafelMirror: 'Oyna yoki javoncha osish',
   kafelOther: 'Kafel va hammom: boshqa ish',
+  eshikLock: 'Qulf yoki serdsevinani almashtirish',
+  eshikAdjust: 'Eshikni sozlash',
+  eshikCloser: "Dovodchik o'rnatish",
+  eshikInterior: "Ichki eshik o'rnatish",
+  eshikEntrance: "Kirish (metall) eshik o'rnatish",
+  eshikOther: 'Eshik: boshqa ish',
 };
 
 const CATEGORY_NAMES: Record<ServiceCategory, string> = {
   elektr: 'Elektrik',
   santexnika: 'Santexnik',
   kafel: 'Kafel va hammom',
+  eshik: 'Eshik',
 };
 
 const DISTRICT_NAMES: Record<string, string> = {

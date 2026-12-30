@@ -97,6 +97,8 @@ export type AdminMaster = {
   categories: CategorySlug[];
   districtIds: number[];
   about: string;
+  homeDistrictId: number | null;
+  homeAddress: string | null;
   documents: Array<{ id: number }>;
   appliedAt: string | null;
   rating: Rating;

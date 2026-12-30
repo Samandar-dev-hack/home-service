@@ -105,7 +105,7 @@ describe('role routing', () => {
       mustChangePassword: false,
     });
     renderAt('/');
-    expect(await screen.findByText(/Ustalarni admin shaxsan uchrashib ro'yxatga oladi/)).toBeInTheDocument();
+    expect(await screen.findByText(/Admin arizangizni ko'rib chiqadi/)).toBeInTheDocument();
   });
 
   it('returns to the login page after logout', async () => {

@@ -88,7 +88,7 @@ describe('help page', () => {
       'Kafolat faqat ilova orqali berilgan buyurtmadagi ish uchun. Ilovadan tashqari kelishilgan ishga kafolat berilmaydi.',
     );
     expect(questions[7].closest('details')).toHaveTextContent(
-      'shaxsan uchrashamiz, pasport va mahoratni tekshiramiz',
+      'shaxsan uchrashadi, pasport va mahoratingizni tekshiradi',
     );
   });
 

@@ -7,6 +7,7 @@ import { SupportContacts } from '../components/SupportContacts';
 import { useT } from '../i18n/LanguageProvider';
 import { useMasterProfile } from '../master/hooks';
 import type { MasterProfile } from '../master/types';
+import MasterApply from './MasterApply';
 import MasterAvailablePage from './MasterAvailablePage';
 
 type Inactive = Exclude<MasterProfile['status'], 'APPROVED'>;
@@ -34,6 +35,10 @@ export function InactiveNotice({ status }: { status: Inactive }) {
   );
 }
 
+export function needsApplication(profile: MasterProfile): boolean {
+  return profile.status === 'REJECTED' || (profile.status === 'PENDING' && profile.appliedAt === null);
+}
+
 export function RequireApproved({ children }: { children: ReactNode }) {
   const profile = useMasterProfile();
   if (profile.isPending) {
@@ -49,6 +54,9 @@ export function RequireApproved({ children }: { children: ReactNode }) {
         <LoadError error={profile.error} onRetry={() => profile.refetch()} />
       </MasterScreen>
     );
+  }
+  if (needsApplication(profile.data)) {
+    return <MasterApply profile={profile.data} />;
   }
   if (profile.data.status !== 'APPROVED') {
     return <InactiveNotice status={profile.data.status} />;

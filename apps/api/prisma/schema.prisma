@@ -66,6 +66,9 @@ model MasterProfile {
   suspendReason   String?
   payoutCard      String?
   subscribedUntil DateTime?
+  homeDistrictId  Int?
+  homeDistrict    District?         @relation("MasterHome", fields: [homeDistrictId], references: [id])
+  homeAddress     String?
   createdAt       DateTime          @default(now())
   districts       MasterDistrict[]
   documents       MasterDocument[]
@@ -97,6 +100,7 @@ enum ServiceCategory {
   elektr
   santexnika
   kafel
+  eshik
 }
 
 enum PriceKind {
@@ -147,6 +151,7 @@ model District {
   addresses Address[]
   orders    Order[]
   masters   MasterDistrict[]
+  homeOf    MasterProfile[]  @relation("MasterHome")
 }
 
 model Service {

@@ -5,6 +5,7 @@ import type {
   AvailableOrder,
   Earnings,
   MasterAction,
+  MasterApplicationInput,
   MasterOrder,
   MasterOrderSummary,
   MasterProfile,
@@ -51,6 +52,17 @@ export function useSaveMasterProfile() {
     onSuccess: (profile) => {
       queryClient.setQueryData(MASTER_PROFILE_KEY, profile);
       return queryClient.invalidateQueries({ queryKey: AVAILABLE_KEY });
+    },
+  });
+}
+
+export function useSendApplication() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: MasterApplicationInput) =>
+      (await api<{ profile: MasterProfile }>('/master/application', { method: 'PUT', body: input })).profile,
+    onSuccess: (profile) => {
+      queryClient.setQueryData(MASTER_PROFILE_KEY, profile);
     },
   });
 }

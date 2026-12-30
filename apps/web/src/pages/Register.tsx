@@ -25,13 +25,14 @@ export default function Register() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get('next');
+  const [role, setRole] = useState<'CUSTOMER' | 'MASTER'>(params.get('rol') === 'usta' ? 'MASTER' : 'CUSTOMER');
   const [created, setCreated] = useState(false);
   const register = useRegister({
     minMs: 900,
     beforeSession: async (user) => {
       setCreated(true);
       await pause(900);
-      if (!nextFor(user.role, next)) {
+      if (user.role === 'CUSTOMER' && !nextFor(user.role, next)) {
         markWelcome();
       }
     },
@@ -43,9 +44,10 @@ export default function Register() {
       return;
     }
     register.mutate(
-      { phone, password, fullName },
+      { phone, password, fullName, ...(role === 'MASTER' ? { role } : {}) },
       {
-        onSuccess: ({ user }) => navigate(nextFor(user.role, next) ?? '/salom', { replace: true }),
+        onSuccess: ({ user }) =>
+          navigate(user.role === 'MASTER' ? '/usta' : (nextFor(user.role, next) ?? '/salom'), { replace: true }),
         onError: clearWelcome,
       },
     );
@@ -62,6 +64,30 @@ export default function Register() {
       shake={register.isError ? register.submittedAt : 0}
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+          <legend className="mb-2 p-0 text-sm font-semibold text-muted">{t.register.roleLabel}</legend>
+          <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-line bg-surface/60 p-1">
+            {(['CUSTOMER', 'MASTER'] as const).map((value) => (
+              <label
+                key={value}
+                className={`press box-border flex min-h-11 cursor-pointer items-center justify-center rounded-[12px] px-3 text-base font-semibold transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
+                  role === value ? 'bg-brand text-on-brand' : 'text-ink'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={value}
+                  checked={role === value}
+                  onChange={() => setRole(value)}
+                  className="sr-only"
+                />
+                {value === 'CUSTOMER' ? t.register.roleCustomer : t.register.roleMaster}
+              </label>
+            ))}
+          </div>
+          {role === 'MASTER' && <p className="m-0 text-sm leading-snug text-muted">{t.register.masterHint}</p>}
+        </fieldset>
         <Field
           label={t.register.fullName}
           name="fullName"

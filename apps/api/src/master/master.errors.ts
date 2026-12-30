@@ -13,6 +13,9 @@ const ERRORS = {
   ORDER_WRONG_STATUS: { status: 409, message: "Buyurtma holati o'zgargan. Sahifani yangilang" },
   CATEGORY_INVALID: { status: 400, message: "Kamida bitta bo'limni tanlang" },
   DISTRICTS_INVALID: { status: 400, message: 'Kamida bitta tumanni tanlang' },
+  HOME_INVALID: { status: 400, message: 'Yashash tumaningiz va manzilingizni yozing' },
+  APPLICATION_CLOSED: { status: 409, message: 'Arizangiz allaqachon tasdiqlangan' },
+  APPLICATION_INCOMPLETE: { status: 409, message: "Usta arizani hali to'ldirmagan" },
   RELEASE_REASON_REQUIRED: { status: 400, message: 'Voz kechish sababini yozing' },
   MATERIALS_INVALID: { status: 400, message: "Material summasini to'g'ri yozing" },
   QUOTE_INVALID: {

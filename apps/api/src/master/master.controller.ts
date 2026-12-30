@@ -23,7 +23,7 @@ import { parseId } from '../common/parse';
 import { Earnings, MasterEarningsService } from './master-earnings.service';
 import { MasterOrdersService } from './master-orders.service';
 import { MasterProfileService } from './master-profile.service';
-import { parseLocation, parseProfile } from './master.dto';
+import { parseApplication, parseLocation, parseProfile } from './master.dto';
 import { AvailableOrder, MasterOrder, MasterOrderSummary, OwnProfileView } from './master.view';
 import { WorkPhotosService } from './work-photos.service';
 
@@ -50,6 +50,11 @@ export class MasterController {
     @Body() body: unknown,
   ): Promise<{ profile: OwnProfileView }> {
     return { profile: await this.profiles.update(user.id, parseProfile(body)) };
+  }
+
+  @Put('application')
+  async apply(@CurrentUser() user: SessionUser, @Body() body: unknown): Promise<{ profile: OwnProfileView }> {
+    return { profile: await this.profiles.apply(user.id, parseApplication(body)) };
   }
 
   @Get('earnings')

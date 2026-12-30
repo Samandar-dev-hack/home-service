@@ -49,6 +49,7 @@ export type RegisterInput = {
   phone: string;
   password: string;
   fullName: string;
+  role?: 'CUSTOMER' | 'MASTER';
 };
 
 export function useRegister({ minMs = 0, beforeSession }: SessionOptions = {}) {

@@ -9,6 +9,7 @@ import { fieldError, FormError } from '../components/FormError';
 import { LegalLinks } from '../components/LegalLinks';
 import { SupportContacts } from '../components/SupportContacts';
 import { useT } from '../i18n/LanguageProvider';
+import { appUrl } from './host';
 import { useHomePath } from './mode';
 import { PanelAuthLayout } from './PanelAuthLayout';
 
@@ -72,6 +73,12 @@ export function PanelLogin() {
       <div className="flex flex-col gap-1 border-t border-line pt-4">
         <p className="m-0 text-base font-semibold">{t.panel.login.noAccount}</p>
         <p className="m-0 text-sm leading-snug text-muted">{t.panel.login.noAccountHint}</p>
+        <a
+          href={appUrl('/royxatdan-otish?rol=usta')}
+          className="flex min-h-11 items-center text-base font-semibold text-brand-ink underline underline-offset-2"
+        >
+          {t.panel.login.signUp}
+        </a>
       </div>
       <SupportContacts title={t.help.contactTitle} />
       <LegalLinks />

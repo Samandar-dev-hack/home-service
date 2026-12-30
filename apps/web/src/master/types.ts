@@ -11,6 +11,8 @@ export type MasterProfile = {
   categories: CategorySlug[];
   districtIds: number[];
   about: string;
+  homeDistrictId: number | null;
+  homeAddress: string | null;
   documents: Array<{ id: number }>;
   appliedAt: string | null;
   rating: Rating;
@@ -20,6 +22,12 @@ export type MasterProfile = {
 export type MasterProfileInput = {
   districtIds: number[];
   about: string;
+};
+
+export type MasterApplicationInput = MasterProfileInput & {
+  categories: CategorySlug[];
+  homeDistrictId: number;
+  homeAddress: string;
 };
 
 export type AvailableOrder = {

@@ -24,7 +24,11 @@ export async function createMaster(
         fullName: body.fullName,
         role: 'MASTER',
         masterProfile: {
-          create: { categories, subscribedUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
+          create: {
+            categories,
+            appliedAt: new Date(),
+            subscribedUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          },
         },
       },
       select: { id: true },

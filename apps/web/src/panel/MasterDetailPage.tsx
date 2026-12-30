@@ -506,6 +506,20 @@ function Details({ master }: { master: AdminMasterDetail }) {
             <Row label={t.master.summary.districts}>
               <span>{places}</span>
             </Row>
+            <Row label={labels.home}>
+              {master.appliedAt === null ? (
+                <span className="font-medium text-error">{labels.notApplied}</span>
+              ) : (
+                <span className="break-words">
+                  {[
+                    master.homeDistrictId === null ? '' : districtNames([master.homeDistrictId], districts.data, t),
+                    master.homeAddress ?? '',
+                  ]
+                    .filter(Boolean)
+                    .join(', ') || '—'}
+                </span>
+              )}
+            </Row>
             <Row label={t.panel.masters.rating}>
               <RatingLine rating={master.rating} />
             </Row>

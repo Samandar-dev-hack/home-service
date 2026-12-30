@@ -8,6 +8,24 @@ export function CategoryIcon({ slug, size = 24 }: { slug: CategorySlug; size?: n
       </svg>
     );
   }
+  if (slug === 'eshik') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21M3 21h18" />
+        <circle cx="15" cy="12.5" r="1.1" fill="currentColor" />
+      </svg>
+    );
+  }
   if (slug === 'kafel') {
     return (
       <svg

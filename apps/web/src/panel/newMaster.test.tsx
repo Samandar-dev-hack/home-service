@@ -60,7 +60,7 @@ describe('new master form', () => {
       within(sections)
         .getAllByRole('checkbox')
         .map((box) => box.parentElement?.textContent),
-    ).toEqual(['Elektrik', 'Santexnik', 'Kafel va hammom']);
+    ).toEqual(['Elektrik', 'Santexnik', 'Kafel va hammom', 'Eshik']);
     const districts = screen.getByRole('group', { name: 'Ish tumanlari' });
     expect(await within(districts).findByRole('checkbox', { name: 'Chilonzor' })).not.toBeChecked();
     const checks = screen.getByRole('group', { name: 'Tekshiruv' });

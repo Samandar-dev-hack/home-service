@@ -2,6 +2,12 @@
 
 > Har sessiya oxirida bitta qisqa bo'lim qo'shiladi: nima qilindi, qaysi commitlar, nima qoldi. Eng yangisi tepada.
 
+## 2026-12-30
+
+- Usta o'zi ro'yxatdan o'tadi («Mijozman / Ustaman», 2 qadamli ariza: bo'lim; yashash va ish joyi), admin tasdiqlaydi,
+  «Yangi usta» tugmasi yashirildi; to'rtinchi bo'lim «Eshik» (6 xizmat). API 393 test, web 550 test; brauzerda lokal
+  usta ro'yxati → ariza → «ko'rib chiqilmoqda» tekshirildi. Admin tasdiqlashi faqat testlarda.
+
 ## 2026-12-24
 
 - Telegram bildirishnomalari (ulash, 7 hodisa). API 382 test, web 549 test, build; brauzerda profil sahifasi

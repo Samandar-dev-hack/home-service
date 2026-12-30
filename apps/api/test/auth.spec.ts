@@ -116,7 +116,6 @@ describe('auth', () => {
     [{ password: '1234567' }, 'PASSWORD_SHORT', SHORT_PASSWORD],
     [{ password: 'я'.repeat(37) }, 'PASSWORD_LONG', 'Parol juda uzun'],
     [{ password: 'a'.repeat(73) }, 'PASSWORD_LONG', 'Parol juda uzun'],
-    [{ role: 'MASTER' }, 'ROLE_INVALID', "Rol noto'g'ri"],
     [{ role: 'ADMIN' }, 'ROLE_INVALID', "Rol noto'g'ri"],
     [{ role: null }, 'ROLE_INVALID', "Rol noto'g'ri"],
     [{ role: 'BOSS' }, 'ROLE_INVALID', "Rol noto'g'ri"],

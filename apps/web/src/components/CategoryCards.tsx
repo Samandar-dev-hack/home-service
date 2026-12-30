@@ -24,6 +24,12 @@ const cardStyles: Record<CategorySlug, { card: string; subtitle: string; icon: s
     icon: 'bg-accent/25 text-ink',
     chevron: 'text-brand-ink',
   },
+  eshik: {
+    card: 'glass text-ink',
+    subtitle: 'text-muted',
+    icon: 'bg-brand-tint text-brand-ink',
+    chevron: 'text-brand-ink',
+  },
 };
 
 export function CategoryCards({ urgent = false, offset = 0 }: { urgent?: boolean; offset?: number }) {

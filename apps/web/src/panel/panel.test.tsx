@@ -93,8 +93,11 @@ describe('the panel for a visitor', () => {
     expect(await screen.findByRole('heading', { name: 'Kirish', level: 1 })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/kirish');
     expect(screen.getAllByText('Ustalar paneli').length).toBeGreaterThan(0);
-    expect(screen.getByText('Hisobni admin ochadi')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Ro'yxatdan o'tish/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Hisobingiz yo'qmi?")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: "Usta bo'lib ro'yxatdan o'tish" })).toHaveAttribute(
+      'href',
+      `${window.location.protocol}//${window.location.host.replace(/^panel\./, '')}/royxatdan-otish?rol=usta`,
+    );
     expect(document.title).toBe('Kirish · Ustalar paneli');
   });
 
