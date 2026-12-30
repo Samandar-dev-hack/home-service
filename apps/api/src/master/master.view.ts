@@ -44,7 +44,8 @@ export type MasterProfileView = {
   categories: ServiceCategory[];
   districtIds: number[];
   about: string;
-  homeDistrictId: number | null;
+  homeRegion: string | null;
+  homeDistrict: string | null;
   homeAddress: string | null;
   documents: Array<{ id: number }>;
   appliedAt: string | null;
@@ -135,7 +136,8 @@ export function toProfile(profile: ProfileRow, rating: Rating = NO_RATING): Mast
     categories: profile.categories,
     districtIds: profile.districts.map((district) => district.districtId),
     about: profile.about,
-    homeDistrictId: profile.homeDistrictId,
+    homeRegion: profile.homeRegion,
+    homeDistrict: profile.homeDistrict,
     homeAddress: profile.homeAddress,
     documents: profile.documents.map((document) => ({ id: document.id })),
     appliedAt: profile.appliedAt ? profile.appliedAt.toISOString() : null,

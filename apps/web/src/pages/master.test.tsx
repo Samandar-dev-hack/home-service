@@ -147,7 +147,9 @@ describe('a master who is not active', () => {
     expect(await screen.findByRole('heading', { name: 'Yashash va ish joyi', level: 1 })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Arizani yuborish' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Yashash tumaningiz va manzilingizni yozing');
-    await user.selectOptions(screen.getByLabelText('Qaysi tumanda yashaysiz?'), 'Chilonzor');
+    expect(screen.getByLabelText('Qaysi tuman yoki shaharda?')).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText('Qaysi viloyatda yashaysiz?'), 'Toshkent viloyati');
+    await user.selectOptions(screen.getByLabelText('Qaysi tuman yoki shaharda?'), 'Chirchiq shahri');
     await user.type(screen.getByLabelText("Manzilingiz (ko'cha, uy)"), "  Qatortol ko'chasi, 12  ");
     await user.click(screen.getByRole('button', { name: 'Arizani yuborish' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Kamida bitta tumanni tanlang');
@@ -160,7 +162,8 @@ describe('a master who is not active', () => {
     ).toBeInTheDocument();
     expect(bodyOf(calls(fetchMock, 'PUT', '/master/application')[0])).toEqual({
       categories: ['elektr', 'eshik'],
-      homeDistrictId: 2,
+      homeRegion: 'toshkent-viloyati',
+      homeDistrict: 'chirchiq-shahri',
       homeAddress: "Qatortol ko'chasi, 12",
       districtIds: [12],
       about: '5 yil',
@@ -170,7 +173,12 @@ describe('a master who is not active', () => {
   it('lets a rejected master fix the application and send it again', async () => {
     master(
       { 'PUT /master/application': () => json(200, { profile: masterProfile({ status: 'PENDING' }) }) },
-      masterProfile({ status: 'REJECTED', homeDistrictId: 2, homeAddress: 'Bunyodkor 5' }),
+      masterProfile({
+        status: 'REJECTED',
+        homeRegion: 'toshkent-shahri',
+        homeDistrict: 'chilonzor-tumani',
+        homeAddress: 'Bunyodkor 5',
+      }),
     );
     renderAt('/usta');
     expect(await screen.findByText(/Oldingi arizangiz rad etilgan/)).toBeInTheDocument();
@@ -183,7 +191,8 @@ describe('a master who is not active', () => {
     ).toBeInTheDocument();
     expect(bodyOf(calls(fetchMock, 'PUT', '/master/application')[0])).toMatchObject({
       categories: ['elektr'],
-      homeDistrictId: 2,
+      homeRegion: 'toshkent-shahri',
+      homeDistrict: 'chilonzor-tumani',
       districtIds: [2],
     });
   });

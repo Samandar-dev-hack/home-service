@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { errorText } from '../api/errors';
 import { categories, type CategorySlug } from '../catalog/categories';
-import { useDistricts } from '../catalog/hooks';
+import { regionName, useDistricts, useRegions } from '../catalog/hooks';
 import { Button } from '../components/Button';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { MasterScreen } from '../components/CustomerScreen';
@@ -14,12 +14,13 @@ import { LoadError, Loading } from '../components/QueryState';
 import { useT } from '../i18n/LanguageProvider';
 import { useSendApplication } from '../master/hooks';
 import type { MasterProfile } from '../master/types';
-import { districtName } from '../orders/format';
 
 const MAX_ABOUT = 500;
 const MAX_ADDRESS = 200;
 const MIN_ADDRESS = 3;
 const STEPS = 2;
+const SELECT =
+  'box-border h-14 w-full rounded-[14px] border border-line-strong bg-surface/75 px-3.5 text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30';
 
 type Problem = 'CATEGORY_INVALID' | 'HOME_INVALID' | 'DISTRICTS_INVALID' | null;
 
@@ -27,12 +28,13 @@ export default function MasterApply({ profile }: { profile: MasterProfile }) {
   const t = useT();
   const ids = useId();
   const districts = useDistricts();
+  const regions = useRegions();
   const send = useSendApplication();
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState<CategorySlug[]>(profile.categories);
-  const [homeDistrictId, setHomeDistrictId] = useState(
-    profile.homeDistrictId === null ? '' : String(profile.homeDistrictId),
-  );
+  const [homeRegion, setHomeRegion] = useState(profile.homeRegion ?? '');
+  const [homeDistrict, setHomeDistrict] = useState(profile.homeDistrict ?? '');
+  const regionPlaces = regions.data?.find((region) => region.slug === homeRegion)?.districts ?? [];
   const [homeAddress, setHomeAddress] = useState(profile.homeAddress ?? '');
   const [places, setPlaces] = useState<number[]>(profile.districtIds);
   const [about, setAbout] = useState(profile.about);
@@ -56,7 +58,7 @@ export default function MasterApply({ profile }: { profile: MasterProfile }) {
       return;
     }
     const address = homeAddress.trim();
-    if (homeDistrictId === '' || address.length < MIN_ADDRESS) {
+    if (homeRegion === '' || homeDistrict === '' || address.length < MIN_ADDRESS) {
       setProblem('HOME_INVALID');
       return;
     }
@@ -67,7 +69,8 @@ export default function MasterApply({ profile }: { profile: MasterProfile }) {
     setProblem(null);
     send.mutate({
       categories: categories.map((category) => category.slug).filter((slug) => picked.includes(slug)),
-      homeDistrictId: Number(homeDistrictId),
+      homeRegion,
+      homeDistrict,
       homeAddress: address,
       districtIds: [...places].sort((a, b) => a - b),
       about: about.trim(),
@@ -149,32 +152,64 @@ export default function MasterApply({ profile }: { profile: MasterProfile }) {
             {labels.next}
           </Button>
         </form>
-      ) : districts.isPending ? (
+      ) : districts.isPending || regions.isPending ? (
         <Loading />
-      ) : districts.isError ? (
-        <LoadError error={districts.error} onRetry={() => districts.refetch()} />
+      ) : districts.isError || regions.isError ? (
+        <LoadError
+          error={districts.error ?? regions.error}
+          onRetry={() => {
+            void districts.refetch();
+            void regions.refetch();
+          }}
+        />
       ) : (
         <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${ids}-region`} className="font-display text-lg leading-snug font-semibold">
+              {labels.homeRegion}
+            </label>
+            <select
+              id={`${ids}-region`}
+              name="homeRegion"
+              value={homeRegion}
+              onChange={(event) => {
+                setHomeRegion(event.target.value);
+                setHomeDistrict('');
+                setProblem(null);
+              }}
+              aria-invalid={(problem === 'HOME_INVALID' && homeRegion === '') || undefined}
+              aria-describedby={problem === 'HOME_INVALID' ? errorId : undefined}
+              className={SELECT}
+            >
+              <option value="">{labels.chooseRegion}</option>
+              {regions.data.map((region) => (
+                <option key={region.slug} value={region.slug}>
+                  {regionName(region.slug, regions.data, t.regions)}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${ids}-home`} className="font-display text-lg leading-snug font-semibold">
               {labels.homeDistrict}
             </label>
             <select
               id={`${ids}-home`}
-              name="homeDistrictId"
-              value={homeDistrictId}
+              name="homeDistrict"
+              value={homeDistrict}
+              disabled={homeRegion === ''}
               onChange={(event) => {
-                setHomeDistrictId(event.target.value);
+                setHomeDistrict(event.target.value);
                 setProblem(null);
               }}
-              aria-invalid={(problem === 'HOME_INVALID' && homeDistrictId === '') || undefined}
+              aria-invalid={(problem === 'HOME_INVALID' && homeRegion !== '' && homeDistrict === '') || undefined}
               aria-describedby={problem === 'HOME_INVALID' ? errorId : undefined}
-              className="box-border h-14 w-full rounded-[14px] border border-line-strong bg-surface/75 px-3.5 text-base text-ink outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand/30"
+              className={`${SELECT} disabled:opacity-50`}
             >
               <option value="">{labels.chooseDistrict}</option>
-              {districts.data.map((district) => (
-                <option key={district.id} value={String(district.id)}>
-                  {districtName(district.id, districts.data, t)}
+              {regionPlaces.map((place) => (
+                <option key={place.slug} value={place.slug}>
+                  {place.name}
                 </option>
               ))}
             </select>

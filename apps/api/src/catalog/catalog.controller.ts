@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { PriceKind, ServiceCategory } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { REGIONS, Region } from './regions';
 
 export type CatalogService = {
   key: string;
@@ -42,6 +43,11 @@ export class CatalogController {
       select: { id: true, slug: true },
     });
     return { districts };
+  }
+
+  @Get('regions')
+  regions(): { regions: readonly Region[] } {
+    return { regions: REGIONS };
   }
 
   @Get('recent-jobs')

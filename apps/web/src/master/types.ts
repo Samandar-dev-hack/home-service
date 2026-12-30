@@ -11,7 +11,8 @@ export type MasterProfile = {
   categories: CategorySlug[];
   districtIds: number[];
   about: string;
-  homeDistrictId: number | null;
+  homeRegion: string | null;
+  homeDistrict: string | null;
   homeAddress: string | null;
   documents: Array<{ id: number }>;
   appliedAt: string | null;
@@ -26,7 +27,8 @@ export type MasterProfileInput = {
 
 export type MasterApplicationInput = MasterProfileInput & {
   categories: CategorySlug[];
-  homeDistrictId: number;
+  homeRegion: string;
+  homeDistrict: string;
   homeAddress: string;
 };
 

@@ -42,7 +42,8 @@ describe('master signs up on their own', () => {
   function application(patch: Record<string, unknown> = {}) {
     return {
       categories: ['eshik', 'elektr'],
-      homeDistrictId: districts[0],
+      homeRegion: 'toshkent-viloyati',
+      homeDistrict: 'chirchiq-shahri',
       homeAddress: "  Qatortol ko'chasi, 12-uy ",
       districtIds: [districts[1], districts[0]],
       about: '8 yil tajriba',
@@ -59,7 +60,8 @@ describe('master signs up on their own', () => {
       status: 'PENDING',
       categories: [],
       districtIds: [],
-      homeDistrictId: null,
+      homeRegion: null,
+      homeDistrict: null,
       homeAddress: null,
       appliedAt: null,
     });
@@ -72,7 +74,8 @@ describe('master signs up on their own', () => {
     expect(res.body.profile).toMatchObject({
       status: 'PENDING',
       categories: ['elektr', 'eshik'],
-      homeDistrictId: districts[0],
+      homeRegion: 'toshkent-viloyati',
+      homeDistrict: 'chirchiq-shahri',
       homeAddress: "Qatortol ko'chasi, 12-uy",
       districtIds: [districts[0], districts[1]].sort((a, b) => a - b),
       about: '8 yil tajriba',
@@ -86,8 +89,10 @@ describe('master signs up on their own', () => {
   it.each([
     [{ categories: [] }, 'CATEGORY_INVALID'],
     [{ categories: ['bog'] }, 'CATEGORY_INVALID'],
-    [{ homeDistrictId: undefined }, 'HOME_INVALID'],
-    [{ homeDistrictId: 999999 }, 'HOME_INVALID'],
+    [{ homeRegion: undefined }, 'HOME_INVALID'],
+    [{ homeRegion: 'mars' }, 'HOME_INVALID'],
+    [{ homeDistrict: 'chilonzor-tumani' }, 'HOME_INVALID'],
+    [{ homeDistrict: 12 }, 'HOME_INVALID'],
     [{ homeAddress: 'ab' }, 'HOME_INVALID'],
     [{ homeAddress: 'a'.repeat(201) }, 'HOME_INVALID'],
     [{ districtIds: [] }, 'DISTRICTS_INVALID'],
@@ -107,7 +112,11 @@ describe('master signs up on their own', () => {
 
     await agent.put('/api/master/application').send(application());
     const detail = await admin.get(`/api/admin/masters/${id}`);
-    expect(detail.body.master).toMatchObject({ homeDistrictId: districts[0], homeAddress: "Qatortol ko'chasi, 12-uy" });
+    expect(detail.body.master).toMatchObject({
+      homeRegion: 'toshkent-viloyati',
+      homeDistrict: 'chirchiq-shahri',
+      homeAddress: "Qatortol ko'chasi, 12-uy",
+    });
     const approved = await admin.post(`/api/admin/masters/${id}/approve`).send({ checks: CHECKS });
     expect(approved.status).toBe(200);
     expect(approved.body.master).toMatchObject({ status: 'APPROVED', categories: ['elektr', 'eshik'] });
@@ -125,6 +134,17 @@ describe('master signs up on their own', () => {
     const res = await agent.put('/api/master/application').send(application({ categories: ['santexnika'] }));
     expect(res.status).toBe(200);
     expect(res.body.profile).toMatchObject({ status: 'PENDING', categories: ['santexnika'] });
+  });
+
+  it('lists every region of Uzbekistan with its districts and cities', async () => {
+    const res = await request(server).get('/api/regions');
+    expect(res.status).toBe(200);
+    expect(res.body.regions).toHaveLength(14);
+    const tashkent = res.body.regions.find((region: { slug: string }) => region.slug === 'toshkent-shahri');
+    expect(tashkent.districts).toHaveLength(12);
+    const andijon = res.body.regions.find((region: { slug: string }) => region.slug === 'andijon');
+    expect(andijon).toMatchObject({ name: 'Andijon viloyati' });
+    expect(andijon.districts).toContainEqual({ slug: 'andijon-shahri', name: 'Andijon shahri' });
   });
 
   it('lists the door services in the catalog', async () => {

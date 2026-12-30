@@ -7,6 +7,8 @@
 - Usta o'zi ro'yxatdan o'tadi («Mijozman / Ustaman», 2 qadamli ariza: bo'lim; yashash va ish joyi), admin tasdiqlaydi,
   «Yangi usta» tugmasi yashirildi; to'rtinchi bo'lim «Eshik» (6 xizmat). API 393 test, web 550 test; brauzerda lokal
   usta ro'yxati → ariza → «ko'rib chiqilmoqda» tekshirildi. Admin tasdiqlashi faqat testlarda.
+- Ustaning yashash joyi butun O'zbekiston bo'yicha: viloyat → tuman yoki shahar (14 hudud, 205 joy). Brauzerda
+  Farg'ona → Qo'qon shahri bilan ariza yuborildi.
 
 ## 2026-12-24
 

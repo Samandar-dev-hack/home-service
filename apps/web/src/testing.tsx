@@ -141,7 +141,8 @@ export function masterProfile(overrides: Partial<MasterProfile> = {}): MasterPro
     categories: ['elektr'],
     districtIds: [2],
     about: '10 yillik tajriba',
-    homeDistrictId: null,
+    homeRegion: null,
+    homeDistrict: null,
     homeAddress: null,
     documents: [{ id: 1 }],
     appliedAt: '2026-12-16T08:00:00.000Z',
@@ -211,7 +212,8 @@ export function adminMaster(overrides: Partial<AdminMaster> = {}): AdminMaster {
     categories: ['elektr', 'santexnika'],
     districtIds: [2, 12],
     about: '10 yillik tajriba',
-    homeDistrictId: null,
+    homeRegion: null,
+    homeDistrict: null,
     homeAddress: null,
     documents: [{ id: 5 }, { id: 6 }],
     appliedAt: '2026-12-16T08:00:00.000Z',
@@ -296,6 +298,22 @@ export function adminUserRow(overrides: Partial<AdminUser> = {}): AdminUser {
 
 export type Handler = (init: RequestInit | undefined) => Response | Promise<Response>;
 
+export const regions = [
+  {
+    slug: 'toshkent-viloyati',
+    name: 'Toshkent viloyati',
+    districts: [
+      { slug: 'chirchiq-shahri', name: 'Chirchiq shahri' },
+      { slug: 'zangiota-tumani', name: 'Zangiota tumani' },
+    ],
+  },
+  {
+    slug: 'toshkent-shahri',
+    name: 'Toshkent shahri',
+    districts: [{ slug: 'chilonzor-tumani', name: 'Chilonzor tumani' }],
+  },
+];
+
 export function mockApi(
   fetchMock: Mock,
   handlers: Record<string, Handler | unknown>,
@@ -316,6 +334,9 @@ export function mockApi(
     }
     if (method === 'GET' && path === '/districts') {
       return json(200, { districts });
+    }
+    if (method === 'GET' && path === '/regions') {
+      return json(200, { regions });
     }
     return json(404, { code: 'NOT_FOUND', message: 'Topilmadi' });
   });

@@ -31,6 +31,34 @@ export function useCatalog() {
   });
 }
 
+export type RegionPlace = { slug: string; name: string };
+export type Region = { slug: string; name: string; districts: RegionPlace[] };
+
+export function useRegions() {
+  return useQuery({
+    queryKey: ['regions'],
+    staleTime: 24 * 60 * 60_000,
+    queryFn: async () => (await api<{ regions: Region[] }>('/regions')).regions,
+  });
+}
+
+export function regionName(slug: string, regions: Region[] | undefined, names: Record<string, string>): string {
+  return names[slug] ?? regions?.find((region) => region.slug === slug)?.name ?? slug;
+}
+
+export function homePlace(
+  region: string | null,
+  district: string | null,
+  regions: Region[] | undefined,
+  names: Record<string, string>,
+): string {
+  if (!region) {
+    return '';
+  }
+  const place = regions?.find((item) => item.slug === region)?.districts.find((item) => item.slug === district);
+  return [regionName(region, regions, names), place?.name ?? district ?? ''].filter(Boolean).join(', ');
+}
+
 export function useDistricts() {
   return useQuery({
     queryKey: ['districts'],

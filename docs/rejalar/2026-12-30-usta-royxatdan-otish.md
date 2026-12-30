@@ -67,3 +67,6 @@ eshik xizmatlari katalogda. Sayt testlari: ro'yxatda usta tanlovi, ariza ustasi 
 Qilindi, rejadagidek. API 393 test, web 550 test o'tdi. Lokal saytda usta ro'yxatdan o'tib, Eshik bo'limi va
 tumanlar bilan ariza yubordi, «Arizangiz ko'rib chiqilmoqda» chiqdi. Eshik narxlari Samandar bilan hali
 aniq kelishilmagan — taxminiy, admin «Xizmatlar» sahifasida o'zgartiradi.
+
+Qo'shimcha (Samandar, 2026-12-30): yashash joyi butun O'zbekiston bo'yicha — avval viloyat, keyin tuman yoki shahar.
+Ro'yxat API ichida (catalog/regions.ts, GET /api/regions), bazada slug sifatida saqlanadi (homeRegion, homeDistrict).

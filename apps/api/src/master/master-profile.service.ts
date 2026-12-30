@@ -24,8 +24,6 @@ export class MasterProfileService {
 
   async apply(userId: number, input: ApplicationInput): Promise<OwnProfileView> {
     await assertDistricts(this.prisma, input.districtIds);
-    const home = await this.prisma.district.findUnique({ where: { id: input.homeDistrictId }, select: { id: true } });
-    if (!home) throw masterError('HOME_INVALID');
     await this.prisma.$transaction(async (tx) => {
       const [locked] = await tx.$queryRaw<{ id: number; status: MasterStatus }[]>`
         SELECT "id", "status" FROM "MasterProfile" WHERE "userId" = ${userId} FOR UPDATE`;
@@ -36,7 +34,8 @@ export class MasterProfileService {
         data: {
           status: 'PENDING',
           categories: input.categories,
-          homeDistrictId: input.homeDistrictId,
+          homeRegion: input.homeRegion,
+          homeDistrict: input.homeDistrict,
           homeAddress: input.homeAddress,
           about: input.about,
           appliedAt: new Date(),

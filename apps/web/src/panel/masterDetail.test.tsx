@@ -109,6 +109,23 @@ describe('master page of the admin', () => {
     expect(screen.queryByRole('list', { name: 'Eski hujjat rasmlari' })).not.toBeInTheDocument();
   });
 
+  it('shows where the master lives, or that the application is not filled in', async () => {
+    serve({
+      ...active,
+      homeRegion: 'toshkent-viloyati',
+      homeDistrict: 'chirchiq-shahri',
+      homeAddress: "Navoiy ko'chasi 7",
+    });
+    renderAt('/admin/ustalar/2');
+    expect(await screen.findByText("Toshkent viloyati, Chirchiq shahri, Navoiy ko'chasi 7")).toBeInTheDocument();
+  });
+
+  it('says when a master has not filled in the application', async () => {
+    serve({ ...active, appliedAt: null });
+    renderAt('/admin/ustalar/2');
+    expect(await screen.findByText("Ariza hali to'ldirilmagan")).toBeInTheDocument();
+  });
+
   it('says when the master is not found', async () => {
     mockApi(
       fetchMock,

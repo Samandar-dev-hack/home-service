@@ -114,7 +114,12 @@ To'liq: `docs/ishga-tushirish.md`.
   ish tumanlari, o'zi haqida → `PUT /api/master/application` (`appliedAt` qo'yiladi). Keyin «Arizangiz ko'rib
   chiqilmoqda»; rad etilsa ariza qayta to'ldiriladi. Admin ariza to'ldirilmagan ustani tasdiqlay olmaydi
   (`APPLICATION_INCOMPLETE`), usta sahifasida «Yashash joyi». «Yangi usta» tugmasi yashirildi (sahifa va API qoldi).
-  `MasterProfile.homeDistrictId`, `homeAddress`. **Eshik**: 6 xizmat (qulf 100 000; sozlash 80 000 dan; dovodchik
+  Yashash joyi butun O'zbekiston bo'yicha (Samandar, 2026-12-30): avval viloyat (14 ta, Qoraqalpog'iston va Toshkent
+  shahri bilan), keyin tuman yoki viloyatga bo'ysunuvchi shahar (205 ta) — ro'yxat `apps/api/src/catalog/regions.ts`
+  (manba: uz/en Wikipedia, shaharlar qo'lda qo'shilgan), `GET /api/regions`; viloyat nomlari 6 tilda `regions`
+  lug'atida, tuman nomlari o'zbekcha. `MasterProfile.homeRegion`, `homeDistrict` (slug), `homeAddress`; migratsiya
+  `20261230100000_master_home_region` oldingi `homeDistrictId` ni olib tashlaydi. Ish tumanlari hozircha Toshkentning
+  12 tumani. **Eshik**: 6 xizmat (qulf 100 000; sozlash 80 000 dan; dovodchik
   150 000; ichki eshik 300 000 dan; metall eshik 500 000 dan; boshqa — joyida), narxlar taxminiy, admin «Xizmatlar»
   sahifasida o'zgartiradi. Migratsiyalar `20261230090000_eshik_category`, `…090100_eshik_services`,
   `…090200_master_home`.

@@ -9,6 +9,7 @@ import {
   isText,
   parseQueryCoordinate,
 } from '../common/parse';
+import { isHome } from '../catalog/regions';
 import { MasterErrorCode, masterError } from './master.errors';
 
 export const CATEGORIES: readonly ServiceCategory[] = ['elektr', 'santexnika', 'kafel', 'eshik'];
@@ -27,7 +28,8 @@ const QUOTE_STEP = 1_000;
 export type ProfileInput = { districtIds: number[]; about: string };
 export type ApplicationInput = ProfileInput & {
   categories: ServiceCategory[];
-  homeDistrictId: number;
+  homeRegion: string;
+  homeDistrict: string;
   homeAddress: string;
 };
 export type Location = { latitude: number; longitude: number } | null;
@@ -72,7 +74,7 @@ export function parseProfile(body: unknown): ProfileInput {
 export function parseApplication(body: unknown): ApplicationInput {
   const raw = asRecord(body);
   const categories = parseCategories(raw.categories);
-  if (!isDbId(raw.homeDistrictId)) throw masterError('HOME_INVALID');
+  if (!isHome(raw.homeRegion, raw.homeDistrict)) throw masterError('HOME_INVALID');
   if (!isText(raw.homeAddress)) throw masterError('HOME_INVALID');
   const homeAddress = raw.homeAddress.trim();
   if (homeAddress.length < HOME_ADDRESS_MIN || homeAddress.length > HOME_ADDRESS_MAX) {
@@ -80,7 +82,8 @@ export function parseApplication(body: unknown): ApplicationInput {
   }
   return {
     categories,
-    homeDistrictId: raw.homeDistrictId,
+    homeRegion: raw.homeRegion as string,
+    homeDistrict: raw.homeDistrict as string,
     homeAddress,
     ...parseProfile(body),
   };

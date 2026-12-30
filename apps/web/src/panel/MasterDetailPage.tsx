@@ -4,7 +4,7 @@ import { useResetPassword, type AdminMaster, type AdminMasterDetail } from '../a
 import { ApiError } from '../api/client';
 import { errorText } from '../api/errors';
 import { formatAmount, type CategorySlug } from '../catalog/categories';
-import { useDistricts } from '../catalog/hooks';
+import { homePlace, useDistricts, useRegions } from '../catalog/hooks';
 import { Button } from '../components/Button';
 import { BackLink, Screen } from '../components/CustomerScreen';
 import { Dialog } from '../components/Dialog';
@@ -400,6 +400,7 @@ function Details({ master }: { master: AdminMasterDetail }) {
   const t = useT();
   const ids = useId();
   const districts = useDistricts();
+  const regions = useRegions();
   const step = useMasterStep(master.userId);
   const [open, setOpen] = useState<Open | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -512,7 +513,7 @@ function Details({ master }: { master: AdminMasterDetail }) {
               ) : (
                 <span className="break-words">
                   {[
-                    master.homeDistrictId === null ? '' : districtNames([master.homeDistrictId], districts.data, t),
+                    homePlace(master.homeRegion, master.homeDistrict, regions.data, t.regions),
                     master.homeAddress ?? '',
                   ]
                     .filter(Boolean)
