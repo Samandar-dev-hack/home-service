@@ -106,6 +106,12 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Kelish vaqti faqat 08:00–21:00** (2026-12-31, Samandar: «usta kunduzgi soat 8 dan kechki 9 gacha»). Buyurtmada
+  soat oraliqlari: 08–10, 10–12, 12–14, 14–16, 16–18, 18–20 va 20–21 (oldin 00–24, 12 ta). Server `order.dto.ts`
+  faqat 8–20 juft soatni qabul qiladi, oraliq 21:00 da tugaydi; sayt `orders/format.ts` (`VISIT_HOURS`,
+  `windowEnd`). Bugungi oraliqlar tugasa «Bugungi ish vaqti tugadi…» yozuvi. Eski tungi buyurtmalar avvalgidek
+  ko'rsatiladi (masalan «22:00–24:00»). «Tezroq» (shoshilinch) chaqiruv cheklanmadi.
+
 - **Manzilni xaritada belgilash** (2026-12-31, Samandar: «buyurtmachi kartaga kirib, manzil qayerdaligini o'zi
   belgilasin»). Manzil shaklida «Joylashuvimni aniqlash» yonida «Xaritada belgilash»: dialogda Leaflet + OpenStreetMap
   xaritasi (kalitsiz, faqat dialog ochilganda yuklanadi — `components/MapView.tsx` lazy), o'rtada qotgan pin; mijoz

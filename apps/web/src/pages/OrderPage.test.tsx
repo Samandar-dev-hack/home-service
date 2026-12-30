@@ -159,13 +159,14 @@ describe('order page', () => {
       within(windows())
         .getAllByRole('radio')
         .map((radio) => radio.getAttribute('value')),
-    ).toEqual(['14', '16', '18', '20', '22']);
-    expect(within(windows()).getByRole('radio', { name: '22:00–24:00' })).toBeInTheDocument();
+    ).toEqual(['14', '16', '18', '20']);
+    expect(within(windows()).getByRole('radio', { name: '20:00–21:00' })).toBeInTheDocument();
+    expect(screen.getByText('Ustalar 08:00 dan 21:00 gacha keladi')).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: '12:00–14:00' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: 'Shanba, 19-dek' }));
-    expect(within(windows()).getAllByRole('radio')).toHaveLength(12);
-    expect(within(windows()).getAllByRole('radio')[0]).toHaveAccessibleName('00:00–02:00');
+    expect(within(windows()).getAllByRole('radio')).toHaveLength(7);
+    expect(within(windows()).getAllByRole('radio')[0]).toHaveAccessibleName('08:00–10:00');
 
     await user.click(screen.getByRole('radio', { name: 'Tezroq' }));
     expect(screen.queryByRole('radiogroup', { name: "Soat oralig'i" })).not.toBeInTheDocument();

@@ -851,6 +851,8 @@ export const en: Dictionary = {
       TOMORROW: 'Tomorrow',
     },
     window: 'Time window',
+    windowHint: 'Technicians come between 08:00 and 21:00',
+    noWindows: "Today's working hours are over. Choose tomorrow or another day",
     urgentAsap: 'For an emergency call the technician comes as soon as possible',
     summary: 'Order',
     base: 'Labour',

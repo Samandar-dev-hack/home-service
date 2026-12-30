@@ -842,6 +842,8 @@ export const uz = {
       TOMORROW: 'Ertaga',
     },
     window: "Soat oralig'i",
+    windowHint: 'Ustalar 08:00 dan 21:00 gacha keladi',
+    noWindows: 'Bugungi ish vaqti tugadi. Ertangi yoki boshqa kunni tanlang',
     urgentAsap: 'Shoshilinch chaqiruvda usta imkon qadar tez keladi',
     summary: 'Buyurtma',
     base: 'Ish haqi',

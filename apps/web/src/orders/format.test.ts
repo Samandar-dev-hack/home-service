@@ -68,18 +68,19 @@ describe('visit days and windows in Tashkent time', () => {
     expect(shortDate('2027-01-01', en)).toBe('Jan 1');
   });
 
-  it('writes a two-hour window, the last one ending at midnight', () => {
+  it('writes a two-hour window, the last one ending at nine in the evening', () => {
     expect(windowText(8)).toBe('08:00–10:00');
-    expect(windowText(0)).toBe('00:00–02:00');
+    expect(windowText(20)).toBe('20:00–21:00');
     expect(windowText(22)).toBe('22:00–24:00');
   });
 
   it('hides only the windows of today that are already over', () => {
-    expect(visitWindows(0, now)).toEqual([14, 16, 18, 20, 22]);
-    expect(visitWindows(1, now)).toEqual([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]);
-    expect(visitWindows(2, now)).toHaveLength(12);
-    expect(visitWindows(0, new Date('2026-12-17T05:00:00.000Z'))).toEqual([10, 12, 14, 16, 18, 20, 22]);
-    expect(visitWindows(0, new Date('2026-12-17T18:59:00.000Z'))).toEqual([22]);
+    expect(visitWindows(0, now)).toEqual([14, 16, 18, 20]);
+    expect(visitWindows(1, now)).toEqual([8, 10, 12, 14, 16, 18, 20]);
+    expect(visitWindows(2, now)).toHaveLength(7);
+    expect(visitWindows(0, new Date('2026-12-17T05:00:00.000Z'))).toEqual([10, 12, 14, 16, 18, 20]);
+    expect(visitWindows(0, new Date('2026-12-17T15:59:00.000Z'))).toEqual([20]);
+    expect(visitWindows(0, new Date('2026-12-17T16:00:00.000Z'))).toEqual([]);
   });
 });
 
@@ -97,8 +98,8 @@ describe('visit label', () => {
   });
 
   it('writes the date for a later day in the chosen language', () => {
-    expect(visitLabel(scheduled('2026-12-19T15:00:00.000Z'), uz, now)).toBe('Shanba, 19-dek, 20:00–22:00');
-    expect(visitLabel(scheduled('2026-12-19T15:00:00.000Z'), ru, now)).toBe('Суббота, 19 дек, 20:00–22:00');
+    expect(visitLabel(scheduled('2026-12-19T15:00:00.000Z'), uz, now)).toBe('Shanba, 19-dek, 20:00–21:00');
+    expect(visitLabel(scheduled('2026-12-19T15:00:00.000Z'), ru, now)).toBe('Суббота, 19 дек, 20:00–21:00');
     expect(visitLabel(scheduled('2026-12-18T03:00:00.000Z'), en, now)).toBe('Tomorrow, 08:00–10:00');
   });
 

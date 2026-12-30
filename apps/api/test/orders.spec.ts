@@ -230,13 +230,14 @@ describe('orders', () => {
       expect(row).toMatchObject({ timeSlot: 'SCHEDULED', visitStart: new Date('2026-12-17T05:00:00.000Z') });
       const later = await place(agent, {
         timeSlot: 'SCHEDULED',
-        visit: { date: '2026-12-19', startHour: 22 },
+        visit: { date: '2026-12-19', startHour: 20 },
       });
-      expect(later.visitStart).toBe('2026-12-19T17:00:00.000Z');
+      expect(later.visitStart).toBe('2026-12-19T15:00:00.000Z');
       for (const visit of [
         { date: '2026-12-17', startHour: 8 },
         { date: '2026-12-24', startHour: 10 },
-        { date: '2026-12-16', startHour: 22 },
+        { date: '2026-12-16', startHour: 20 },
+        { date: '2026-12-18', startHour: 22 },
       ]) {
         const res = await agent.post('/api/orders').send(orderBody({ timeSlot: 'SCHEDULED', visit }));
         expect({ visit, status: res.status, code: res.body.code }).toEqual({
@@ -247,7 +248,7 @@ describe('orders', () => {
       }
       const list = await agent.get('/api/orders');
       expect(list.body.orders.map((o: { visitStart: string | null }) => o.visitStart)).toEqual([
-        '2026-12-19T17:00:00.000Z',
+        '2026-12-19T15:00:00.000Z',
         '2026-12-17T05:00:00.000Z',
       ]);
       const detail = await agent.get(`/api/orders/${order.id}`);

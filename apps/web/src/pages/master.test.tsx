@@ -625,7 +625,7 @@ describe('when the master should come', () => {
     master({ [AVAILABLE]: { orders: [later] } });
     renderAt('/usta');
     expect(await screen.findByRole('link', { name: /Rozetka/ })).toHaveTextContent(
-      'Shanba, 19-dek, 20:00–22:00',
+      'Shanba, 19-dek, 20:00–21:00',
     );
     cleanup();
     master({

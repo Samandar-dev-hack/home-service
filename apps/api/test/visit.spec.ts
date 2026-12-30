@@ -30,43 +30,59 @@ describe('order visit window', () => {
     const today = parseOrder(body(), NOW);
     expect(today.timeSlot).toBe('SCHEDULED');
     expect(today.visitStart).toEqual(new Date('2026-12-17T05:00:00.000Z'));
-    const last = parseOrder(body({ visit: { date: '2026-12-19', startHour: 22 } }), NOW);
-    expect(last.visitStart).toEqual(new Date('2026-12-19T17:00:00.000Z'));
-    const midnight = parseOrder(body({ visit: { date: '2026-12-18', startHour: 0 } }), NOW);
-    expect(midnight.visitStart).toEqual(new Date('2026-12-17T19:00:00.000Z'));
+    const last = parseOrder(body({ visit: { date: '2026-12-19', startHour: 20 } }), NOW);
+    expect(last.visitStart).toEqual(new Date('2026-12-19T15:00:00.000Z'));
+    const first = parseOrder(body({ visit: { date: '2026-12-18', startHour: 8 } }), NOW);
+    expect(first.visitStart).toEqual(new Date('2026-12-18T03:00:00.000Z'));
+  });
+
+  it('offers windows only from 08:00 to 21:00', () => {
+    for (const startHour of [0, 2, 4, 6, 22]) {
+      expect({ startHour, code: codeOf(body({ visit: { date: '2026-12-18', startHour } })) }).toEqual({
+        startHour,
+        code: 'TIME_INVALID',
+      });
+    }
+    for (const startHour of [8, 10, 12, 14, 16, 18, 20]) {
+      expect({ startHour, code: codeOf(body({ visit: { date: '2026-12-18', startHour } })) }).toEqual({
+        startHour,
+        code: null,
+      });
+    }
   });
 
   it('allows the window that is still running and refuses one already over', () => {
     expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 10 } }))).toBeNull();
     expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 8 } }))).toBe('TIME_INVALID');
-    expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 0 } }))).toBe('TIME_INVALID');
     const atTen = new Date('2026-12-17T10:00:00+05:00');
     expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 8 } }), atTen)).toBe('TIME_INVALID');
     expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 10 } }), atTen)).toBeNull();
-    const lateEvening = new Date('2026-12-17T23:59:00+05:00');
-    expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 22 } }), lateEvening)).toBeNull();
+    const evening = new Date('2026-12-17T20:30:00+05:00');
+    expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 20 } }), evening)).toBeNull();
+    const closed = new Date('2026-12-17T21:00:00+05:00');
+    expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 20 } }), closed)).toBe('TIME_INVALID');
   });
 
   it('accepts today and the next six days, nothing later or earlier', () => {
-    expect(codeOf(body({ visit: { date: '2026-12-18', startHour: 6 } }))).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-19', startHour: 6 } }))).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-20', startHour: 6 } }))).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-23', startHour: 22 } }))).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-24', startHour: 0 } }))).toBe('TIME_INVALID');
-    expect(codeOf(body({ visit: { date: '2026-12-16', startHour: 22 } }))).toBe('TIME_INVALID');
+    expect(codeOf(body({ visit: { date: '2026-12-18', startHour: 8 } }))).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-19', startHour: 8 } }))).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-20', startHour: 8 } }))).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-23', startHour: 20 } }))).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-24', startHour: 8 } }))).toBe('TIME_INVALID');
+    expect(codeOf(body({ visit: { date: '2026-12-16', startHour: 20 } }))).toBe('TIME_INVALID');
     expect(codeOf(body({ visit: { date: '2027-12-17', startHour: 10 } }))).toBe('TIME_INVALID');
   });
 
   it('counts days by the Tashkent calendar, not by UTC', () => {
     const afterMidnight = new Date('2026-12-17T01:00:00+05:00');
     expect(afterMidnight.toISOString().slice(0, 10)).toBe('2026-12-16');
-    expect(codeOf(body({ visit: { date: '2026-12-16', startHour: 22 } }), afterMidnight)).toBe(
+    expect(codeOf(body({ visit: { date: '2026-12-16', startHour: 20 } }), afterMidnight)).toBe(
       'TIME_INVALID',
     );
-    expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 0 } }), afterMidnight)).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-19', startHour: 22 } }), afterMidnight)).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-23', startHour: 22 } }), afterMidnight)).toBeNull();
-    expect(codeOf(body({ visit: { date: '2026-12-24', startHour: 0 } }), afterMidnight)).toBe('TIME_INVALID');
+    expect(codeOf(body({ visit: { date: '2026-12-17', startHour: 8 } }), afterMidnight)).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-19', startHour: 20 } }), afterMidnight)).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-23', startHour: 20 } }), afterMidnight)).toBeNull();
+    expect(codeOf(body({ visit: { date: '2026-12-24', startHour: 8 } }), afterMidnight)).toBe('TIME_INVALID');
   });
 
   it('crosses month and year ends', () => {
@@ -75,7 +91,7 @@ describe('order visit window', () => {
     expect(codeOf(body({ visit: { date: '2027-01-07', startHour: 12 } }), newYearsEve)).toBe('TIME_INVALID');
   });
 
-  it('refuses a start hour that is not an even hour from 0 to 22', () => {
+  it('refuses a start hour that is not an even hour from 8 to 20', () => {
     for (const startHour of [3, 23, -2, 24, 10.5, '10', null, undefined, true, [10], {}]) {
       expect({ startHour, code: codeOf(body({ visit: { date: '2026-12-18', startHour } })) }).toEqual({
         startHour,

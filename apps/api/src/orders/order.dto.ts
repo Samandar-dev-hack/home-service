@@ -17,7 +17,9 @@ const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 const TASHKENT_OFFSET_MS = 5 * HOUR_MS;
 const VISIT_WINDOW_HOURS = 2;
-const VISIT_LAST_START_HOUR = 22;
+const VISIT_FIRST_START_HOUR = 8;
+const VISIT_LAST_START_HOUR = 20;
+const VISIT_DAY_END_HOUR = 21;
 const VISIT_DAYS_AHEAD = 6;
 const VISIT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -55,7 +57,7 @@ function isWindowStart(value: unknown): value is number {
   return (
     typeof value === 'number' &&
     Number.isInteger(value) &&
-    value >= 0 &&
+    value >= VISIT_FIRST_START_HOUR &&
     value <= VISIT_LAST_START_HOUR &&
     value % VISIT_WINDOW_HOURS === 0
   );
@@ -68,7 +70,8 @@ function parseVisitStart(value: unknown, now: Date): Date {
   const today = Math.floor((now.getTime() + TASHKENT_OFFSET_MS) / DAY_MS) * DAY_MS;
   if (day < today || day > today + VISIT_DAYS_AHEAD * DAY_MS) throw orderError('TIME_INVALID');
   const start = day + startHour * HOUR_MS - TASHKENT_OFFSET_MS;
-  if (start + VISIT_WINDOW_HOURS * HOUR_MS <= now.getTime()) throw orderError('TIME_INVALID');
+  const end = day + Math.min(startHour + VISIT_WINDOW_HOURS, VISIT_DAY_END_HOUR) * HOUR_MS - TASHKENT_OFFSET_MS;
+  if (end <= now.getTime()) throw orderError('TIME_INVALID');
   return new Date(start);
 }
 

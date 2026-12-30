@@ -4,6 +4,7 @@
 
 ## 2026-12-31
 
+- Buyurtmada kelish vaqti faqat 08:00–21:00 (7 oraliq, oxirgisi 20:00–21:00); server ham shuni tekshiradi.
 - Mijoz manzilini xaritada o'zi belgilaydi (Leaflet + OpenStreetMap, pin, «Shu joy» → tuman va ko'cha to'ladi). Brauzerda
   telefon o'lchamida sinaldi; buyurtma testida xarita o'rinbosari bilan tekshiriladi.
 

@@ -413,9 +413,17 @@ function OrderForm({ service, initialUrgent }: { service: CatalogService; initia
 
           {day !== 'ASAP' && (
             <div className="flex flex-col gap-2">
-              <p id={`${ids}-window`} className="m-0 text-base font-semibold">
-                {t.order.window}
-              </p>
+              <div className="flex flex-col gap-0.5">
+                <p id={`${ids}-window`} className="m-0 text-base font-semibold">
+                  {t.order.window}
+                </p>
+                <p className="m-0 text-sm text-muted">{t.order.windowHint}</p>
+              </div>
+              {windows.length === 0 && (
+                <p className="m-0 rounded-[14px] border border-line bg-surface/70 p-3 text-sm leading-snug font-medium">
+                  {t.order.noWindows}
+                </p>
+              )}
               <div
                 role="radiogroup"
                 aria-labelledby={`${ids}-window`}

@@ -91,7 +91,13 @@ export function initialsOf(fullName: string): string {
     .join('');
 }
 
-export const VISIT_HOURS = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22] as const;
+export const VISIT_HOURS = [8, 10, 12, 14, 16, 18, 20] as const;
+
+export const VISIT_DAY_END_HOUR = 21;
+
+export function windowEnd(startHour: number): number {
+  return startHour >= VISIT_DAY_END_HOUR ? startHour + 2 : Math.min(startHour + 2, VISIT_DAY_END_HOUR);
+}
 
 function dayNumber(clock: Date): number {
   return Math.floor(clock.getTime() / DAY_MS);
@@ -114,7 +120,7 @@ export function weekdayOf(day: string, t: Dictionary): string {
 const hourText = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
 
 export function windowText(startHour: number): string {
-  return `${hourText(startHour)}–${hourText(startHour + 2)}`;
+  return `${hourText(startHour)}–${hourText(windowEnd(startHour))}`;
 }
 
 export function visitWindows(offset: number, now: Date): number[] {
@@ -123,7 +129,7 @@ export function visitWindows(offset: number, now: Date): number[] {
   }
   const clock = tashkentClock(now);
   const minutes = clock.getUTCHours() * 60 + clock.getUTCMinutes();
-  return VISIT_HOURS.filter((hour) => (hour + 2) * 60 > minutes);
+  return VISIT_HOURS.filter((hour) => windowEnd(hour) * 60 > minutes);
 }
 
 export function visitLabel(
