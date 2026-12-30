@@ -159,10 +159,10 @@ describe('links to the legal pages', () => {
     expectLegalLinks();
   });
 
-  it('are on the master profile', async () => {
+  it('are on the master settings page', async () => {
     mockApi(fetchMock, { 'GET /master/profile': { profile: masterProfile() } }, masterUser);
-    renderAt('/usta/profil');
-    await screen.findByRole('heading', { name: 'Profil', level: 1 });
+    renderAt('/usta/profil/sozlamalar');
+    await screen.findByRole('heading', { name: 'Sozlamalar', level: 1 });
     expectLegalLinks();
   });
 

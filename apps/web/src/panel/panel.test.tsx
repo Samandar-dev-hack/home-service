@@ -65,6 +65,7 @@ describe('route tables', () => {
         '/usta/buyurtmalar/:id',
         '/usta/daromad',
         '/usta/profil',
+        '/usta/profil/sozlamalar',
         '/admin/ustalar/*',
         '*',
       ].sort(),
@@ -350,7 +351,7 @@ describe('master pages inside the panel', () => {
     master();
     renderPanel('/usta/profil');
     expect(await screen.findByRole('heading', { name: 'Profil', level: 1 })).toBeInTheDocument();
-    await user.click(await screen.findByRole('link', { name: "Ish hududini o'zgartirish" }));
+    await user.click(await screen.findByRole('link', { name: "O'zgartirish" }));
     expect(await screen.findByRole('heading', { name: 'Ish hududi', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Panel menyusi' })).toBeInTheDocument();
   });

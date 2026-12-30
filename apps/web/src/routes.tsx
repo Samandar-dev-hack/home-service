@@ -52,6 +52,7 @@ const RequireApproved = master('RequireApproved');
 const MasterOrderPage = master('MasterOrderPage');
 const MasterOrdersPage = master('MasterOrdersPage');
 const MasterProfilePage = master('MasterProfilePage');
+const MasterSettingsPage = master('MasterSettingsPage');
 
 const AdminComplaintsPage = admin('AdminComplaintsPage');
 const AdminHome = admin('AdminHome');
@@ -94,6 +95,7 @@ const masterPages: RouteObject[] = [
   { path: 'buyurtmalar/:id', element: <MasterOrderPage /> },
   { path: 'daromad', element: <MasterEarningsPage /> },
   { path: 'profil', element: <MasterProfilePage /> },
+  { path: 'profil/sozlamalar', element: <MasterSettingsPage /> },
 ];
 
 export const appRoutes: RouteObject[] = [

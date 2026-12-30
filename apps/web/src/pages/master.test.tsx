@@ -71,7 +71,7 @@ describe('the work area of a master', () => {
       districtIds: [2, 12],
       about: '12 yil tajriba',
     });
-    expect(await screen.findByText('Chilonzor, Yunusobod')).toBeInTheDocument();
+    expect(await screen.findByText('Chilonzor · Yunusobod')).toBeInTheDocument();
   });
 
   it('asks for at least one district before saving', async () => {
@@ -541,25 +541,58 @@ describe('master profile', () => {
     fetchMock = stubFetch();
   });
 
-  it('shows the name, phone, sections and districts with an edit link', async () => {
-    master({}, masterProfile({ categories: ['santexnika'], districtIds: [2, 12] }));
+  function earnings() {
+    const now = new Date().toISOString();
+    return {
+      orders: [
+        { id: 1, serviceKey: 'elektrSocket', confirmedAt: now, workAmount: 150000, materialsAmount: null },
+        { id: 2, serviceKey: 'elektrLamp', confirmedAt: now, workAmount: 100000, materialsAmount: 20000 },
+        { id: 3, serviceKey: 'elektrLamp', confirmedAt: '2025-01-10T10:00:00.000Z', workAmount: 90000, materialsAmount: null },
+      ],
+      totals: { work: 340000 },
+    };
+  }
+
+  it('shows the person, the four tiles, the trades and the districts with an edit link', async () => {
+    master(
+      { 'GET /master/earnings': earnings() },
+      masterProfile({
+        categories: ['santexnika', 'eshik'],
+        districtIds: [2, 12],
+        rating: { average: 4.8, count: 23 },
+        homeRegion: 'toshkent-viloyati',
+        homeDistrict: 'chirchiq-shahri',
+      }),
+    );
     renderAt('/usta/profil');
     expect(await screen.findByText('Jasur Karimov')).toBeInTheDocument();
     expect(screen.getByText('+998 90 111 22 33')).toBeInTheDocument();
-    expect(await screen.findByText('Santexnik')).toBeInTheDocument();
-    expect(await screen.findByText('Chilonzor, Yunusobod')).toBeInTheDocument();
-    expect(screen.getByText('Faol')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: "Ish hududini o'zgartirish" })).toHaveAttribute(
-      'href',
-      '/usta/ariza',
-    );
+    expect(await screen.findByText('Faol')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Reyting' })).toHaveTextContent('23 ta baho');
+    expect(await screen.findByRole('region', { name: 'Bu oy daromad' })).toHaveTextContent('250 000');
+    expect(screen.getByRole('region', { name: 'Abonement' })).toHaveTextContent('kun qoldi');
+    expect(screen.getByRole('region', { name: 'Bajarilgan ishlar' })).toHaveTextContent('3');
+    const trades = screen.getByRole('region', { name: "Bo'limlarim" });
+    expect(within(trades).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Santexnik', 'Eshik']);
+    expect(within(trades).getByText('Chilonzor · Yunusobod')).toBeInTheDocument();
+    expect(await within(trades).findByText('Yashash joyi: Toshkent viloyati, Chirchiq shahri')).toBeInTheDocument();
+    expect(within(trades).getByRole('link', { name: "O'zgartirish" })).toHaveAttribute('href', '/usta/ariza');
     expect(screen.getByRole('link', { name: 'Profil' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('logs out to the login page', async () => {
-    master({});
+  it('says when the subscription is not active', async () => {
+    master({}, masterProfile({ subscription: { until: null, active: false, daysLeft: 0 } }));
     renderAt('/usta/profil');
-    await screen.findByText('Jasur Karimov');
+    expect(await screen.findByRole('region', { name: 'Abonement' })).toHaveTextContent('Faol emas');
+  });
+
+  it('keeps the settings on their own page and logs out from there', async () => {
+    master({});
+    const router = renderAt('/usta/profil');
+    await user.click(await screen.findByRole('link', { name: /^Sozlamalar/ }));
+    expect(await screen.findByRole('heading', { name: 'Sozlamalar', level: 1 })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/usta/profil/sozlamalar');
+    expect(screen.getByRole('link', { name: 'Profil', current: 'page' })).toBeInTheDocument();
     mockApi(fetchMock, {
       'POST /auth/logout': () => new Response(null, { status: 204 }),
       'GET /auth/me': () => json(401, { code: 'UNAUTHENTICATED', message: 'x' }),
@@ -571,7 +604,7 @@ describe('master profile', () => {
   it('has no payout card form', async () => {
     master({});
     renderAt('/usta/profil');
-    expect(await screen.findByRole('link', { name: "Ish hududini o'zgartirish" })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: "O'zgartirish" })).toBeInTheDocument();
     expect(screen.queryByLabelText("To'lov kartasi")).not.toBeInTheDocument();
   });
 });

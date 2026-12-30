@@ -6,3 +6,4 @@ export { default as MasterHome, RequireApproved } from '../pages/MasterHome';
 export { default as MasterOrderPage } from '../pages/MasterOrderPage';
 export { default as MasterOrdersPage } from '../pages/MasterOrdersPage';
 export { default as MasterProfilePage } from '../pages/MasterProfilePage';
+export { default as MasterSettingsPage } from '../pages/MasterSettingsPage';

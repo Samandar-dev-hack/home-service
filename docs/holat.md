@@ -106,6 +106,13 @@ To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
 
+- **Usta profili — «Asboblar paneli» (B varianti)** (2026-12-30, Samandar tanladi; maket
+  `dizayn/usta-profil/variantlar.png`, falsafa `dizayn/usta-profil/falsafa.md`): `pages/MasterProfilePage.tsx` —
+  ism, telefon, holat; 4 plitka: reyting, bu oy daromad (`/master/earnings` dan Toshkent oyi bo'yicha, bosilsa
+  `/usta/daromad`), abonement (qolgan kun aylanasi, tugash sanasi), bajarilgan ishlar; «Bo'limlarim» (belgilar,
+  tumanlar, yashash joyi, «O'zgartirish» → `/usta/ariza`); «Sozlamalar» va «Yordam». Telegram, parol, ilova rangi,
+  hujjatlar, chiqish va hisobni o'chirish yangi `/usta/profil/sozlamalar` sahifasida (`pages/MasterSettingsPage.tsx`).
+
 - **Usta o'zi ro'yxatdan o'tadi va Eshik bo'limi** (2026-12-30, Samandar: «ustani admin ro'yxatga olmasin, usta ilovadan
   o'zi ro'yxatdan o'tsin»; reja `docs/rejalar/2026-12-30-usta-royxatdan-otish.md`). 2026-12-21 dagi «ustani admin
   qo'shadi» qarori o'rniga: `/royxatdan-otish` da «Mijozman / Ustaman» tanlovi (`?rol=usta` — usta tanlangan; panel

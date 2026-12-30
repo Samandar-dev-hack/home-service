@@ -80,9 +80,9 @@ describe('telegram section', () => {
     expect(openMock).not.toHaveBeenCalled();
   });
 
-  it('shows the linked state on the master profile and unlinks', async () => {
+  it('shows the linked state on the master settings and unlinks', async () => {
     mockApi(fetchMock, telegramApi({ enabled: true, botUsername: 'hs_test_bot', linked: true }), masterUser);
-    renderAt('/usta/profil');
+    renderAt('/usta/profil/sozlamalar');
     const box = await section();
     expect(box).toHaveTextContent('Telegram ulangan');
     expect(within(box).queryByRole('button', { name: 'Telegramni ulash' })).not.toBeInTheDocument();

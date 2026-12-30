@@ -182,9 +182,9 @@ describe('forced password change', () => {
     );
   });
 
-  it('links to the password page from the master profile', async () => {
+  it('links to the password page from the master settings', async () => {
     mockApi(fetchMock, { 'GET /master/profile': { profile: masterProfile() } }, masterUser);
-    renderAt('/usta/profil');
+    renderAt('/usta/profil/sozlamalar');
     expect(await screen.findByRole('link', { name: "Parolni o'zgartirish" })).toHaveAttribute(
       'href',
       '/yangi-parol',

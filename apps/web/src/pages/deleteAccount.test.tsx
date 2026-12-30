@@ -102,9 +102,9 @@ describe('delete account', () => {
     expect(bodyOf(calls(fetchMock, 'POST', '/auth/delete-account')[0])).toEqual({ password: 'parol12345' });
   });
 
-  it('lets a master delete the account from the master profile', async () => {
+  it('lets a master delete the account from the master settings', async () => {
     deletable(masterUser, () => new Response(null, { status: 204 }));
-    const router = renderAt('/usta/profil');
+    const router = renderAt('/usta/profil/sozlamalar');
     const dialog = await openDialog();
     await user.type(within(dialog).getByLabelText('Parol'), 'parol12345');
     await user.click(within(dialog).getByRole('button', { name: "O'chirish" }));
