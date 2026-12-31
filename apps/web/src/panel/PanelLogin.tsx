@@ -1,10 +1,12 @@
 import { useId, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { errorText } from '../api/errors';
+import { FORGOT_PATH } from '../auth/home-path';
 import { useLogin } from '../auth/hooks';
 import { Button } from '../components/Button';
 import { ChangePassword } from '../components/ChangePassword';
 import { Field } from '../components/Field';
+import { ForgotPassword, ResetPassword } from '../components/PasswordReset';
 import { fieldError, FormError } from '../components/FormError';
 import { LegalLinks } from '../components/LegalLinks';
 import { SupportContacts } from '../components/SupportContacts';
@@ -70,6 +72,12 @@ export function PanelLogin() {
           {t.login.submit}
         </Button>
       </form>
+      <Link
+        to={FORGOT_PATH}
+        className="flex min-h-11 items-center justify-center text-base font-semibold text-brand-ink"
+      >
+        {t.login.forgot}
+      </Link>
       <div className="flex flex-col gap-1 border-t border-line pt-4">
         <p className="m-0 text-base font-semibold">{t.panel.login.noAccount}</p>
         <p className="m-0 text-sm leading-snug text-muted">{t.panel.login.noAccountHint}</p>
@@ -88,4 +96,12 @@ export function PanelLogin() {
 
 export function PanelChangePasswordPage() {
   return <ChangePassword Layout={PanelAuthLayout} />;
+}
+
+export function PanelForgotPasswordPage() {
+  return <ForgotPassword Layout={PanelAuthLayout} />;
+}
+
+export function PanelResetPasswordPage() {
+  return <ResetPassword Layout={PanelAuthLayout} />;
 }

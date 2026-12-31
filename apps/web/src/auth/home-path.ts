@@ -1,6 +1,8 @@
 import type { Role } from './types';
 
 export const PASSWORD_PATH = '/yangi-parol';
+export const FORGOT_PATH = '/parolni-unutdim';
+export const RESET_PATH = '/parolni-tiklash';
 
 export function homePathFor(role: Role): '/mijoz' | '/usta' | '/admin' {
   switch (role) {

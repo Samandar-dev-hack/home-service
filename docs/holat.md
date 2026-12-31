@@ -2,7 +2,7 @@
 
 > **Har sessiya shu fayldan boshlanadi.** Kodni boshidan o'qish shart emas: bu yerda nima bor, qayerda va keyin nima
 > qilinishi yozilgan. Har tugagan ishdan keyin shu fayl yangilanadi va `sessiyalar.md` ga qator qo'shiladi.
-> Oxirgi yangilanish: **2026-12-30** (usta o'zi ro'yxatdan o'tadi, 2 qadamli ariza; to'rtinchi bo'lim «Eshik»).
+> Oxirgi yangilanish: **2026-12-31** (parolni Telegram bot orqali tiklash).
 
 ## Qisqacha
 
@@ -43,7 +43,7 @@ cookie alohida. Lokal: `http://panel.localhost:5190`. **Panel endi faqat ustalar
 |---|---|
 | `src/main.ts`, `src/app.factory.ts` | `.env` ni o'qish, `createApp()`: `/api` prefiks, cookie, xato filtri |
 | `src/error.filter.ts`, `src/common/http-errors.ts`, `src/body-parse-error.ts` | Hamma xato `{code, message}` (o'zbekcha) |
-| `src/auth/` | Ro'yxatdan o'tish (faqat mijoz) va kirish (telefon + parol), parolni o'zgartirish, `mustChangePassword` (parol o'zgarmaguncha `PASSWORD_CHANGE_REQUIRED`), to'xtatilgan ustaga `ACCOUNT_SUSPENDED`, chiqish, `me`, `AuthGuard` (`sessionVersion`), `RolesGuard`, throttle, xato jadvali `auth.errors.ts`, `phone.ts` |
+| `src/auth/` | Ro'yxatdan o'tish (faqat mijoz) va kirish (telefon + parol), parolni o'zgartirish, parolni tiklash (`password-reset.ts` — 15 daqiqalik bir martalik havola, bazada faqat sha256; `POST /api/auth/reset-password`), `mustChangePassword` (parol o'zgarmaguncha `PASSWORD_CHANGE_REQUIRED`), to'xtatilgan ustaga `ACCOUNT_SUSPENDED`, chiqish, `me`, `AuthGuard` (`sessionVersion`), `RolesGuard`, throttle, xato jadvali `auth.errors.ts`, `phone.ts` |
 | `src/admin/` | `GET /api/admin/overview` (buyurtmalar va 15 daqiqadan ko'p kutayotganlar soni bilan), `ensureAdmin` |
 | `src/admin/admin-orders.service.ts` | Admin buyurtmalari: ro'yxat (kutayotganlar tepada), tafsilot, mos ustalar, ustaga belgilash (`ASSIGNED`), bekor qilish |
 | `src/master/subscription.ts`, `src/admin/admin-payments.service.ts` | Abonement: faolmi, necha kun qoldi, «+1 oy» muddati; admin abonement to'lovlari ro'yxati va oy jami |
@@ -87,6 +87,7 @@ cookie alohida. Lokal: `http://panel.localhost:5190`. **Panel endi faqat ustalar
 | `src/master/`, `src/pages/Master*.tsx` | Usta ekranlari: ariza, kutish, yangi buyurtmalar (joylashuv, masofa), buyurtmani olish, mening buyurtmalarim, holat tugmalari, Yandex Xarita va yo'l, manzil bosilsa Yandex Go taksi, profil |
 | `src/panel/` | **Ustalar paneli** (`panel.` manzili): `host.ts` (`isPanelHost`, `panelUrl`, `appUrl`), `mode.tsx`, `PanelShell` (yon menyu ≥ 1024 px, tor ekranda pastki menyu), kirish, mijozga «Bu sayt ustalar uchun», adminni asosiy saytga o'tkazish (`AdminToApp`); usta sahifalari shu qobiqda. Admin ustalar sahifalari shu papkada, lekin asosiy saytda `/admin/ustalar`: `MastersPage` (jadval, qidiruv, filtr), `NewMasterPage` (uchta tekshiruv belgisi, bir martalik parol), `MasterDetailPage` (tahrirlash, yangi parol, to'xtatish, qayta yoqish, tasdiqlash) |
 | `src/pages/ChangePasswordPage.tsx`, `src/components/ChangePassword.tsx` | `/yangi-parol` — majburiy (admin bergan paroldan keyin) va ixtiyoriy parol almashtirish |
+| `src/components/PasswordReset.tsx`, `src/pages/PasswordResetPages.tsx` | `/parolni-unutdim` (Telegram botga havola yoki qo'llab-quvvatlash) va `/parolni-tiklash/:token` (yangi parol → darhol kirish); panelda ham |
 | `src/pages/AdminOrdersPage.tsx`, `AdminOrderPage.tsx` | `/admin/buyurtmalar` — filtr, «Kutmoqda» belgisi; tafsilot, ustaga belgilash, bekor qilish |
 | `src/pages/AdminServicesPage.tsx`, `AdminUsersPage.tsx` | `/admin/xizmatlar` narxlar; `/admin/foydalanuvchilar` qidiruv va yangi parol |
 | `src/components/Dialog.tsx` | Umumiy oyna: fon `inert`, fokus ichida, Esc, yopilganda fokus qaytadi |
@@ -105,6 +106,16 @@ Sayt `http://localhost:5190`. Testlar: `pnpm test`.
 To'liq: `docs/ishga-tushirish.md`.
 
 ## Tayyor
+
+- **Parolni Telegram orqali tiklash** (2026-12-31, Samandar: «parolni unutsa tiklash yo'li kerak»; Samandar Telegram
+  botni tanladi — SMS pullik). Kirish sahifasida (sayt va panel) «Parolni unutdingizmi?» → `/parolni-unutdim` →
+  «Telegram'da ochish» (`t.me/<bot>?start=reset`). Bot «📱 Raqamni yuborish» tugmasini chiqaradi; foydalanuvchi o'z
+  kontaktini yuboradi (Telegram raqamni o'zi tasdiqlaydi; boshqaning kontakti rad etiladi). Raqam hisobga mos kelsa, bot
+  15 daqiqalik bir martalik havola yuboradi (usta — panel manzili, boshqalar — sayt): `/parolni-tiklash/<token>` da yangi
+  parol → eski sessiyalar chiqadi, foydalanuvchi darhol kiradi, `mustChangePassword` olib tashlanadi. Yangi havola
+  eskisini bekor qiladi. Bot `/reset` buyrug'ini ham tushunadi. `GET /api/settings` → `telegramBot` (bot yo'q bo'lsa
+  sahifa qo'llab-quvvatlash manzillarini ko'rsatadi). Migratsiya `20261231110000_password_reset` (`PasswordReset`).
+  **Serverda ishlashi uchun Telegram bot yoqilishi kerak** (pastda, keyingi qadamlar).
 
 - **Kelish vaqti faqat 08:00–21:00** (2026-12-31, Samandar: «usta kunduzgi soat 8 dan kechki 9 gacha»). Buyurtmada
   soat oraliqlari: 08–10, 10–12, 12–14, 14–16, 16–18, 18–20 va 20–21 (oldin 00–24, 12 ta). Server `order.dto.ts`
@@ -297,7 +308,7 @@ To'liq: `docs/ishga-tushirish.md`.
   panelidagi yon menyu (`components/SideMenu.tsx`, bandlar `site/side.tsx`); adminda «Bosh sahifa» bandi yo'q, logo
   `/admin` ga. Reja `docs/rejalar/2026-12-23-ish-menyusi.md`, `-reja.md`.
 - **Kirish telefon + parol, kodsiz** (Samandar qarori, 2026-12-16): ro'yxatdan o'tish bitta qadam; parolni unutganda
-  hozircha admin tiklaydi (2-bosqich). Reja `docs/rejalar/2026-12-16-telefon-kirish.md`. SMS va email kod bilan
+  Telegram bot orqali o'zi tiklaydi (2026-12-31), Telegrami yo'q bo'lsa admin yangi parol beradi. Reja `docs/rejalar/2026-12-16-telefon-kirish.md`. SMS va email kod bilan
   tasdiqlash git tarixida bor (`b646063`/`d24f99c` SMS, `1584111`/`a81bb1e` email) — kerak bo'lsa qayta ulanadi.
 - Demo hisoblar (faqat lokal bazada): mijoz `+998 90 111 11 11`, usta `+998 90 222 22 22`, admin `.env` dagi
   `ADMIN_PHONE`; parollar `C:\Users\Админ\Desktop\home-service-demo-hisoblar.txt` da (git'da yo'q).
@@ -308,6 +319,9 @@ Yo'q — keyingi qadamni Samandar tanlaydi.
 
 ## Keyingi qadamlar
 
+0. **Telegram botni serverda yoqish** — parolni tiklash va xabarnomalar shunga bog'liq: Samandar @BotFather'da bot
+   ochadi, server `.env` ga `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `APP_URL`,
+   `PANEL_URL` yoziladi va `setWebhook` chaqiriladi (`docs/ishga-tushirish.md`).
 0. **Ustalarni taklif qilish:** endi usta o'zi ro'yxatdan o'tadi — havola
    `https://homeservice.93-127-160-253.sslip.io/royxatdan-otish?rol=usta`; eshik narxlarini 3–5 eshiksoz bilan tekshirish.
 0. **Kafelchi ustalar:** `docs/tadqiqot/kafel-ustalar.md` dagi 46 ta e'lon beruvchiga qo'ng'iroq, uchrashuv va panelda

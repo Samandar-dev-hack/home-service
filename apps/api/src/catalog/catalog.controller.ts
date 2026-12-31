@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { PriceKind, ServiceCategory } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { subscriptionEnabled } from '../master/subscription';
+import { telegramConfig } from '../telegram/telegram.config';
 import { REGIONS, Region } from './regions';
 
 export type CatalogService = {
@@ -47,8 +48,8 @@ export class CatalogController {
   }
 
   @Get('settings')
-  settings(): { subscriptionEnabled: boolean } {
-    return { subscriptionEnabled: subscriptionEnabled() };
+  settings(): { subscriptionEnabled: boolean; telegramBot: string | null } {
+    return { subscriptionEnabled: subscriptionEnabled(), telegramBot: telegramConfig()?.botUsername ?? null };
   }
 
   @Get('regions')

@@ -450,4 +450,122 @@ describe('telegram notifications', () => {
       process.env.TELEGRAM_BOT_TOKEN = token;
     }
   });
+  describe('password reset', () => {
+    function contact(chatId: number, phone: string, ownerId = chatId) {
+      return request(server)
+        .post('/api/telegram/webhook')
+        .set('X-Telegram-Bot-Api-Secret-Token', ENV.TELEGRAM_WEBHOOK_SECRET)
+        .send({
+          update_id: 2,
+          message: {
+            message_id: 2,
+            from: { id: chatId },
+            chat: { id: chatId, type: 'private' },
+            contact: { phone_number: phone, user_id: ownerId, first_name: 'A' },
+          },
+        });
+    }
+
+    function markups(): unknown[] {
+      return fetchMock.mock.calls.map(([, init]: [string, RequestInit]) => JSON.parse(String(init.body)).reply_markup);
+    }
+
+    async function resetLink(chatId: number, phone: string): Promise<string> {
+      expect((await contact(chatId, phone)).status).toBe(200);
+      const [message] = await sentTo(String(chatId));
+      const url = message?.match(/https:\/\/\S+/)?.[0] ?? '';
+      await clearSent();
+      return url;
+    }
+
+    function tokenOf(url: string): string {
+      return url.split('/parolni-tiklash/')[1] ?? '';
+    }
+
+    it('shows the bot username in public settings', async () => {
+      const res = await request(server).get('/api/settings');
+      expect(res.body.telegramBot).toBe('hs_test_bot');
+    });
+
+    it('asks for the phone number with a contact button', async () => {
+      await update(7001, '/start reset');
+      await update(7001, '/reset');
+      const texts = await sentTo('7001');
+      expect(texts).toHaveLength(2);
+      expect(texts[0]).toContain('Raqamni yuborish');
+      expect(markups()[0]).toEqual({
+        keyboard: [[{ text: '📱 Raqamni yuborish', request_contact: true }]],
+        resize_keyboard: true,
+        one_time_keyboard: true,
+      });
+    });
+
+    it('sends a one-time link that sets a new password and signs in', async () => {
+      const customer = await signedIn(server, customerA);
+      const url = await resetLink(7001, '998901234567');
+      expect(url).toMatch(/^https:\/\/hs\.example\/parolni-tiklash\/[A-Za-z0-9_-]{32}$/);
+      const stored = await prisma.passwordReset.findFirstOrThrow({ where: { userId: customer.id } });
+      expect(stored.tokenHash).not.toBe(tokenOf(url));
+
+      const fresh = request.agent(server);
+      const res = await fresh.post('/api/auth/reset-password').send({ token: tokenOf(url), password: 'yangiParol99' });
+      expect(res.status).toBe(200);
+      expect(res.body.user).toMatchObject({ id: customer.id, role: 'CUSTOMER' });
+      expect((await fresh.get('/api/auth/me')).status).toBe(200);
+      expect((await customer.agent.get('/api/auth/me')).status).toBe(401);
+
+      const login = (password: string) =>
+        request(server).post('/api/auth/login').send({ phone: customerA.phone, password });
+      expect((await login(customerA.password)).status).toBe(401);
+      expect((await login('yangiParol99')).status).toBe(200);
+
+      const again = await request(server)
+        .post('/api/auth/reset-password')
+        .send({ token: tokenOf(url), password: 'boshqaParol1' });
+      expect(again.status).toBe(400);
+      expect(again.body.code).toBe('RESET_INVALID');
+      expect(await prisma.passwordReset.count()).toBe(0);
+    });
+
+    it('links masters to the panel and keeps only the newest link', async () => {
+      await signedIn(server, masterA);
+      const first = await resetLink(7002, '+998 90 111 22 33');
+      const second = await resetLink(7002, '998901112233');
+      expect(second).toMatch(/^https:\/\/panel\.hs\.example\/parolni-tiklash\//);
+      const old = await request(server)
+        .post('/api/auth/reset-password')
+        .send({ token: tokenOf(first), password: 'yangiParol99' });
+      expect(old.body.code).toBe('RESET_INVALID');
+      const ok = await request(server)
+        .post('/api/auth/reset-password')
+        .send({ token: tokenOf(second), password: 'yangiParol99' });
+      expect(ok.status).toBe(200);
+    });
+
+    it("refuses someone else's contact and unknown numbers", async () => {
+      await signedIn(server, customerA);
+      await contact(7003, '998901234567', 9999);
+      await contact(7003, '998909999999');
+      const texts = await sentTo('7003');
+      expect(texts[0]).toContain("o'z raqamingizni");
+      expect(texts[1]).toContain('topilmadi');
+      expect(markups()).toEqual([{ remove_keyboard: true }, { remove_keyboard: true }]);
+      expect(await prisma.passwordReset.count()).toBe(0);
+    });
+
+    it('rejects expired, unknown and missing tokens and short passwords', async () => {
+      await signedIn(server, customerA);
+      const url = await resetLink(7001, '998901234567');
+      const post = (body: object) => request(server).post('/api/auth/reset-password').send(body);
+      expect((await post({ token: tokenOf(url), password: 'qisqa' })).body.code).toBe('PASSWORD_SHORT');
+      await prisma.passwordReset.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
+      expect((await post({ token: tokenOf(url), password: 'yangiParol99' })).body.code).toBe('RESET_INVALID');
+      expect((await post({ token: 'nonexistent', password: 'yangiParol99' })).body.code).toBe('RESET_INVALID');
+      expect((await post({ password: 'yangiParol99' })).body.code).toBe('RESET_INVALID');
+      const login = await request(server)
+        .post('/api/auth/login')
+        .send({ phone: customerA.phone, password: customerA.password });
+      expect(login.status).toBe(200);
+    });
+  });
 });

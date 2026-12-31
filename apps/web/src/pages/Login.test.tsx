@@ -153,13 +153,16 @@ describe('Login', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("Internet yo'q. Ulanib, qayta urinib ko'ring");
   });
 
-  it('links to the registration page and nowhere else', () => {
+  it('links to the registration and password reset pages only', () => {
     renderPage();
     expect(screen.getByRole('link', { name: "Ro'yxatdan o'tish" })).toHaveAttribute(
       'href',
       '/royxatdan-otish',
     );
-    expect(screen.queryByText('Parolni unutdingizmi?')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Parolni unutdingizmi?' })).toHaveAttribute(
+      'href',
+      '/parolni-unutdim',
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(2);
   });
 });

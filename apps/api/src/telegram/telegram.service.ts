@@ -1,7 +1,9 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { issueResetToken, RESET_PATH } from '../auth/password-reset';
+import { normalizePhone } from '../auth/phone';
 import { PrismaService } from '../prisma/prisma.service';
-import { TelegramConfig, telegramConfig } from './telegram.config';
+import { TelegramConfig, appUrl, panelUrl, telegramConfig } from './telegram.config';
 import { telegramError } from './telegram.errors';
 import { BOT_TEXTS } from './telegram.texts';
 
@@ -14,19 +16,37 @@ const FORBIDDEN = 403;
 
 export type TelegramStatus = { enabled: boolean; botUsername: string | null; linked: boolean };
 
-type IncomingMessage = { chatId: string; text: string };
+export const RESET_START = 'reset';
+
+type IncomingMessage = { chatId: string; text: string; contact: { phone: string; own: boolean } | null };
+
+type ReplyMarkup =
+  | { keyboard: { text: string; request_contact: true }[][]; resize_keyboard: true; one_time_keyboard: true }
+  | { remove_keyboard: true };
+
+const REMOVE_KEYBOARD: ReplyMarkup = { remove_keyboard: true };
 
 function record(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null;
 }
 
+function incomingContact(message: Record<string, unknown>): IncomingMessage['contact'] {
+  const contact = record(message.contact);
+  if (!contact || typeof contact.phone_number !== 'string') return null;
+  const from = record(message.from);
+  const own = typeof from?.id === 'number' && contact.user_id === from.id;
+  return { phone: contact.phone_number, own };
+}
+
 function incomingMessage(update: unknown): IncomingMessage | null {
   const message = record(record(update)?.message);
   const chat = record(message?.chat);
-  const text = message?.text;
-  if (!chat || chat.type !== 'private' || typeof text !== 'string') return null;
+  if (!message || !chat || chat.type !== 'private') return null;
   if (typeof chat.id !== 'number' || !Number.isSafeInteger(chat.id)) return null;
-  return { chatId: String(chat.id), text: text.trim() };
+  const contact = incomingContact(message);
+  const text = typeof message.text === 'string' ? message.text.trim() : '';
+  if (!contact && text === '') return null;
+  return { chatId: String(chat.id), text, contact };
 }
 
 function digest(value: string): Buffer {
@@ -101,7 +121,19 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     const config = this.required();
     const message = incomingMessage(update);
     if (!message) return;
+    if (message.contact) {
+      await this.sendReset(config, message.chatId, message.contact);
+      return;
+    }
     const [command, argument] = message.text.split(/\s+/, 2);
+    if (command === '/reset' || (command === '/start' && argument === RESET_START)) {
+      this.reply(config, message.chatId, BOT_TEXTS.resetAsk, {
+        keyboard: [[{ text: BOT_TEXTS.resetButton, request_contact: true }]],
+        resize_keyboard: true,
+        one_time_keyboard: true,
+      });
+      return;
+    }
     if (command === '/start') {
       const linked = argument ? await this.link(argument, message.chatId) : false;
       this.reply(config, message.chatId, linked ? BOT_TEXTS.linked : BOT_TEXTS.stale);
@@ -169,17 +201,53 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  private reply(config: TelegramConfig, chatId: string, text: string): void {
+  private async sendReset(
+    config: TelegramConfig,
+    chatId: string,
+    contact: NonNullable<IncomingMessage['contact']>,
+  ): Promise<void> {
+    if (!contact.own) {
+      this.reply(config, chatId, BOT_TEXTS.resetNotOwn, REMOVE_KEYBOARD);
+      return;
+    }
+    const digits = contact.phone.replace(/[^0-9]/g, '');
+    const phone = normalizePhone(`+${digits}`);
+    const user = phone
+      ? await this.prisma.user.findFirst({
+          where: { phone, deletedAt: null },
+          select: { id: true, role: true },
+        })
+      : null;
+    if (!user) {
+      this.reply(config, chatId, BOT_TEXTS.resetNotFound, REMOVE_KEYBOARD);
+      return;
+    }
+    const token = await issueResetToken(this.prisma, user.id);
+    const origin = user.role === 'MASTER' ? panelUrl() : appUrl();
+    this.reply(config, chatId, BOT_TEXTS.resetLink(`${origin}${RESET_PATH}/${token}`), REMOVE_KEYBOARD);
+  }
+
+  private reply(config: TelegramConfig, chatId: string, text: string, markup?: ReplyMarkup): void {
     this.background(async () => {
-      await this.send(config, chatId, text);
+      await this.send(config, chatId, text, markup);
     });
   }
 
-  private async send(config: TelegramConfig, chatId: string, text: string): Promise<number> {
+  private async send(
+    config: TelegramConfig,
+    chatId: string,
+    text: string,
+    markup?: ReplyMarkup,
+  ): Promise<number> {
     const res = await fetch(`${API_ORIGIN}/bot${config.token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        link_preview_options: { is_disabled: true },
+        ...(markup ? { reply_markup: markup } : {}),
+      }),
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });
     if (!res.ok) this.logger.warn(`Telegram sendMessage javobi: ${res.status}`);

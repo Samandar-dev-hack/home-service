@@ -1,6 +1,12 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { parseChangePassword, parseDeleteAccount, parseLogin, parseRegister } from './auth.dto';
+import {
+  parseChangePassword,
+  parseDeleteAccount,
+  parseLogin,
+  parseRegister,
+  parseResetPassword,
+} from './auth.dto';
 import { AuthGuard, PasswordChangeExempt, SESSION_COOKIE } from './auth.guard';
 import { AuthService, Session } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
@@ -63,6 +69,16 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ user: SessionUser }> {
     return openSession(res, await this.auth.changePassword(user.id, parseChangePassword(body)));
+  }
+
+  @Post('reset-password')
+  @HttpCode(200)
+  @UseGuards(AuthThrottlerGuard)
+  async resetPassword(
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ user: SessionUser }> {
+    return openSession(res, await this.auth.resetPassword(parseResetPassword(body)));
   }
 
   @Post('delete-account')

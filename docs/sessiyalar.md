@@ -4,6 +4,9 @@
 
 ## 2026-12-31
 
+- Parolni Telegram bot orqali tiklash: «Parolni unutdingizmi?» → bot → «Raqamni yuborish» → 15 daqiqalik bir martalik
+  havola → yangi parol va darhol kirish. API telegram testlariga 6 ta test, web 4 ta test; brauzerda kirish havolasi,
+  botsiz holat va eskirgan havola xatosi tekshirildi. Haqiqiy bot bilan sinov — bot serverda yoqilgach.
 - Buyurtmada kelish vaqti faqat 08:00–21:00 (7 oraliq, oxirgisi 20:00–21:00); server ham shuni tekshiradi.
 - Mijoz manzilini xaritada o'zi belgilaydi (Leaflet + OpenStreetMap, pin, «Shu joy» → tuman va ko'cha to'ladi). Brauzerda
   telefon o'lchamida sinaldi; buyurtma testida xarita o'rinbosari bilan tekshiriladi.

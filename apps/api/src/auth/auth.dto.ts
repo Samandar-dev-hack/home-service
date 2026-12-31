@@ -102,3 +102,14 @@ export function parseDeleteAccount(body: unknown): DeleteAccountInput {
   const raw = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
   return { password: isText(raw.password) ? raw.password : null };
 }
+
+export type ResetPasswordInput = { token: string | null; password: string };
+
+export function parseResetPassword(body: unknown): ResetPasswordInput {
+  const raw = asRecord(body);
+  const result = password.safeParse(raw.password);
+  if (!result.success) {
+    throw authError(result.error.issues[0]?.message === 'PASSWORD_LONG' ? 'PASSWORD_LONG' : 'PASSWORD_SHORT');
+  }
+  return { token: isText(raw.token) ? raw.token : null, password: result.data };
+}

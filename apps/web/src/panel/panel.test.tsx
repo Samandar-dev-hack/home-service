@@ -54,6 +54,8 @@ describe('route tables', () => {
         '/',
         '/kirish',
         '/yangi-parol',
+        '/parolni-unutdim',
+        '/parolni-tiklash/:token',
         '/yordam',
         '/maxfiylik',
         '/shartlar',

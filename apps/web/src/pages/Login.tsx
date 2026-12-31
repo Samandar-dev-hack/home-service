@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { errorText } from '../api/errors';
+import { FORGOT_PATH } from '../auth/home-path';
 import { useLogin } from '../auth/hooks';
 import { nextFor, withNext } from '../auth/next';
 import { clearWelcome, markWelcome } from '../auth/welcome';
@@ -93,6 +94,12 @@ export default function Login() {
           {t.login.submit}
         </Button>
       </form>
+      <Link
+        to={FORGOT_PATH}
+        className="flex min-h-11 items-center justify-center text-base font-semibold text-brand-ink"
+      >
+        {t.login.forgot}
+      </Link>
       <Link
         to={withNext('/royxatdan-otish', next)}
         className="flex min-h-11 items-center justify-center text-base font-semibold text-brand-ink"

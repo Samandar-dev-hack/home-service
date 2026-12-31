@@ -31,7 +31,7 @@ export function useCatalog() {
   });
 }
 
-export type PublicSettings = { subscriptionEnabled: boolean };
+export type PublicSettings = { subscriptionEnabled: boolean; telegramBot?: string | null };
 
 export function useSettings(enabled = true) {
   return useQuery({

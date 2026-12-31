@@ -41,10 +41,21 @@ model User {
   reviews              Review[]
   orderMessages        OrderMessage[]
   telegramLinks        TelegramLink[]
+  passwordResets       PasswordReset[]
 }
 
 model TelegramLink {
   code      String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  tokenHash String   @id
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime

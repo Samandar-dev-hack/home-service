@@ -18,6 +18,10 @@ const ERRORS = {
   UNAUTHENTICATED: { status: 401, message: 'Avval tizimga kiring' },
   FORBIDDEN: { status: 403, message: "Bu sahifaga ruxsatingiz yo'q" },
   TOO_MANY_ATTEMPTS: { status: 429, message: "Juda ko'p urinish. Bir daqiqadan keyin qayta urinib ko'ring" },
+  RESET_INVALID: {
+    status: 400,
+    message: "Havola eskirgan yoki ishlatilgan. Telegram botdan yangi havola oling",
+  },
   ACCOUNT_HAS_ACTIVE_ORDERS: { status: 409, message: 'Avval faol buyurtmalarni yakunlang yoki bekor qiling' },
 } as const;
 

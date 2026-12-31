@@ -52,9 +52,8 @@ describe('Dictionary', () => {
   it.each(languages.map((language) => language.code))('%s never mentions SMS, email or a code', (code) => {
     const dictionary = dictionaries[code];
     expect(Object.keys(dictionary)).not.toContain('code');
-    expect(Object.keys(dictionary)).not.toContain('reset');
     for (const [path, value] of leaves(dictionary)) {
-      expect(path).not.toMatch(/email|forgot|phoneHint|^errors\.CODE_/i);
+      expect(path).not.toMatch(/email|phoneHint|^errors\.CODE_/i);
       expect(value, path).not.toMatch(/sms|e-?mail|@|почт|пошт/i);
     }
   });

@@ -102,3 +102,15 @@ export function useDeleteAccount() {
     },
   });
 }
+
+export function useResetPassword() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: (input: { token: string; password: string }) =>
+      api<{ user: SessionUser }>('/auth/reset-password', { method: 'POST', body: input }),
+    onSuccess: ({ user }) => {
+      queryClient.setQueryData(ME_KEY, user);
+    },
+  });
+}

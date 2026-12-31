@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { Outlet, type RouteObject } from 'react-router';
 import { AppProviders } from './AppProviders';
-import { PASSWORD_PATH } from './auth/home-path';
+import { FORGOT_PATH, PASSWORD_PATH, RESET_PATH } from './auth/home-path';
 import { HomeRedirect, RedirectIfLoggedIn, RequireRole, RequireSession } from './auth/RequireRole';
 import { Loading } from './components/QueryState';
 import { RouteFocus } from './components/RouteFocus';
@@ -19,6 +19,9 @@ function lazyFrom<M extends Record<string, ComponentType<any>>>(load: () => Prom
 
 const HelpPage = lazy(() => import('./pages/HelpPage'));
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
+const resetPages = lazyFrom(() => import('./pages/PasswordResetPages'));
+const ForgotPasswordPage = resetPages('ForgotPasswordPage');
+const ResetPasswordPage = resetPages('ResetPasswordPage');
 const legal = lazyFrom(() => import('./pages/LegalPages'));
 const PrivacyPage = legal('PrivacyPage');
 const TermsPage = legal('TermsPage');
@@ -68,6 +71,8 @@ const NewMasterPage = admin('NewMasterPage');
 
 const AdminToApp = panel('AdminToApp');
 const PanelChangePasswordPage = panel('PanelChangePasswordPage');
+const PanelForgotPasswordPage = panel('PanelForgotPasswordPage');
+const PanelResetPasswordPage = panel('PanelResetPasswordPage');
 const PanelHome = panel('PanelHome');
 const PanelLogin = panel('PanelLogin');
 const PanelShell = panel('PanelShell');
@@ -131,6 +136,15 @@ export const appRoutes: RouteObject[] = [
               </RedirectIfLoggedIn>
             ),
           },
+          {
+            path: FORGOT_PATH,
+            element: (
+              <RedirectIfLoggedIn>
+                <ForgotPasswordPage />
+              </RedirectIfLoggedIn>
+            ),
+          },
+          { path: `${RESET_PATH}/:token`, element: <ResetPasswordPage /> },
           {
             path: '/royxatdan-otish',
             element: (
@@ -335,6 +349,15 @@ export const panelRoutes: RouteObject[] = [
               </RedirectIfLoggedIn>
             ),
           },
+          {
+            path: FORGOT_PATH,
+            element: (
+              <RedirectIfLoggedIn>
+                <PanelForgotPasswordPage />
+              </RedirectIfLoggedIn>
+            ),
+          },
+          { path: `${RESET_PATH}/:token`, element: <PanelResetPasswordPage /> },
           {
             path: PASSWORD_PATH,
             element: (

@@ -13,8 +13,10 @@ import {
   LoginInput,
   MAX_PASSWORD_BYTES,
   RegisterInput,
+  ResetPasswordInput,
 } from './auth.dto';
 import { authError } from './auth.errors';
+import { resetTokenHash } from './password-reset';
 import { SessionUser, toSessionUser } from './session-user';
 
 export type Session = { user: SessionUser; token: string };
@@ -87,6 +89,30 @@ export class AuthService {
     return { user: toSessionUser(updated), token: await this.sign(updated) };
   }
 
+  async resetPassword(input: ResetPasswordInput): Promise<Session> {
+    if (!input.token) throw authError('RESET_INVALID');
+    const tokenHash = resetTokenHash(input.token);
+    const passwordHash = await bcrypt.hash(input.password, this.cost);
+    const userId = await this.prisma.$transaction(async (tx) => {
+      const reset = await tx.passwordReset.findUnique({ where: { tokenHash } });
+      if (!reset) return null;
+      await tx.passwordReset.deleteMany({ where: { userId: reset.userId } });
+      if (reset.expiresAt.getTime() <= Date.now()) return null;
+      const { count } = await tx.user.updateMany({
+        where: { id: reset.userId, deletedAt: null },
+        data: { passwordHash, mustChangePassword: false, sessionVersion: { increment: 1 } },
+      });
+      return count === 0 ? null : reset.userId;
+    });
+    if (userId === null) throw authError('RESET_INVALID');
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: { masterProfile: true },
+    });
+    if (user.masterProfile?.status === 'SUSPENDED') throw authError('ACCOUNT_SUSPENDED');
+    return { user: toSessionUser(user), token: await this.sign(user) };
+  }
+
   async deleteAccount(userId: number, input: DeleteAccountInput): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw authError('UNAUTHENTICATED');
@@ -103,6 +129,7 @@ export class AuthService {
       if ((await tx.order.count({ where: active })) > 0) throw authError('ACCOUNT_HAS_ACTIVE_ORDERS');
       await tx.address.deleteMany({ where: { userId } });
       await tx.telegramLink.deleteMany({ where: { userId } });
+      await tx.passwordReset.deleteMany({ where: { userId } });
       const profile = await tx.masterProfile.findUnique({ where: { userId }, select: { id: true } });
       if (profile) await tx.masterProfile.delete({ where: { id: profile.id } });
       await tx.user.update({

@@ -91,6 +91,17 @@ export const BOT_TEXTS = {
   linked: 'Telegram ulandi. Buyurtmalar haqida xabarlar shu yerga keladi.',
   stale: 'Havola eskirgan. Saytdagi profil sahifasidan qaytadan «Telegramni ulash»ni bosing.',
   stopped: "Xabarlar o'chirildi.",
+  resetAsk:
+    "Parolni tiklash uchun pastdagi «Raqamni yuborish» tugmasini bosing. Telegram'dagi raqamingiz saytdagi raqam bilan bir xil bo'lishi kerak.",
+  resetButton: '📱 Raqamni yuborish',
+  resetNotOwn: "Faqat o'z raqamingizni pastdagi tugma orqali yuboring.",
+  resetNotFound:
+    "Bu raqam bilan hisob topilmadi. Saytda boshqa raqam bilan ro'yxatdan o'tgan bo'lsangiz, qo'llab-quvvatlashga yozing.",
+  resetLink: (url: string) =>
+    `Yangi parol qo'yish uchun havola (15 daqiqa amal qiladi, bir marta ishlaydi):
+${url}
+
+Agar parolni siz so'ramagan bo'lsangiz, bu xabarni e'tiborsiz qoldiring.`,
 };
 
 function serviceName(order: NoticeOrder): string {

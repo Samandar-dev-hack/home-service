@@ -54,6 +54,7 @@ describe('database', () => {
         'OrderEvent',
         'OrderMessage',
         'OrderPhoto',
+        'PasswordReset',
         'OrderWorkPhoto',
         'Review',
         'Service',
